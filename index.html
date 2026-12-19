@@ -386,6 +386,10 @@
           <i class="fa-solid fa-file-powerpoint text-amber-400 text-xs"></i>
           <span class="hidden md:inline">Sunum & Belge</span>
         </button>
+        <button id="viewQuizBtn" onclick="switchMainView('quiz')" class="flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" title="Değerlendirme Testi Görünümü">
+          <i class="fa-solid fa-file-circle-question text-purple-400 text-xs"></i>
+          <span class="hidden md:inline">Test</span>
+        </button>
       </div>
 
       <!-- DERS ŞİFRESİ OLUŞTUR BUTONU (ŞİFRE ALINANA KADAR ÜSTTE SADECE BU BUTON ÇIKAR, OLUŞTURULDUKTAN SONRA HERKESİN EKRANINDAN SİLİNİR) -->
@@ -494,13 +498,13 @@
         </div>
 
         <!-- ANA SAHNE CANLI KAMERA GÖRÜNTÜSÜ (TAM EKRAN HD YANSITMA) -->
-        <div id="mainCameraStage" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 bg-slate-950 pointer-events-none">
+        <div id="mainCameraStage" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 bg-transparent pointer-events-none">
           
           <!-- Canlı Video Elementi (Kamera Açıldığında Tüm Sahneyi Kaplar) -->
           <video id="mainStageVideo" autoplay playsinline muted class="hidden w-full h-full max-h-[82dvh] object-contain rounded-2xl shadow-2xl border-2 border-emerald-500/50 bg-black pointer-events-auto"></video>
 
-          <!-- Kamera Kapalıyken Sahne Ortasında Görünen Standby Kartı -->
-          <div id="mainStagePlaceholder" class="flex flex-col items-center justify-center text-center p-4 sm:p-6 max-w-sm pointer-events-auto">
+          <!-- Kamera Kapalıyken Sahne Ortasında Görünen Standby Kartı (Jitsi yüklendiğinde gizlenir ki katılımcı videoları engellenmesin) -->
+          <div id="mainStagePlaceholder" class="flex flex-col items-center justify-center text-center p-4 sm:p-6 max-w-sm pointer-events-none bg-slate-950/80 backdrop-blur-sm rounded-3xl border border-slate-800/80">
             <div class="relative w-20 h-20 sm:w-28 sm:h-28 rounded-3xl bg-slate-900 border-2 border-slate-700 flex items-center justify-center text-4xl sm:text-5xl text-indigo-400 mb-3 shadow-2xl">
               <i class="fa-solid fa-chalkboard-user"></i>
               <span id="stageStandbyPulse" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-slate-950 animate-ping"></span>
@@ -589,7 +593,7 @@
           </div>
         </div>
 
-        <div id="docViewport" class="flex-1 relative overflow-hidden bg-slate-950 flex items-center justify-center cursor-grab-custom" onmousedown="startPan(event)" onmousemove="doPan(event)" onmouseup="endPan(event)" onmouseleave="endPan(event)">
+        <div id="docViewport" class="flex-1 relative overflow-hidden bg-slate-950 flex items-center justify-center cursor-grab-custom" style="touch-action: none;" onmousedown="startPan(event)" onmousemove="doPan(event)" onmouseup="endPan(event)" onmouseleave="endPan(event)" ontouchstart="startPan(event)" ontouchmove="doPan(event)" ontouchend="endPan(event)" ontouchcancel="endPan(event)">
           <div id="emptyUploadPrompt" class="flex flex-col items-center justify-center p-5 sm:p-12 text-center max-w-lg bg-slate-900/90 border-2 border-dashed border-slate-700 rounded-3xl shadow-2xl pointer-events-auto m-3 sm:m-4 z-10 max-h-[90vh] overflow-y-auto">
             <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-3xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl sm:text-4xl text-amber-400 mb-3 sm:mb-4 shadow-lg shrink-0">
               <i class="fa-solid fa-file-arrow-up"></i>
@@ -609,8 +613,8 @@
           <div id="docTransformLayer" class="absolute origin-center transition-transform duration-75 select-none hidden" style="transform: translate(0px, 0px) scale(1);">
             <div id="docContentWrapper" class="relative rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center bg-black/40">
               <iframe id="docPdfFrame" class="hidden w-[850px] max-w-[95vw] h-[650px] max-h-[80vh] border-0 rounded-2xl bg-white shadow-2xl"></iframe>
-              <video id="docVideo" controls class="hidden max-w-[850px] max-w-[95vw] max-h-[600px] rounded-2xl bg-black shadow-2xl"></video>
-              <img id="docImage" class="hidden max-w-[850px] max-w-[95vw] max-h-[650px] rounded-2xl object-contain shadow-2xl" alt="Yüklenen Görsel">
+              <video id="docVideo" controls class="hidden w-[850px] max-w-[95vw] max-h-[600px] rounded-2xl bg-black shadow-2xl"></video>
+              <img id="docImage" class="hidden max-w-[95vw] sm:max-w-[850px] max-h-[650px] rounded-2xl object-contain shadow-2xl" alt="Yüklenen Görsel">
               <div id="docGenericCard" class="hidden bg-slate-900 border-2 border-slate-700 p-6 sm:p-8 rounded-2xl text-center max-w-md text-white shadow-2xl">
                 <i class="fa-solid fa-file-lines text-4xl sm:text-5xl text-indigo-400 mb-3"></i>
                 <h4 id="genericDocName" class="font-black text-base sm:text-lg mb-1 truncate">Belge</h4>
@@ -647,7 +651,7 @@
                     <div class="border-b-2 border-orange-500/40 pb-2 sm:pb-3 mb-3 sm:mb-4">
                       <h3 id="pptxSlideTitle" class="text-base sm:text-2xl font-black text-white tracking-tight flex items-center gap-2 break-words">
                         <i class="fa-solid fa-chalkboard text-orange-400 text-sm sm:text-lg shrink-0"></i>
-                        <span>Slayt Başlığı</span>
+                        <span id="pptxSlideTitleText">Slayt Başlığı</span>
                       </h3>
                     </div>
 
@@ -782,7 +786,7 @@
           </div>
 
           <div class="flex items-center justify-center gap-3 pt-2">
-            <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-lg">
+            <button id="restartQuizBtn" onclick="restartQuiz()" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-lg">
               <i class="fa-solid fa-rotate-right mr-1.5"></i> Testi Yeniden Başlat
             </button>
             <button onclick="switchMainView('video')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-5 rounded-xl text-xs">
@@ -805,7 +809,7 @@
     </div>
 
     <!-- SOHBET ÇEKMECESİ -->
-    <div id="chatDrawer" class="hidden fixed md:static inset-y-0 right-0 w-full sm:w-88 md:w-80 flex flex-col bg-slate-900 md:rounded-2xl border-l-2 md:border-2 border-slate-700/80 shadow-2xl overflow-hidden shrink-0 z-40 md:z-20">
+    <div id="chatDrawer" class="hidden fixed md:static inset-y-0 right-0 w-full sm:w-96 md:w-80 flex flex-col bg-slate-900 md:rounded-2xl border-l-2 md:border-2 border-slate-700/80 shadow-2xl overflow-hidden shrink-0 z-40 md:z-20">
       <div class="bg-slate-800/90 px-4 py-3 border-b border-slate-700 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-comments text-amber-400"></i>
@@ -837,7 +841,7 @@
     </div>
 
     <!-- SAĞ TARAF: EĞİTMEN / MODERATÖR YÖNETİM MASASI -->
-    <div id="instructorPanel" class="hidden fixed md:static inset-y-0 right-0 w-full sm:w-88 md:w-80 lg:w-96 flex flex-col bg-slate-900 md:rounded-2xl border-l-2 md:border-2 border-indigo-600/70 p-3 sm:p-4 gap-3 sm:gap-4 overflow-y-auto shrink-0 z-40 md:z-20 shadow-2xl">
+    <div id="instructorPanel" class="hidden fixed md:static inset-y-0 right-0 w-full sm:w-96 md:w-80 lg:w-96 flex flex-col bg-slate-900 md:rounded-2xl border-l-2 md:border-2 border-indigo-600/70 p-3 sm:p-4 gap-3 sm:gap-4 overflow-y-auto shrink-0 z-40 md:z-20 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-shield-halved text-indigo-400 text-lg"></i>
@@ -1035,7 +1039,7 @@
           <div class="text-[9px] sm:text-xs text-slate-400 font-semibold leading-tight hidden sm:block">Yazışma</div>
           <div class="text-[9px] sm:text-sm font-black text-white truncate">Sohbet</div>
         </div>
-        <span id="chatBadge" class="hidden absolute top-0.5 right-0.5 bg-rose-600 text-white text-[8px] sm:text-[10px] min-w-[14px] sm:min-w-[18px] h-3.5 sm:h-4.5 px-0.5 sm:px-1 rounded-full flex items-center justify-center font-black animate-bounce shadow">0</span>
+        <span id="chatBadge" class="hidden absolute top-0.5 right-0.5 bg-rose-600 text-white text-[8px] sm:text-[10px] min-w-[14px] sm:min-w-[18px] h-3.5 sm:h-[18px] px-0.5 sm:px-1 rounded-full flex items-center justify-center font-black animate-bounce shadow">0</span>
       </button>
 
       <!-- 5. Buton: Ayrıl / Çıkış -->
@@ -1625,11 +1629,22 @@
     let lastX = 0;
     let lastY = 0;
 
+    // HTML Güvenliği (XSS Önleme Yardımcı Fonksiyonu)
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     // CANLI DEĞERLENDİRME TESTİ DURUMLARI
     let quizQuestions = [];
     let currentQuizIndex = 0;
     let userQuizScore = 0;
     let userAnswers = {};
+    let remoteParticipantAnswers = {}; // { participantName: { qIndex: optionKey } }
     let isAnswerRevealed = false;
     let quizAuthor = "Eğitmen";
     let quizDuration = 30; // Varsayılan süre 30s
@@ -1917,14 +1932,20 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       });
     }
 
-    // 2.1 ODA İSMİNİ DERS ŞİFRESİNE GÖRE BELİRLE
+    // 2.1 ODA İSMİNİ DERS ŞİFRESİNE GÖRE BELİRLE (TÜRKÇE KARAKTER DESTEKLİ)
     function getRoomName() {
+      const normalizeCode = (str) => str
+        .replace(/ğ/gi, 'g').replace(/ü/gi, 'u').replace(/ş/gi, 's')
+        .replace(/ı/g, 'i').replace(/İ/g, 'I').replace(/ö/gi, 'o').replace(/ç/gi, 'c')
+        .replace(/[^a-zA-Z0-9]/g, '');
       if (activeClassCode) {
-        return "AfetIlkyardim_" + activeClassCode.replace(/[^a-zA-Z0-9]/g, '');
+        const clean = normalizeCode(activeClassCode);
+        return "AfetIlkyardim_" + (clean || "Oda");
       }
       let hash = window.location.hash.replace('#', '').trim();
       if (hash && !hash.startsWith('code=')) {
-        return hash;
+        const cleanHash = normalizeCode(hash);
+        if (cleanHash) return cleanHash;
       }
       return "AfetVeIlkyardimCanliDers";
     }
@@ -1962,7 +1983,17 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         jitsiApi.addEventListener('videoConferenceJoined', () => {
           const loader = document.getElementById('loadingOverlay');
           if (loader) loader.classList.add('hidden');
+          const mainPlaceholder = document.getElementById('mainStagePlaceholder');
+          if (mainPlaceholder && !isCamOn) mainPlaceholder.classList.add('hidden');
           showToast(`Hoş geldiniz ${currentUserName}! Odaya bağlandınız.`);
+          try {
+            const existing = jitsiApi.getParticipantsInfo ? jitsiApi.getParticipantsInfo() : [];
+            existing.forEach(p => {
+              if (p && p.participantId && p.participantId !== jitsiApi._myUserID) {
+                addParticipantToUI(p.participantId, p.displayName || "Katılımcı");
+              }
+            });
+          } catch (e) {}
         });
 
         jitsiApi.addEventListener('audioMuteStatusChanged', (event) => {
@@ -1976,9 +2007,33 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         });
 
         jitsiApi.addEventListener('raiseHandUpdated', (event) => {
+          if (!event) return;
           if (event.id === jitsiApi._myUserID) {
-            isHandRaised = event.handRaised;
+            isHandRaised = Boolean(event.handRaised);
             updateHandUI(isHandRaised);
+          } else {
+            let pName = "Katılımcı";
+            try {
+              const list = jitsiApi.getParticipantsInfo ? jitsiApi.getParticipantsInfo() : [];
+              const found = list.find(x => x.participantId === event.id);
+              if (found && found.displayName) pName = found.displayName;
+            } catch (e) {}
+            if (event.handRaised) {
+              addHandToList(pName);
+              if (isInstructor) showToast(`✋ ${pName} söz istedi.`);
+            } else {
+              removeHandFromList(pName);
+            }
+          }
+        });
+
+        jitsiApi.addEventListener('displayNameChange', (event) => {
+          if (event && event.id) {
+            const newName = event.displayname || event.formattedDisplayName || "Katılımcı";
+            const rowName = document.querySelector(`#user-${CSS.escape(event.id)} .participant-name-label`);
+            if (rowName) rowName.textContent = newName;
+            const stripName = document.querySelector(`#strip-cam-${CSS.escape(event.id)} .strip-participant-name`);
+            if (stripName) stripName.textContent = newName;
           }
         });
 
@@ -2117,9 +2172,14 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           mainVid.play().catch(()=>{});
         }
 
-        // 3. Jitsi Meet motoruna komut ilet
+        // 3. Jitsi Meet motoruna komut ilet (Durum senkronizasyonlu)
         if (jitsiApi) {
-          jitsiApi.executeCommand('toggleVideo');
+          try {
+            const muted = await jitsiApi.isVideoMuted();
+            if (muted) jitsiApi.executeCommand('toggleVideo');
+          } catch (e) {
+            if (!isCamOn) jitsiApi.executeCommand('toggleVideo');
+          }
         }
 
         isCamOn = true;
@@ -2156,7 +2216,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         }
       }
 
-      // 2. Ana sahne videosunu gizle ve standby kartını göster
+      // 2. Ana sahne videosunu gizle (Jitsi bağlıysa Jitsi sahnesi açık kalır)
       const mainVid = document.getElementById('mainStageVideo');
       const mainPlaceholder = document.getElementById('mainStagePlaceholder');
       const liveBadge = document.getElementById('stageLiveBadgeBar');
@@ -2164,15 +2224,20 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (mainVid) {
         mainVid.classList.add('hidden');
         mainVid.srcObject = null;
-        if (mainPlaceholder) mainPlaceholder.classList.remove('hidden');
+        if (mainPlaceholder && !jitsiApi) mainPlaceholder.classList.remove('hidden');
         if (liveBadge) liveBadge.classList.add('hidden');
       }
 
-      if (jitsiApi && isCamOn) {
-        jitsiApi.executeCommand('toggleVideo');
+      if (jitsiApi) {
+        jitsiApi.isVideoMuted().then(muted => {
+          if (!muted) jitsiApi.executeCommand('toggleVideo');
+        }).catch(() => {
+          if (isCamOn) jitsiApi.executeCommand('toggleVideo');
+        });
       }
 
       isCamOn = false;
+      applyVirtualBackgroundToStage(currentVirtualBg);
       updateCamUI(false);
     }
 
@@ -2191,7 +2256,12 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         startAudioLevelMonitoring(localLiveAudioStream);
 
         if (jitsiApi) {
-          jitsiApi.executeCommand('toggleAudio');
+          try {
+            const muted = await jitsiApi.isAudioMuted();
+            if (muted) jitsiApi.executeCommand('toggleAudio');
+          } catch (e) {
+            if (!isMicOn) jitsiApi.executeCommand('toggleAudio');
+          }
         }
 
         isMicOn = true;
@@ -2217,8 +2287,12 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         webAudioAnimId = null;
       }
 
-      if (jitsiApi && isMicOn) {
-        jitsiApi.executeCommand('toggleAudio');
+      if (jitsiApi) {
+        jitsiApi.isAudioMuted().then(muted => {
+          if (!muted) jitsiApi.executeCommand('toggleAudio');
+        }).catch(() => {
+          if (isMicOn) jitsiApi.executeCommand('toggleAudio');
+        });
       }
 
       isMicOn = false;
@@ -2298,6 +2372,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     }
 
     // 4.3 GELİŞMİŞ DONANIM AYARLARI MODALI (KAMERA & MİKROFON SEÇİMİ)
+    function openJitsiDeviceSelection() {
+      openMediaDeviceSettingsModal();
+    }
+
     async function openMediaDeviceSettingsModal() {
       const modal = document.getElementById('deviceSettingsModal');
       if (modal) modal.classList.remove('hidden');
@@ -2317,6 +2395,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
       const prevVideo = document.getElementById('modalLivePreviewVideo');
       if (prevVideo) prevVideo.srcObject = null;
+
+      if (isMicOn && localLiveAudioStream && localLiveAudioStream.active) {
+        startAudioLevelMonitoring(localLiveAudioStream);
+      }
     }
 
     async function populateMediaDeviceOptions() {
@@ -2553,9 +2635,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const badgeText = document.getElementById('stageBgThemeBadgeText');
       const deskLabel = document.getElementById('deskBgThemeCurrentLabel');
 
-      // 1. Sahne arka plan teması
+      // 1. Sahne arka plan teması (Yerel kamera açıkken temayı göster, kapalıyken Jitsi sahnesini kapatmaması için şeffaf bırak)
       if (stage) {
-        stage.className = `relative z-10 w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 bg-theme-${themeKey} pointer-events-none transition-all duration-300`;
+        const bgClass = isCamOn ? `bg-theme-${themeKey}` : 'bg-transparent';
+        stage.className = `relative z-10 w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 ${bgClass} pointer-events-none transition-all duration-300`;
       }
 
       // 2. Sahne video elementi efektleri
@@ -2892,6 +2975,8 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (hEndBtn) hEndBtn.classList.remove('hidden');
       const stripName = document.getElementById('stripInstructorName');
       if (stripName) stripName.innerText = currentUserName + " (Eğitmen / Moderatör)";
+      const restartBtn = document.getElementById('restartQuizBtn');
+      if (restartBtn) restartBtn.classList.remove('hidden');
       showToast("Eğitmen / Moderatör Masası açıldı. Tüm yetkiler aktif.");
       if (jitsiApi) {
         jitsiApi.executeCommand('displayName', currentUserName + " (Eğitmen / Moderatör)");
@@ -2910,6 +2995,8 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (hEndBtn) hEndBtn.classList.add('hidden');
       const stripName = document.getElementById('stripInstructorName');
       if (stripName) stripName.innerText = "Eğitmen / Moderatör";
+      const restartBtn = document.getElementById('restartQuizBtn');
+      if (restartBtn) restartBtn.classList.add('hidden');
       switchMainView('video');
       showToast("Katılımcı moduna geçildi.");
     }
@@ -3357,6 +3444,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       currentQuizIndex = 0;
       userQuizScore = 0;
       userAnswers = {};
+      remoteParticipantAnswers = {};
 
       // Mobilde açık olan eğitmen panelini kapat ki soru ve alt bar hemen görünsün
       if (window.innerWidth < 768) {
@@ -3369,6 +3457,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         action: 'QUIZ_START',
         duration: quizDuration,
         index: 0,
+        author: quizAuthor,
         questions: quizQuestions
       });
       showToast(`Değerlendirme testi başlatıldı ve tüm sınıfa iletildi! Süre: ${quizDuration} sn.`);
@@ -3393,9 +3482,17 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         }
         if (quizTimerRemaining <= 0) {
           stopQuizTimer();
-          if (!isAnswerRevealed) {
+          if (!isAnswerRevealed && isInstructor) {
             revealAnswer();
-            showToast("Soru süresi doldu! Doğru cevap gösteriliyor.");
+            showToast("Soru süresi doldu! Doğru cevap tüm sınıfa gösteriliyor.");
+          } else if (!isAnswerRevealed && !isInstructor) {
+            // Eğitmen çevrimdışı veya gecikmeliyse 2 sn sonra yerel olarak cevabı aç
+            setTimeout(() => {
+              if (!isAnswerRevealed) {
+                revealAnswer(true);
+                showToast("Soru süresi doldu! Doğru cevap gösteriliyor.");
+              }
+            }, 2000);
           }
         }
       }, 1000);
@@ -3510,11 +3607,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         btn.onclick = () => selectQuizOption(key);
         btn.className = `p-3 sm:p-5 rounded-2xl border-2 ${theme.bg} font-extrabold flex items-center gap-2.5 sm:gap-3.5 text-left transition transform active:scale-95 shadow-xl min-w-0`;
         btn.innerHTML = `
-          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-black/25 flex items-center justify-center text-base sm:text-lg font-black shrink-0">${theme.icon}</span>
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-black/25 flex items-center justify-center text-base sm:text-lg font-black shrink-0">${escapeHtml(theme.icon)}</span>
           <div class="flex-1 min-w-0 text-xs sm:text-base leading-snug break-words">
-            <span class="font-black">${key})</span> ${text}
+            <span class="font-black">${escapeHtml(key)})</span> ${escapeHtml(text)}
           </div>
-          <span id="optCheck-${key}" class="hidden text-lg sm:text-xl font-black shrink-0"></span>
+          <span id="optCheck-${escapeHtml(key)}" class="hidden text-lg sm:text-xl font-black shrink-0"></span>
         `;
         grid.appendChild(btn);
       }
@@ -3527,7 +3624,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       for (const optKey of Object.keys(q.options)) {
         const b = document.getElementById(`optBtn-${optKey}`);
-        if (b) b.classList.remove('ring-4', 'ring-white', 'scale-102');
+        if (b) b.classList.remove('ring-4', 'ring-white', 'scale-[1.02]');
 
         const fb = document.getElementById(`footerOptBtn-${optKey}`);
         if (fb) fb.classList.remove('ring-4', 'ring-white', 'scale-105');
@@ -3535,7 +3632,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       const selectedBtn = document.getElementById(`optBtn-${key}`);
       if (selectedBtn) {
-        selectedBtn.classList.add('ring-4', 'ring-white', 'scale-102');
+        selectedBtn.classList.add('ring-4', 'ring-white', 'scale-[1.02]');
       }
 
       const selectedFooterBtn = document.getElementById(`footerOptBtn-${key}`);
@@ -3555,8 +3652,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     }
 
     function revealAnswer(skipBroadcast = false) {
+      if (isAnswerRevealed) return;
       stopQuizTimer();
       const q = quizQuestions[currentQuizIndex];
+      if (!q) return;
       isAnswerRevealed = true;
       const userChoice = userAnswers[currentQuizIndex];
 
@@ -3630,24 +3729,54 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const wrongCount = totalQ - correctCount;
       const percent = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
 
-      // Tüm katılımcı listesini oluştur ve sırala
+      // Tüm katılımcı listesini oluştur ve gerçek yanıtlarına göre puanlarını hesapla
+      const calcStatsForAnswers = (ansMap) => {
+        let c = 0;
+        quizQuestions.forEach((q, idx) => {
+          if (ansMap && ansMap[idx] === q.answer) c++;
+        });
+        const w = totalQ - c;
+        const pct = totalQ > 0 ? Math.round((c / totalQ) * 100) : 0;
+        return { correct: c, wrong: w, score: c * 100, percent: pct };
+      };
+
       const usersList = [
         { name: currentUserName, isSelf: true, correct: correctCount, wrong: wrongCount, score: userQuizScore, percent: percent }
       ];
+      const addedNames = new Set([currentUserName]);
 
+      // Yanıt gönderen tüm uzak katılımcıları ekle
+      for (const [pName, ansMap] of Object.entries(remoteParticipantAnswers)) {
+        if (!pName || addedNames.has(pName)) continue;
+        addedNames.add(pName);
+        const st = calcStatsForAnswers(ansMap);
+        usersList.push({
+          name: pName,
+          isSelf: false,
+          correct: st.correct,
+          wrong: st.wrong,
+          score: st.score,
+          percent: st.percent
+        });
+      }
+
+      // Henüz yanıt göndermemiş ama odada bulunan diğer katılımcıları da listeye dahil et
       const container = document.getElementById('participantListContainer');
       if (container) {
         const otherUsers = container.querySelectorAll('div[id^="user-"]');
         otherUsers.forEach(u => {
-          const name = u.querySelector('.font-bold')?.innerText || "Katılımcı";
-          usersList.push({
-            name: name,
-            isSelf: false,
-            correct: 0,
-            wrong: 0,
-            score: 0,
-            percent: 0
-          });
+          const name = u.querySelector('.participant-name-label')?.textContent || u.querySelector('.font-bold')?.innerText || "Katılımcı";
+          if (!addedNames.has(name)) {
+            addedNames.add(name);
+            usersList.push({
+              name: name,
+              isSelf: false,
+              correct: 0,
+              wrong: totalQ,
+              score: 0,
+              percent: 0
+            });
+          }
         });
       }
 
@@ -3703,7 +3832,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
             <td class="p-2 sm:p-2.5 font-black text-amber-200">
               <div class="flex items-center gap-1.5 min-w-0">
                 <i class="fa-solid fa-crown text-amber-400 shrink-0"></i>
-                <span class="truncate">${item.name}</span>
+                <span class="truncate">${escapeHtml(item.name)}</span>
                 <span class="bg-amber-400 text-slate-950 text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-black ml-1 shadow shrink-0">⭐ SİZ</span>
               </div>
             </td>
@@ -3716,10 +3845,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           tr.className = "hover:bg-slate-900/70 transition";
           tr.innerHTML = `
             <td class="p-2 sm:p-2.5 text-center text-slate-400 font-bold">${item.rank}</td>
-            <td class="p-2 sm:p-2.5 text-slate-300 font-bold truncate max-w-[120px] sm:max-w-none">${item.name}</td>
-            <td class="p-2 sm:p-2.5 text-center text-slate-400">${item.correct || '-'}</td>
-            <td class="p-2 sm:p-2.5 text-center text-slate-400">${item.wrong || '-'}</td>
-            <td class="p-2 sm:p-2.5 text-center text-slate-400">${item.percent ? '%' + item.percent : '-'}</td>
+            <td class="p-2 sm:p-2.5 text-slate-300 font-bold truncate max-w-[120px] sm:max-w-none">${escapeHtml(item.name)}</td>
+            <td class="p-2 sm:p-2.5 text-center text-emerald-400/90">${item.correct ?? 0}</td>
+            <td class="p-2 sm:p-2.5 text-center text-rose-400/90">${item.wrong ?? 0}</td>
+            <td class="p-2 sm:p-2.5 text-center text-slate-300">%${item.percent ?? 0}</td>
             <td class="p-2 sm:p-2.5 text-right text-slate-300 font-bold">${item.score || 0} P</td>
           `;
         }
@@ -3750,23 +3879,46 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     }
 
     function restartQuiz() {
-      stopQuizTimer();
-      currentQuizIndex = 0;
-      userQuizScore = 0;
-      userAnswers = {};
-      renderQuizQuestion(0);
+      if (isInstructor) {
+        startLiveQuizFromInstructor();
+      } else {
+        stopQuizTimer();
+        currentQuizIndex = 0;
+        userQuizScore = 0;
+        userAnswers = {};
+        renderQuizQuestion(0);
+      }
     }
 
     // 13. BELGE & VİDEO YÜKLEME VE ÇALIŞTIRMA (POWERPOINT .PPTX, PDF, VIDEO, GÖRSEL)
     let pptxParsedSlides = [];
     let currentPptxSlideIndex = 0;
+    let currentDocObjectUrl = null;
+    let currentPptxBlobUrls = [];
+
+    function revokeCurrentDocUrls() {
+      if (currentDocObjectUrl) {
+        try { URL.revokeObjectURL(currentDocObjectUrl); } catch (e) {}
+        currentDocObjectUrl = null;
+      }
+      if (currentPptxBlobUrls.length > 0) {
+        currentPptxBlobUrls.forEach(u => {
+          try { URL.revokeObjectURL(u); } catch (e) {}
+        });
+        currentPptxBlobUrls = [];
+      }
+    }
 
     function handleFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
 
+      revokeCurrentDocUrls();
       document.getElementById('currentFileName').innerText = file.name;
+      const docPres = document.getElementById('docPresenterName');
+      if (docPres) docPres.innerText = currentUserName || "Eğitmen";
       const fileUrl = URL.createObjectURL(file);
+      currentDocObjectUrl = fileUrl;
 
       document.getElementById('emptyUploadPrompt').classList.add('hidden');
       const transformLayer = document.getElementById('docTransformLayer');
@@ -3778,14 +3930,19 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const genericCard = document.getElementById('docGenericCard');
       const pptxWrapper = document.getElementById('docPptxWrapper');
 
+      if (videoEl) {
+        try { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); } catch (e) {}
+        videoEl.classList.add('hidden');
+      }
       if (pdfFrame) pdfFrame.classList.add('hidden');
-      if (videoEl) videoEl.classList.add('hidden');
       if (imgEl) imgEl.classList.add('hidden');
       if (genericCard) genericCard.classList.add('hidden');
       if (pptxWrapper) pptxWrapper.classList.add('hidden');
 
       if (file.name.match(/\.(pptx|ppt)$/i) || file.type.includes('presentation') || file.type.includes('powerpoint')) {
         openPowerPointPresentation(file);
+        event.target.value = "";
+        return;
       } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         pdfFrame.src = fileUrl;
         pdfFrame.classList.remove('hidden');
@@ -3808,13 +3965,23 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       switchMainView('doc');
       resetDocView();
       setTimeout(resizeAnnotationCanvas, 300);
+      event.target.value = "";
     }
 
     // 13.1 POWERPOINT (.PPTX / .PPT) SUNUM AYRIŞTIRICI VE OYNATICI
+    function setPptxSlideHeadingText(text) {
+      const span = document.getElementById('pptxSlideTitleText');
+      if (span) {
+        span.textContent = text;
+      } else {
+        const h3 = document.getElementById('pptxSlideTitle');
+        if (h3) h3.textContent = text;
+      }
+    }
+
     async function openPowerPointPresentation(file) {
       const pptxWrapper = document.getElementById('docPptxWrapper');
       const titleText = document.getElementById('pptxTitleText');
-      const slideTitle = document.getElementById('pptxSlideTitle');
       const slideBody = document.getElementById('pptxSlideBody');
       const slideImages = document.getElementById('pptxSlideImages');
       const counter = document.getElementById('pptxSlideCounter');
@@ -3822,7 +3989,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       if (pptxWrapper) pptxWrapper.classList.remove('hidden');
       if (titleText) titleText.innerText = file.name;
-      if (slideTitle) slideTitle.innerText = "PowerPoint Yükleniyor...";
+      setPptxSlideHeadingText("PowerPoint Yükleniyor...");
       if (slideBody) {
         slideBody.innerHTML = `
           <div class="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
@@ -3850,6 +4017,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           try {
             const blob = await zip.files[mPath].async('blob');
             const blobUrl = URL.createObjectURL(blob);
+            currentPptxBlobUrls.push(blobUrl);
             mediaMap[mPath] = blobUrl;
           } catch(e) {}
         }
@@ -3936,7 +4104,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       } catch (err) {
         console.error("PPTX açma hatası:", err);
-        if (slideTitle) slideTitle.innerText = file.name;
+        setPptxSlideHeadingText(file.name);
         if (slideBody) {
           slideBody.innerHTML = `
             <div class="bg-amber-500/10 border-2 border-amber-500/40 rounded-2xl p-6 text-center text-amber-300">
@@ -3945,7 +4113,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
               <p class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
                 Dosyanız çalışma masasına alındı. Tüm slaytları canlı çizimle kullanabilirsiniz. Dilerseniz PowerPoint dosyasını <strong>Farklı Kaydet &rarr; PDF</strong> formatında da yükleyebilirsiniz.
               </p>
-              <p class="text-xs text-slate-400 font-mono">Dosya: ${file.name} (${Math.round(file.size / 1024)} KB)</p>
+              <p class="text-xs text-slate-400 font-mono">Dosya: ${escapeHtml(file.name)} (${Math.round(file.size / 1024)} KB)</p>
             </div>
           `;
         }
@@ -3967,7 +4135,6 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       currentPptxSlideIndex = index;
 
       const slide = pptxParsedSlides[index];
-      const slideTitle = document.getElementById('pptxSlideTitle');
       const slideBody = document.getElementById('pptxSlideBody');
       const slideImages = document.getElementById('pptxSlideImages');
       const counter = document.getElementById('pptxSlideCounter');
@@ -3975,7 +4142,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const prevBtn = document.getElementById('pptxPrevBtn');
       const nextBtn = document.getElementById('pptxNextBtn');
 
-      if (slideTitle) slideTitle.innerText = slide.title;
+      setPptxSlideHeadingText(slide.title);
       if (counter) counter.innerText = `${index + 1} / ${pptxParsedSlides.length}`;
       if (footerPage) footerPage.innerText = `Slayt ${index + 1}`;
 
@@ -3993,7 +4160,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           slideBody.innerHTML = slide.paragraphs.map(p => `
             <div class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800 shadow-sm">
               <span class="w-2.5 h-2.5 rounded-full bg-orange-400 mt-2 shrink-0 shadow shadow-orange-500/50"></span>
-              <span class="text-slate-100 font-semibold text-sm sm:text-base leading-snug">${p}</span>
+              <span class="text-slate-100 font-semibold text-sm sm:text-base leading-snug">${escapeHtml(p)}</span>
             </div>
           `).join('');
         }
@@ -4082,17 +4249,30 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       layer.style.transform = `translate(${docPosX}px, ${docPosY}px) scale(${docScale})`;
     }
 
+    function getEventPoint(e) {
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    }
+
     function startPan(e) {
       if (docTool !== 'pan') return;
+      const pt = getEventPoint(e);
       isPanning = true;
-      panStartX = e.clientX - docPosX;
-      panStartY = e.clientY - docPosY;
+      panStartX = pt.x - docPosX;
+      panStartY = pt.y - docPosY;
     }
 
     function doPan(e) {
       if (!isPanning || docTool !== 'pan') return;
-      docPosX = e.clientX - panStartX;
-      docPosY = e.clientY - panStartY;
+      if (e.cancelable && e.touches) e.preventDefault();
+      const pt = getEventPoint(e);
+      docPosX = pt.x - panStartX;
+      docPosY = pt.y - panStartY;
       applyDocTransform();
     }
 
@@ -4100,31 +4280,50 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       isPanning = false;
     }
 
-    // Çizim & İşaretleme (Canvas)
+    // Çizim & İşaretleme (Canvas - Fare ve Dokunmatik Ekran Uyumlu)
     const canvas = document.getElementById('annotationCanvas');
     const ctx = canvas.getContext('2d');
+    canvas.style.touchAction = 'none';
 
     function resizeAnnotationCanvas() {
       const content = document.getElementById('docContentWrapper');
-      if (content && content.offsetWidth > 0) {
+      if (content && content.offsetWidth > 0 && content.offsetHeight > 0) {
+        if (canvas.width === content.offsetWidth && canvas.height === content.offsetHeight) {
+          return;
+        }
+        // Mevcut çizimleri boyut değişiminde koru
+        let snapshot = null;
+        if (canvas.width > 0 && canvas.height > 0) {
+          snapshot = document.createElement('canvas');
+          snapshot.width = canvas.width;
+          snapshot.height = canvas.height;
+          snapshot.getContext('2d').drawImage(canvas, 0, 0);
+        }
         canvas.width = content.offsetWidth;
         canvas.height = content.offsetHeight;
+        if (snapshot) {
+          ctx.drawImage(snapshot, 0, 0, canvas.width, canvas.height);
+        }
       }
     }
 
-    canvas.addEventListener('mousedown', (e) => {
+    function beginCanvasDraw(e) {
       if (docTool === 'pan') return;
+      if (e.cancelable && e.touches) e.preventDefault();
       isDrawing = true;
+      const pt = getEventPoint(e);
       const rect = canvas.getBoundingClientRect();
-      lastX = (e.clientX - rect.left) / docScale;
-      lastY = (e.clientY - rect.top) / docScale;
-    });
+      lastX = (pt.x - rect.left) / docScale;
+      lastY = (pt.y - rect.top) / docScale;
+    }
 
-    canvas.addEventListener('mousemove', (e) => {
+    function moveCanvasDraw(e) {
       if (!isDrawing || docTool === 'pan') return;
+      if (e.cancelable && e.touches) e.preventDefault();
+      const pt = getEventPoint(e);
       const rect = canvas.getBoundingClientRect();
-      const currentX = (e.clientX - rect.left) / docScale;
-      const currentY = (e.clientY - rect.top) / docScale;
+      const currentX = (pt.x - rect.left) / docScale;
+      const currentY = (pt.y - rect.top) / docScale;
 
       ctx.beginPath();
       ctx.moveTo(lastX, lastY);
@@ -4143,10 +4342,16 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       lastX = currentX;
       lastY = currentY;
-    });
+    }
 
+    canvas.addEventListener('mousedown', beginCanvasDraw);
+    canvas.addEventListener('mousemove', moveCanvasDraw);
     canvas.addEventListener('mouseup', () => isDrawing = false);
     canvas.addEventListener('mouseleave', () => isDrawing = false);
+    canvas.addEventListener('touchstart', beginCanvasDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveCanvasDraw, { passive: false });
+    canvas.addEventListener('touchend', () => isDrawing = false);
+    canvas.addEventListener('touchcancel', () => isDrawing = false);
 
     function clearDrawings() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -4194,10 +4399,14 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
             if (payload.questions && payload.questions.length) {
               quizQuestions = payload.questions;
             }
+            if (payload.author) {
+              quizAuthor = payload.author;
+            }
             quizDuration = payload.duration || 30;
             currentQuizIndex = payload.index || 0;
             userQuizScore = 0;
             userAnswers = {};
+            remoteParticipantAnswers = {};
             switchMainView('quiz', true);
             showToast(`Eğitmen canlı değerlendirme testini başlattı!`);
           }
@@ -4222,11 +4431,20 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           }
           break;
 
-        case 'QUIZ_ANSWER':
+        case 'QUIZ_ANSWER': {
+          const answerUser = (payload.user || sender || "Katılımcı").trim();
+          const qIdx = Number(payload.qIndex);
+          if (!Number.isNaN(qIdx) && payload.option) {
+            if (!remoteParticipantAnswers[answerUser]) {
+              remoteParticipantAnswers[answerUser] = {};
+            }
+            remoteParticipantAnswers[answerUser][qIdx] = payload.option;
+          }
           if (isInstructor) {
-            showToast(`📝 ${payload.user || sender} "${payload.option}" şıkkını işaretledi.`);
+            showToast(`📝 ${answerUser} "${payload.option}" şıkkını işaretledi.`);
           }
           break;
+        }
 
         case 'VIEW_SWITCH':
           if (!isInstructor && payload.view) {
@@ -4285,15 +4503,24 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const div = document.createElement('div');
       div.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
-      div.innerHTML = `
-        <div class="flex items-center gap-1.5 mb-0.5">
-          <span class="text-[10px] font-bold ${isMe ? 'text-amber-400' : 'text-slate-400'}">${name}</span>
-          <span class="text-[9px] text-slate-500">${time}</span>
-        </div>
-        <div class="max-w-[85%] px-3 py-2 rounded-2xl ${isMe ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-white border border-slate-700'} leading-relaxed whitespace-pre-wrap break-words">
-          ${text}
-        </div>
-      `;
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center gap-1.5 mb-0.5';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = `text-[10px] font-bold ${isMe ? 'text-amber-400' : 'text-slate-400'}`;
+      nameSpan.textContent = name;
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'text-[9px] text-slate-500';
+      timeSpan.textContent = time;
+      header.appendChild(nameSpan);
+      header.appendChild(timeSpan);
+
+      const body = document.createElement('div');
+      body.className = `max-w-[85%] px-3 py-2 rounded-2xl ${isMe ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-white border border-slate-700'} leading-relaxed whitespace-pre-wrap break-words`;
+      body.textContent = text;
+
+      div.appendChild(header);
+      div.appendChild(body);
       container.appendChild(div);
       container.scrollTop = container.scrollHeight;
     }
@@ -4338,34 +4565,41 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       if (document.getElementById('user-' + id)) return;
 
+      const safeName = String(name || "Katılımcı");
+      const initial = safeName.trim().charAt(0).toUpperCase() || "K";
+
       const div = document.createElement('div');
       div.id = 'user-' + id;
       div.className = "bg-slate-900 border border-slate-700/80 p-2 rounded-xl flex items-center justify-between";
       div.innerHTML = `
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 font-black text-xs">
-            ${name.charAt(0).toUpperCase()}
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 font-black text-xs shrink-0">
+            ${escapeHtml(initial)}
           </div>
-          <div>
-            <div class="font-bold text-white text-xs">${name}</div>
+          <div class="min-w-0">
+            <div class="participant-name-label font-bold text-white text-xs truncate">${escapeHtml(safeName)}</div>
             <div class="text-[10px] text-slate-400">Katılımcı</div>
           </div>
         </div>
-        <div class="flex items-center gap-1">
-          <button onclick="muteUser('${name}', this)" class="bg-slate-800 hover:bg-rose-700 text-rose-400 hover:text-white p-1.5 rounded-lg border border-slate-700" title="Sesini Kapat">
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" class="act-mute bg-slate-800 hover:bg-rose-700 text-rose-400 hover:text-white p-1.5 rounded-lg border border-slate-700" title="Sesini Kapat">
             <i class="fa-solid fa-microphone-slash"></i>
           </button>
-          <button onclick="disableUserCam('${name}', this)" class="bg-slate-800 hover:bg-rose-700 text-amber-400 hover:text-white p-1.5 rounded-lg border border-slate-700" title="Kamerasını Kapat">
+          <button type="button" class="act-cam bg-slate-800 hover:bg-rose-700 text-amber-400 hover:text-white p-1.5 rounded-lg border border-slate-700" title="Kamerasını Kapat">
             <i class="fa-solid fa-video-slash"></i>
           </button>
-          <button onclick="grantSpeech('${name}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-1.5 rounded-lg text-[10px] font-bold" title="Söz Ver">
+          <button type="button" class="act-speech bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-1.5 rounded-lg text-[10px] font-bold" title="Söz Ver">
             Söz Ver
           </button>
-          <button onclick="kickParticipant('${id}', '${name}')" class="bg-rose-950 hover:bg-rose-700 text-rose-300 hover:text-white p-1.5 rounded-lg border border-rose-800" title="Toplantıdan At">
+          <button type="button" class="act-kick bg-rose-950 hover:bg-rose-700 text-rose-300 hover:text-white p-1.5 rounded-lg border border-rose-800" title="Toplantıdan At">
             <i class="fa-solid fa-user-xmark"></i>
           </button>
         </div>
       `;
+      div.querySelector('.act-mute').addEventListener('click', function() { muteUser(safeName, this); });
+      div.querySelector('.act-cam').addEventListener('click', function() { disableUserCam(safeName, this); });
+      div.querySelector('.act-speech').addEventListener('click', () => grantSpeech(safeName));
+      div.querySelector('.act-kick').addEventListener('click', () => kickParticipant(id, safeName));
       container.appendChild(div);
 
       // Üstteki Kamera & Konuşmacı Bandına da ekle
@@ -4376,10 +4610,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         camDiv.className = "relative bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 flex items-center gap-2 shadow shrink-0";
         camDiv.innerHTML = `
           <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-slate-300 font-bold text-xs shrink-0">
-            ${name.charAt(0).toUpperCase()}
+            ${escapeHtml(initial)}
           </div>
           <div class="text-left">
-            <div class="text-[11px] font-bold text-white">${name}</div>
+            <div class="strip-participant-name text-[11px] font-bold text-white">${escapeHtml(safeName)}</div>
             <div class="text-[9px] text-slate-400">Katılımcı</div>
           </div>
         `;
@@ -4414,31 +4648,41 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       removeHandFromList(name);
     }
 
+    function getHandItemId(name) {
+      const normalized = String(name || 'user')
+        .replace(/ğ/gi, 'g').replace(/ü/gi, 'u').replace(/ş/gi, 's')
+        .replace(/ı/g, 'i').replace(/İ/g, 'I').replace(/ö/gi, 'o').replace(/ç/gi, 'c')
+        .replace(/[^a-zA-Z0-9]/g, '');
+      return 'hand-' + (normalized || encodeURIComponent(String(name)).replace(/%/g, '_'));
+    }
+
     function addHandToList(name) {
       const list = document.getElementById('handList');
       const emptyMsg = document.getElementById('emptyHandMsg');
       if (emptyMsg) emptyMsg.style.display = 'none';
 
-      const id = 'hand-' + name.replace(/[^a-zA-Z0-9]/g, '');
+      const safeName = String(name || "Katılımcı");
+      const id = getHandItemId(safeName);
       if (document.getElementById(id)) return;
 
       const div = document.createElement('div');
       div.id = id;
-      div.className = "flex items-center justify-between bg-slate-900 border border-slate-700 p-2 rounded-lg";
+      div.className = "flex items-center justify-between bg-slate-900 border border-slate-700 p-2 rounded-lg gap-2";
       div.innerHTML = `
-        <span class="font-bold text-amber-300 flex items-center gap-1.5">
-          <i class="fa-solid fa-hand text-xs"></i> ${name}
+        <span class="font-bold text-amber-300 flex items-center gap-1.5 min-w-0 truncate">
+          <i class="fa-solid fa-hand text-xs shrink-0"></i> <span class="truncate">${escapeHtml(safeName)}</span>
         </span>
-        <button onclick="grantSpeech('${name}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-1 rounded text-[10px] font-bold">
+        <button type="button" class="hand-grant-btn shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-1 rounded text-[10px] font-bold">
           Söz Ver
         </button>
       `;
+      div.querySelector('.hand-grant-btn').addEventListener('click', () => grantSpeech(safeName));
       list.appendChild(div);
       updateHandCount();
     }
 
     function removeHandFromList(name) {
-      const id = 'hand-' + name.replace(/[^a-zA-Z0-9]/g, '');
+      const id = getHandItemId(name);
       const item = document.getElementById(id);
       if (item) item.remove();
       updateHandCount();
@@ -4514,9 +4758,32 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     }
 
     function leaveMeetingWithNotice(notice) {
+      stopQuizTimer();
       if (isRecording) stopLessonRecording();
+      if (localLiveCameraStream) {
+        localLiveCameraStream.getTracks().forEach(t => t.stop());
+        localLiveCameraStream = null;
+      }
+      if (localLiveAudioStream) {
+        localLiveAudioStream.getTracks().forEach(t => t.stop());
+        localLiveAudioStream = null;
+      }
+      if (previewTestStream) {
+        previewTestStream.getTracks().forEach(t => t.stop());
+        previewTestStream = null;
+      }
+      if (virtualBgTestStream) {
+        virtualBgTestStream.getTracks().forEach(t => t.stop());
+        virtualBgTestStream = null;
+      }
+      if (webAudioAnimId) {
+        cancelAnimationFrame(webAudioAnimId);
+        webAudioAnimId = null;
+      }
+      revokeCurrentDocUrls();
       if (jitsiApi) {
         try { jitsiApi.dispose(); } catch(e) {}
+        jitsiApi = null;
       }
       document.body.innerHTML = `
         <div class="h-screen w-screen bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
@@ -4525,7 +4792,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           </div>
           <h1 class="text-2xl sm:text-3xl font-black text-white mb-2">Eğitimden Ayrıldınız</h1>
           <p class="text-slate-400 max-w-md text-sm sm:text-base mb-6">
-            ${notice}
+            ${escapeHtml(notice)}
           </p>
           <button onclick="location.reload()" class="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-8 rounded-xl text-base shadow-lg">
             Tekrar Katıl
@@ -4534,12 +4801,15 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       `;
     }
 
+    let toastHideTimer = null;
     function showToast(message) {
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toastMsg');
+      if (!toast || !toastMsg) return;
       toastMsg.innerText = message;
       toast.classList.remove('hidden');
-      setTimeout(() => {
+      if (toastHideTimer) clearTimeout(toastHideTimer);
+      toastHideTimer = setTimeout(() => {
         toast.classList.add('hidden');
       }, 3500);
     }
