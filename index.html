@@ -291,6 +291,65 @@
         display: block !important;
       }
     }
+
+    /* Şeffaf Buzlu Cam (Glassmorphism) Yüzen Sohbet Ekranı & Yüksek Okunabilirlik */
+    .chat-glass-panel {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.22) 0%, rgba(2, 6, 23, 0.30) 100%);
+      backdrop-filter: blur(4px) saturate(135%);
+      -webkit-backdrop-filter: blur(4px) saturate(135%);
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .chat-glass-panel.chat-ultra-clear {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.08) 0%, rgba(2, 6, 23, 0.14) 100%);
+      backdrop-filter: blur(1.5px) saturate(115%);
+      -webkit-backdrop-filter: blur(1.5px) saturate(115%);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+    .chat-glass-header {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.40) 0%, rgba(30, 41, 59, 0.32) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .chat-glass-footer {
+      background: rgba(15, 23, 42, 0.36);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .chat-readable-text {
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.55);
+    }
+    .chat-bubble-other {
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+    }
+    .chat-bubble-me {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.52) 0%, rgba(180, 83, 9, 0.62) 100%);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(253, 224, 71, 0.52);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+    }
+    #chatDrawer.chat-size-compact {
+      height: 33% !important;
+      min-height: 158px !important;
+      max-height: 195px !important;
+    }
+    @media (min-width: 640px) {
+      #chatDrawer.chat-size-compact {
+        height: 44% !important;
+        min-height: 220px !important;
+        max-height: 275px !important;
+      }
+    }
+    #chatMessages::-webkit-scrollbar {
+      width: 4px;
+    }
+    #chatMessages::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 9999px;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 flex flex-col h-screen h-[100dvh] overflow-hidden select-none">
@@ -869,38 +928,61 @@
         <button onclick="lowerHand()" class="text-xs bg-slate-950 text-white px-2.5 py-1 rounded-lg font-bold">Vazgeç</button>
       </div>
 
-    </div>
-
-    <!-- SOHBET ÇEKMECESİ -->
-    <div id="chatDrawer" class="hidden fixed md:static inset-y-0 right-0 w-full sm:w-96 md:w-80 flex flex-col bg-slate-900 md:rounded-2xl border-l-2 md:border-2 border-slate-700/80 shadow-2xl overflow-hidden shrink-0 z-40 md:z-20">
-      <div class="bg-slate-800/90 px-4 py-3 border-b border-slate-700 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-comments text-amber-400"></i>
-          <h3 class="font-extrabold text-white text-sm">Ders Sohbeti</h3>
+      <!-- ŞEFFAF CAM GÖRÜNÜMLÜ YÜZEN SOHBET EKRANI (DERSİ KAPATMAZ, ARKADAKİ SUNUM/KAMERA GÖRÜNÜR) -->
+      <div id="chatDrawer" style="z-index: 34;" class="hidden absolute bottom-2.5 left-2.5 right-2.5 sm:left-auto sm:bottom-3.5 sm:right-3.5 sm:w-[345px] md:w-[365px] h-[46%] min-h-[210px] max-h-[min(280px,calc(100%-1.25rem))] sm:h-[66%] sm:min-h-[290px] sm:max-h-[min(430px,calc(100%-1.75rem))] flex flex-col chat-glass-panel rounded-2xl sm:rounded-3xl overflow-hidden transition-all duration-200">
+        <!-- Üst Şeffaf Başlık & Hızlı Kontroller -->
+        <div class="chat-glass-header px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/25 border border-amber-300/40 flex items-center justify-center text-amber-300 text-xs shrink-0 shadow">
+              <i class="fa-solid fa-comments"></i>
+            </span>
+            <h3 class="font-black text-white text-xs sm:text-sm tracking-wide chat-readable-text shrink-0">
+              <span class="sm:hidden">Sohbet</span>
+              <span class="hidden sm:inline">Canlı Sohbet</span>
+            </h3>
+            <button type="button" onclick="toggleChatNameEditRow()" class="bg-slate-950/40 hover:bg-slate-900/70 border border-white/20 text-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 min-w-0 max-w-[82px] sm:max-w-[125px] transition chat-readable-text" title="Sohbet Adınızı Düzenleyin">
+              <i class="fa-solid fa-pen text-[8px] text-amber-300 shrink-0"></i>
+              <span id="chatHeaderNameLabel" class="truncate">Katılımcı</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="chatOpacityToggleBtn" onclick="toggleChatGlassOpacity()" class="h-7 px-2 rounded-lg bg-slate-950/45 hover:bg-slate-900/75 border border-white/20 text-sky-200 text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95 chat-readable-text" title="Şeffaflık Derecesini Değiştir">
+              <i class="fa-solid fa-droplet text-[10px] text-sky-300"></i>
+              <span id="chatOpacityToggleLabel">Şeffaf+</span>
+            </button>
+            <button type="button" id="chatSizeToggleBtn" onclick="toggleChatCompactSize()" class="w-7 h-7 rounded-lg bg-slate-950/45 hover:bg-slate-900/75 border border-white/20 text-slate-100 text-xs flex items-center justify-center transition active:scale-95 chat-readable-text" title="Pencere Boyutunu Küçült / Büyüt">
+              <i id="chatSizeToggleIcon" class="fa-solid fa-compress text-[11px]"></i>
+            </button>
+            <button type="button" onclick="toggleChatPanel()" class="w-7 h-7 rounded-lg bg-rose-600/70 hover:bg-rose-500 border border-rose-300/40 text-white text-xs flex items-center justify-center transition active:scale-95 shadow" title="Sohbeti Kapat">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
         </div>
-        <button onclick="toggleChatPanel()" class="text-slate-400 hover:text-white text-sm p-1">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
 
-      <div class="px-3 py-2 bg-slate-950/60 border-b border-slate-800 flex items-center gap-2 min-w-0">
-        <span class="text-[11px] font-bold text-slate-400 shrink-0">Adınız:</span>
-        <input type="text" id="chatUserName" value="Katılımcı" placeholder="Adınız..." class="flex-1 min-w-0 bg-slate-900 border border-slate-700 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs focus:outline-none focus:border-amber-400 truncate" onchange="updateChatUserName(this.value)">
-      </div>
+        <!-- İsteğe Bağlı Açılan İsim Düzenleme Satırı (Varsayılan Gizli, Yer Kaplamaz) -->
+        <div id="chatNameEditRow" class="hidden px-3 py-1.5 bg-slate-950/55 border-b border-white/15 flex items-center gap-2 min-w-0 shrink-0">
+          <span class="text-[11px] font-extrabold text-slate-200 shrink-0 chat-readable-text">Adınız:</span>
+          <input type="text" id="chatUserName" value="Katılımcı" placeholder="Adınız..." class="flex-1 min-w-0 bg-slate-950/65 border border-white/25 text-amber-200 font-bold px-2.5 py-1 rounded-lg text-xs focus:outline-none focus:border-amber-300 truncate chat-readable-text" onchange="updateChatUserName(this.value)">
+          <button type="button" onclick="toggleChatNameEditRow()" class="text-[10px] font-black bg-amber-500/85 text-slate-950 px-2 py-1 rounded-lg shrink-0">Tamam</button>
+        </div>
 
-      <div id="chatMessages" class="flex-1 p-3 overflow-y-auto space-y-2.5 text-xs bg-slate-950">
-        <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-slate-400 text-center">
-          <p class="font-bold text-slate-300">Hoş Geldiniz!</p>
-          <p class="text-[11px] mt-0.5">Eğitim boyunca sorularınızı buradan yazabilirsiniz.</p>
+        <!-- Şeffaf Mesaj Akışı Alanı -->
+        <div id="chatMessages" class="flex-1 px-3 py-2.5 overflow-y-auto space-y-2 text-xs bg-transparent">
+          <div class="bg-slate-950/50 border border-white/15 px-3 py-1.5 rounded-xl text-slate-100 text-center backdrop-blur-sm chat-readable-text">
+            <span class="font-extrabold text-amber-300">💬 Canlı Sohbet:</span>
+            <span class="text-[11px] font-semibold ml-1">Dersi izlerken sorularınızı buradan yazabilirsiniz.</span>
+          </div>
+        </div>
+
+        <!-- Alt Şeffaf Mesaj Yazma Çubuğu -->
+        <div class="chat-glass-footer p-2 flex items-center gap-2 min-w-0 shrink-0">
+          <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." class="flex-1 min-w-0 bg-slate-950/55 border border-white/25 text-white placeholder-slate-200/80 font-semibold px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-amber-300 focus:bg-slate-950/75 transition chat-readable-text" onkeydown="if(event.key==='Enter') sendChatMessage()">
+          <button type="button" onclick="sendChatMessage()" class="shrink-0 bg-amber-500/90 hover:bg-amber-400 active:scale-95 border border-amber-200/60 text-slate-950 font-black w-9 h-9 rounded-xl text-xs flex items-center justify-center transition shadow-lg">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
         </div>
       </div>
 
-      <div class="p-2.5 bg-slate-900 border-t border-slate-800 flex items-center gap-2 min-w-0">
-        <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 text-white px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') sendChatMessage()">
-        <button onclick="sendChatMessage()" class="shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs flex items-center justify-center transition shadow">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-      </div>
     </div>
 
     <!-- SAĞ TARAF: EĞİTMEN / MODERATÖR YÖNETİM MASASI -->
@@ -1954,6 +2036,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       currentUserName = name;
       isInstructor = false;
       document.getElementById('chatUserName').value = name;
+      syncChatHeaderNameChip(name);
       document.getElementById('joinModal').classList.add('hidden');
       hideClassCodeBtnPermanently(); // Katılımcının ekranında ders şifresi al gözükmesin
 
@@ -1987,6 +2070,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       currentUserName = name;
       document.getElementById('chatUserName').value = name;
+      syncChatHeaderNameChip(name);
       isInstructorSessionAuthenticated = true; // Bu oturumda bir daha asla şifre sorulmaz!
       sessionStorage.setItem('afet_instructor_authed', 'true');
       document.getElementById('joinModal').classList.add('hidden');
@@ -5979,16 +6063,78 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
     }
 
-    // 14. SOHBET SİSTEMİ VE CANLI SINIF SENKRONİZASYONU
+    // 14. ŞEFFAF CAM SOHBET SİSTEMİ VE CANLI SINIF SENKRONİZASYONU
+    function syncChatHeaderNameChip(name) {
+      const chip = document.getElementById('chatHeaderNameLabel');
+      if (chip) chip.textContent = String(name || currentUserName || 'Katılımcı').trim() || 'Katılımcı';
+    }
+
     function toggleChatPanel() {
       const drawer = document.getElementById('chatDrawer');
       const badge = document.getElementById('chatBadge');
+      const footerBtn = document.getElementById('chatFooterBtn');
+      if (!drawer) return;
+
       drawer.classList.toggle('hidden');
-      if (!drawer.classList.contains('hidden')) {
+      const isOpen = !drawer.classList.contains('hidden');
+
+      if (footerBtn) {
+        if (isOpen) {
+          footerBtn.classList.remove('bg-slate-800', 'border-slate-600');
+          footerBtn.classList.add('bg-indigo-700', 'border-amber-300', 'ring-2', 'ring-amber-400/35');
+        } else {
+          footerBtn.classList.remove('bg-indigo-700', 'border-amber-300', 'ring-2', 'ring-amber-400/35');
+          footerBtn.classList.add('bg-slate-800', 'border-slate-600');
+        }
+      }
+
+      if (isOpen) {
+        syncChatHeaderNameChip(currentUserName);
         unreadChatCount = 0;
-        badge.classList.add('hidden');
-        badge.innerText = '0';
-        document.getElementById('chatInput').focus();
+        if (badge) {
+          badge.classList.add('hidden');
+          badge.innerText = '0';
+        }
+        const msgBox = document.getElementById('chatMessages');
+        if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+        // Masaüstünde hemen yazmaya odakla; mobilde sanal klavyenin dersi kapatmaması için kullanıcı kutuya dokununca klavye açılır
+        if (window.innerWidth >= 768) {
+          const inp = document.getElementById('chatInput');
+          if (inp) inp.focus();
+        }
+      }
+    }
+
+    function toggleChatGlassOpacity() {
+      const drawer = document.getElementById('chatDrawer');
+      const label = document.getElementById('chatOpacityToggleLabel');
+      if (!drawer) return;
+      const ultra = drawer.classList.toggle('chat-ultra-clear');
+      if (label) label.textContent = ultra ? 'Buzlu Cam' : 'Şeffaf+';
+    }
+
+    function toggleChatCompactSize() {
+      const drawer = document.getElementById('chatDrawer');
+      const icon = document.getElementById('chatSizeToggleIcon');
+      if (!drawer) return;
+      const compact = drawer.classList.toggle('chat-size-compact');
+      if (icon) {
+        icon.className = compact ? 'fa-solid fa-expand text-[11px]' : 'fa-solid fa-compress text-[11px]';
+      }
+      const msgBox = document.getElementById('chatMessages');
+      if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function toggleChatNameEditRow() {
+      const row = document.getElementById('chatNameEditRow');
+      if (!row) return;
+      const hidden = row.classList.toggle('hidden');
+      if (!hidden) {
+        const inp = document.getElementById('chatUserName');
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
       }
     }
 
@@ -5996,6 +6142,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const trimmed = String(name || '').trim();
       if (trimmed) {
         currentUserName = trimmed;
+        syncChatHeaderNameChip(trimmed);
         publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() });
         renderClassroomPresenceUI();
       }
@@ -6322,23 +6469,28 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
     function appendChatMessage(name, text, isMe) {
       const container = document.getElementById('chatMessages');
+      if (!container) return;
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const div = document.createElement('div');
       div.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
 
+      const isInstructorMsg = String(name || '').includes('(Eğitmen)');
       const header = document.createElement('div');
-      header.className = 'flex items-center gap-1.5 mb-0.5';
+      header.className = 'flex items-center gap-1.5 mb-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/45 backdrop-blur-xs';
+
       const nameSpan = document.createElement('span');
-      nameSpan.className = `text-[10px] font-bold ${isMe ? 'text-amber-400' : 'text-slate-400'}`;
+      nameSpan.className = `text-[10.5px] font-extrabold tracking-wide chat-readable-text ${isMe ? 'text-amber-200' : (isInstructorMsg ? 'text-indigo-200' : 'text-sky-200')}`;
       nameSpan.textContent = name;
+
       const timeSpan = document.createElement('span');
-      timeSpan.className = 'text-[9px] text-slate-500';
+      timeSpan.className = 'text-[9.5px] font-semibold text-slate-200/90 chat-readable-text';
       timeSpan.textContent = time;
+
       header.appendChild(nameSpan);
       header.appendChild(timeSpan);
 
       const body = document.createElement('div');
-      body.className = `max-w-[85%] px-3 py-2 rounded-2xl ${isMe ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-white border border-slate-700'} leading-relaxed whitespace-pre-wrap break-words`;
+      body.className = `max-w-[88%] px-3 py-2 rounded-2xl text-[12.5px] sm:text-[13px] text-white ${isMe ? 'chat-bubble-me font-bold rounded-br-md' : 'chat-bubble-other font-semibold rounded-bl-md'} leading-snug whitespace-pre-wrap break-words chat-readable-text`;
       body.textContent = text;
 
       div.appendChild(header);
