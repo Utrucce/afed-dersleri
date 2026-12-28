@@ -465,47 +465,47 @@
     </div>
   </div>
 
-  <!-- AKTİF KAMERALAR VE KONUŞMACI ŞERİDİ (EĞİTMEN SABİT + KONUŞAN + KATILIMCILAR) -->
-  <div id="cameraStripBar" class="bg-slate-900/90 border-b border-slate-800 px-2.5 sm:px-3 py-1.5 flex items-center justify-between shrink-0 z-20 gap-2.5 overflow-x-auto no-scrollbar">
-    <div class="flex items-center gap-2.5 overflow-x-auto py-0.5 no-scrollbar" id="cameraStripList">
+  <!-- AKTİF KAMERALAR VE KONUŞMACI ŞERİDİ (EĞİTMEN SABİT + KONUŞAN + KATILIMCILAR - MOBİL TAŞMA KORUMALI) -->
+  <div id="cameraStripBar" class="bg-slate-900/90 border-b border-slate-800 px-2.5 sm:px-3 py-1.5 flex items-center justify-between shrink-0 z-20 gap-2 overflow-hidden">
+    <div class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto py-0.5 no-scrollbar" id="cameraStripList">
       <!-- 1. Eğitmen Masası Kamerası / Kartı (HER ZAMAN GÖSTERİLİR - CANLI VİDEO YANSITMA DESTEKLİ) -->
-      <div id="instructorCameraCard" class="relative bg-slate-950 border-2 border-indigo-500 rounded-xl px-2.5 py-1.5 flex items-center gap-2 shadow-md shrink-0">
-        <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-indigo-950 border border-indigo-400 flex items-center justify-center text-indigo-300 font-black text-xs shrink-0 overflow-hidden">
-          <i id="stripInstructorAvatarIcon" class="fa-solid fa-chalkboard-user text-sm sm:text-base"></i>
+      <div id="instructorCameraCard" class="relative bg-slate-950 border-2 border-indigo-500 rounded-xl px-2 sm:px-2.5 py-1.5 flex items-center gap-2 shadow-md shrink-0 max-w-[185px] sm:max-w-[260px]">
+        <div class="relative w-8 h-8 sm:w-11 sm:h-11 rounded-lg bg-indigo-950 border border-indigo-400 flex items-center justify-center text-indigo-300 font-black text-xs shrink-0 overflow-hidden">
+          <i id="stripInstructorAvatarIcon" class="fa-solid fa-chalkboard-user text-xs sm:text-base"></i>
           <img id="stripInstructorSnapshot" class="hidden absolute inset-0 w-full h-full object-cover" alt="Eğitmen Yayını">
           <video id="stripInstructorLiveVideo" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
           <span id="stripInstructorLiveDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-950 animate-pulse"></span>
         </div>
-        <div class="text-left">
-          <div class="text-[11px] font-black text-white flex items-center gap-1">
-            <span id="stripInstructorName" class="truncate max-w-[110px] sm:max-w-none">Eğitmen Bekleniyor</span>
-            <span class="bg-indigo-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0">Moderatör</span>
+        <div class="text-left min-w-0 flex-1">
+          <div class="text-[11px] font-black text-white flex items-center gap-1 min-w-0">
+            <span id="stripInstructorName" class="truncate">Eğitmen Bekleniyor</span>
+            <span class="hidden sm:inline-block bg-indigo-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0">Moderatör</span>
           </div>
-          <div id="stripInstructorCamStatus" class="text-[9px] text-slate-400 font-semibold flex items-center gap-1">
-            <i class="fa-solid fa-video-slash text-[8px]"></i> Kamera Kapalı
+          <div id="stripInstructorCamStatus" class="text-[9px] text-slate-400 font-semibold flex items-center gap-1 truncate">
+            <i class="fa-solid fa-video-slash text-[8px] shrink-0"></i> <span class="truncate">Kamera Kapalı</span>
           </div>
         </div>
       </div>
 
-      <!-- 2. Aktif Konuşan Katılımcı Kartı -->
-      <div id="activeSpeakerCard" class="relative bg-slate-950 border-2 border-emerald-500/80 rounded-xl px-2.5 py-1.5 flex items-center gap-2 shadow-md shrink-0 transition-all duration-300">
+      <!-- 2. Aktif Konuşan Katılımcı Kartı (MOBİLDE YER DARALTMAMASI İÇİN TABLET/MASAÜSTÜNDE GÖRÜNÜR) -->
+      <div id="activeSpeakerCard" class="hidden sm:flex relative bg-slate-950 border-2 border-emerald-500/80 rounded-xl px-2.5 py-1.5 items-center gap-2 shadow-md shrink-0 max-w-[230px] transition-all duration-300">
         <div class="relative w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-400 flex items-center justify-center text-emerald-300 font-black text-xs shrink-0">
           <i id="speakerIcon" class="fa-solid fa-microphone-lines"></i>
           <span id="speakerPulseDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
         </div>
-        <div class="text-left">
-          <div class="text-[11px] font-black text-white flex items-center gap-1">
-            <span id="activeSpeakerName" class="truncate max-w-[110px] sm:max-w-none">Dinleniyor...</span>
+        <div class="text-left min-w-0 flex-1">
+          <div class="text-[11px] font-black text-white flex items-center gap-1 min-w-0">
+            <span id="activeSpeakerName" class="truncate">Dinleniyor...</span>
             <span id="activeSpeakerBadge" class="hidden bg-emerald-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold animate-pulse shrink-0">Konuşuyor</span>
           </div>
-          <div class="text-[9px] text-slate-400 font-medium truncate max-w-[120px] sm:max-w-none" id="activeSpeakerStatus">
+          <div class="text-[9px] text-slate-400 font-medium truncate" id="activeSpeakerStatus">
             Sınıf dinlemede
           </div>
         </div>
       </div>
 
       <!-- 3. Odadaki Diğer Katılımcılar Şeridi -->
-      <div id="extraCamerasContainer" class="flex items-center gap-2.5 shrink-0"></div>
+      <div id="extraCamerasContainer" class="flex items-center gap-2 shrink-0"></div>
     </div>
 
     <!-- Sağ Filtre & Mobil Cihaz Ayarları (Ferah Boşluklu) -->
@@ -604,8 +604,9 @@
           </div>
         </div>
 
-        <!-- Uzak Katılımcıların Ses Çıkışı Konteyneri (Sekme Değişse Bile Ses Kesilmez) -->
-        <div id="remoteAudioContainer" class="hidden"></div>
+        <!-- Uzak Katılımcıların Ses Çıkışı & Arka Plan Yayın Yakalayıcı (iOS/Android Autoplay Uyumluluğu İçin display:none Kullanılmaz) -->
+        <div id="remoteAudioContainer" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;overflow:hidden;"></div>
+        <video id="localRelayCaptureVideo" autoplay playsinline muted style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-9999px;top:0;"></video>
       </div>
 
       <!-- 2. GÖRÜNÜM: SUNUM / BELGE / VİDEO ÇALIŞMA ALANI -->
@@ -829,7 +830,7 @@
           </div>
 
           <!-- Sıralama Tablosu (Ekrana sığacak şekilde sınırlandırılmış kaydırma alanı) -->
-          <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden mb-3 text-left max-h-[260px] sm:max-h-[300px] overflow-y-auto">
+          <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden mb-3 text-left max-h-[260px] sm:max-h-[300px] overflow-y-auto overflow-x-auto">
             <table class="w-full text-xs">
               <thead class="bg-slate-900/90 text-slate-400 sticky top-0 border-b border-slate-800 z-10">
                 <tr>
@@ -882,9 +883,9 @@
         </button>
       </div>
 
-      <div class="px-3 py-2 bg-slate-950/60 border-b border-slate-800 flex items-center gap-2">
-        <span class="text-[11px] font-bold text-slate-400">Adınız:</span>
-        <input type="text" id="chatUserName" value="Katılımcı" placeholder="Adınız..." class="flex-1 bg-slate-900 border border-slate-700 text-amber-300 font-bold px-2 py-1 rounded text-xs focus:outline-none focus:border-amber-400" onchange="updateChatUserName(this.value)">
+      <div class="px-3 py-2 bg-slate-950/60 border-b border-slate-800 flex items-center gap-2 min-w-0">
+        <span class="text-[11px] font-bold text-slate-400 shrink-0">Adınız:</span>
+        <input type="text" id="chatUserName" value="Katılımcı" placeholder="Adınız..." class="flex-1 min-w-0 bg-slate-900 border border-slate-700 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs focus:outline-none focus:border-amber-400 truncate" onchange="updateChatUserName(this.value)">
       </div>
 
       <div id="chatMessages" class="flex-1 p-3 overflow-y-auto space-y-2.5 text-xs bg-slate-950">
@@ -894,9 +895,9 @@
         </div>
       </div>
 
-      <div class="p-2.5 bg-slate-900 border-t border-slate-800 flex items-center gap-1.5">
-        <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." class="flex-1 bg-slate-950 border border-slate-700 text-white px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') sendChatMessage()">
-        <button onclick="sendChatMessage()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs flex items-center justify-center transition shadow">
+      <div class="p-2.5 bg-slate-900 border-t border-slate-800 flex items-center gap-2 min-w-0">
+        <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 text-white px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') sendChatMessage()">
+        <button onclick="sendChatMessage()" class="shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs flex items-center justify-center transition shadow">
           <i class="fa-solid fa-paper-plane"></i>
         </button>
       </div>
@@ -1726,7 +1727,8 @@
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:stun.cloudflare.com:3478' }
-      ]
+      ],
+      iceCandidatePoolSize: 4
     };
     let mqttClients = [];
     let localBroadcastChannel = null;
@@ -1734,11 +1736,47 @@
     let isRoomBusConnected = false;
     let heartbeatTimer = null;
     let snapshotFallbackTimer = null;
+    let rtcStatsMonitorTimer = null;
     const seenSyncMsgIds = new Set();
     const roomPeers = new Map(); // peerId -> peer profile
-    const peerRtcMap = new Map(); // peerId -> { pc, makingOffer, ignoreOffer, pendingCandidates, dc, iceBatch, iceTimer }
+    const peerRtcMap = new Map(); // peerId -> WebRTC & RTP stats state
     const remoteVideoStreams = new Map(); // peerId -> MediaStream
     const remoteAudioStreams = new Map(); // peerId -> MediaStream
+    const peerRelayAudioState = new Map(); // peerId -> { nextPlayTime, lastChunkAt }
+    let relayAudioScriptNode = null;
+    let relayAudioSilentGain = null;
+    let relayAudioSeq = 0;
+
+    // G.711 8kHz μ-Law Evrensel Ses Kodek Tablosu (iOS, Android ve Masaüstü %100 Uyumlu)
+    const MULAW_DECODE_TABLE = (() => {
+      const tbl = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const mu = (~i) & 0xff;
+        const sign = (mu & 0x80) ? -1 : 1;
+        const exponent = (mu >> 4) & 0x07;
+        const mantissa = mu & 0x0f;
+        const sample = (((mantissa << 3) + 0x84) << exponent) - 0x84;
+        tbl[i] = (sign * sample) / 32768.0;
+      }
+      return tbl;
+    })();
+
+    function encodeMuLawSample(floatSample) {
+      let s = Math.max(-1, Math.min(1, floatSample));
+      let pcm = Math.round(s * 32767);
+      let mask = 0xff;
+      if (pcm < 0) {
+        pcm = -pcm;
+        mask = 0x7f;
+      }
+      if (pcm > 32635) pcm = 32635;
+      pcm += 0x84;
+      let exponent = 7;
+      for (let expMask = 0x4000; (pcm & expMask) === 0 && exponent > 0; exponent--, expMask >>= 1) {}
+      const mantissa = (pcm >> (exponent + 3)) & 0x0f;
+      const mulaw = (exponent << 4) | mantissa;
+      return (~mulaw) & mask & 0xff;
+    }
     let localScreenStream = null;
     let activeSyncedDocState = null;
     let activeQuizLiveStatus = 'idle'; // 'idle' | 'question' | 'finished'
@@ -1928,6 +1966,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (mobSwitch) mobSwitch.classList.add('hidden');
 
       hasJoinedMeeting = true;
+      unlockAudioOnUserGesture();
       updateDocToolbarPermissions();
       connectToLiveRoom();
     }
@@ -1952,6 +1991,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       sessionStorage.setItem('afet_instructor_authed', 'true');
       document.getElementById('joinModal').classList.add('hidden');
       hasJoinedMeeting = true;
+      unlockAudioOnUserGesture();
       enterInstructorMode();
 
       if (!activeClassCode) {
@@ -2131,6 +2171,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         clearInterval(snapshotFallbackTimer);
         snapshotFallbackTimer = null;
       }
+      if (rtcStatsMonitorTimer) {
+        clearInterval(rtcStatsMonitorTimer);
+        rtcStatsMonitorTimer = null;
+      }
+      peerRelayAudioState.clear();
       if (localBroadcastChannel) {
         try { localBroadcastChannel.close(); } catch (e) {}
         localBroadcastChannel = null;
@@ -2297,11 +2342,17 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         }
       }, 4500);
 
-      // 4. Sıkı 4G / Kurumsal Güvenlik Duvarı Arkasındaki Cihazlar İçin Akıllı Görsel Yedek Akışı
+      // 4. Sıkı 4G / Kurumsal Güvenlik Duvarı Arkasındaki Cihazlar İçin Akıllı Görsel Yedek Akışı (~3.8 FPS)
       if (snapshotFallbackTimer) clearInterval(snapshotFallbackTimer);
       snapshotFallbackTimer = setInterval(() => {
         maybeBroadcastFallbackSnapshot();
-      }, 2200);
+      }, 265);
+
+      // 5. Gerçek Zamanlı WebRTC RTP Bayt Sağlığı İzleyici (WebRTC P2P Aktifse Röleyi Otomatik Susturur)
+      if (rtcStatsMonitorTimer) clearInterval(rtcStatsMonitorTimer);
+      rtcStatsMonitorTimer = setInterval(() => {
+        monitorWebRtcStats();
+      }, 1400);
     }
 
     function createSyncEnvelope(payload, targetPeerId = null) {
@@ -2371,7 +2422,40 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       handleIncomingAfetSync(senderName, payload, senderPeerId);
     }
 
-    // 3.1 NATIVE WEBRTC MESH (PERFECT NEGOTIATION - ÇAKIŞMASIZ SES, KAMERA VE EKRAN PAYLAŞIMI)
+    // 3.1 NATIVE WEBRTC MESH + EVRENSEL 4G/CGNAT CANLI SES & GÖRÜNTÜ RÖLESİ
+    function ensureAudioContextReady() {
+      try {
+        if (!webAudioContext) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) webAudioContext = new Ctx();
+        }
+        if (webAudioContext && webAudioContext.state === 'suspended') {
+          webAudioContext.resume().catch(() => {});
+        }
+      } catch (e) {}
+      return webAudioContext;
+    }
+
+    function unlockAudioOnUserGesture() {
+      const ctx = ensureAudioContextReady();
+      if (ctx) {
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (e) {}
+      }
+      document.querySelectorAll('#remoteAudioContainer audio').forEach(a => {
+        a.play().catch(() => {});
+      });
+    }
+
+    document.addEventListener('pointerdown', () => {
+      if (hasJoinedMeeting) unlockAudioOnUserGesture();
+    }, { passive: true });
+
     function getActiveLocalVideoTrack() {
       if (isScreenSharing && localScreenStream) {
         const st = localScreenStream.getVideoTracks()[0];
@@ -2396,13 +2480,53 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       return null;
     }
 
-    function getCombinedOutboundStream() {
-      const ms = new MediaStream();
-      const vt = getActiveLocalVideoTrack();
-      const at = getActiveLocalAudioTrack();
-      if (vt) ms.addTrack(vt);
-      if (at) ms.addTrack(at);
-      return ms;
+    function updateLocalRelaySourceVideo() {
+      const relayVid = document.getElementById('localRelayCaptureVideo');
+      if (!relayVid) return;
+      const stream = getLocalDisplayStream();
+      if (stream) {
+        if (relayVid.srcObject !== stream) {
+          relayVid.srcObject = stream;
+        }
+        relayVid.play().catch(() => {});
+      } else {
+        relayVid.srcObject = null;
+      }
+    }
+
+    async function negotiateEntry(remotePeerId, entry) {
+      if (!entry || !entry.pc || entry.pc.signalingState === 'closed') return;
+      const pc = entry.pc;
+      if (entry.makingOffer || pc.signalingState !== 'stable') {
+        entry.needsNegotiation = true;
+        return;
+      }
+      try {
+        entry.makingOffer = true;
+        entry.needsNegotiation = false;
+        const offer = await pc.createOffer();
+        if (pc.signalingState !== 'stable') {
+          entry.needsNegotiation = true;
+          return;
+        }
+        await pc.setLocalDescription(offer);
+        if (pc.localDescription) {
+          publishDirectToPeer(remotePeerId, {
+            action: 'WEBRTC_SDP',
+            description: {
+              type: pc.localDescription.type,
+              sdp: pc.localDescription.sdp
+            }
+          });
+        }
+      } catch (err) {
+        console.warn("WebRTC negotiation error:", err);
+      } finally {
+        entry.makingOffer = false;
+        if (entry.needsNegotiation && pc.signalingState === 'stable') {
+          setTimeout(() => negotiateEntry(remotePeerId, entry), 60);
+        }
+      }
     }
 
     function ensurePeerConnection(remotePeerId) {
@@ -2422,26 +2546,55 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         isPolite,
         makingOffer: false,
         ignoreOffer: false,
+        needsNegotiation: false,
         pendingCandidates: [],
         iceBatch: [],
         iceTimer: null,
-        dc: null
+        dc: null,
+        audioTransceiver: null,
+        videoTransceiver: null,
+        lastInVideoBytes: 0,
+        lastInAudioBytes: 0,
+        lastOutVideoBytes: 0,
+        lastOutAudioBytes: 0,
+        receivingRtcVideo: false,
+        receivingRtcAudio: false,
+        sendingRtcVideo: false,
+        sendingRtcAudio: false
       };
       peerRtcMap.set(remotePeerId, entry);
 
-      // Mevcut açık kamera / mikrofon / ekran izlerini ekle
-      syncLocalTracksToEntry(entry);
-
-      // Bağlantıyı sıcak tutmak için impolite taraf veri kanalını başlatır
+      // Impolite (başlatıcı) taraf çift yönlü ses + görüntü kanallarını en baştan hazırlar; böylece başlangıçta SDP çakışması sıfırlanır
       if (!isPolite) {
         try {
+          entry.audioTransceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
+          entry.videoTransceiver = pc.addTransceiver('video', { direction: 'sendrecv' });
           entry.dc = pc.createDataChannel('afet-rtc');
         } catch (e) {}
+        syncLocalTracksToEntry(entry);
+      } else {
+        // Polite taraf karşıdan Offer bekler; paket kaybı olursa 1.4 sn sonra kendisi başlatır
+        setTimeout(() => {
+          if (peerRtcMap.get(remotePeerId) === entry && pc.signalingState === 'stable' && !pc.remoteDescription) {
+            try {
+              if (!entry.audioTransceiver) entry.audioTransceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
+              if (!entry.videoTransceiver) entry.videoTransceiver = pc.addTransceiver('video', { direction: 'sendrecv' });
+              if (!entry.dc) entry.dc = pc.createDataChannel('afet-rtc');
+              syncLocalTracksToEntry(entry);
+              negotiateEntry(remotePeerId, entry);
+            } catch (e) {}
+          }
+        }, 1400);
       }
 
       pc.onicecandidate = (ev) => {
         if (ev.candidate) {
-          entry.iceBatch.push(ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate);
+          const candJson = ev.candidate.toJSON ? ev.candidate.toJSON() : {
+            candidate: ev.candidate.candidate,
+            sdpMid: ev.candidate.sdpMid,
+            sdpMLineIndex: ev.candidate.sdpMLineIndex
+          };
+          entry.iceBatch.push(candJson);
           if (!entry.iceTimer) {
             entry.iceTimer = setTimeout(() => {
               const batch = entry.iceBatch.splice(0, entry.iceBatch.length);
@@ -2449,25 +2602,18 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
               if (batch.length > 0) {
                 publishDirectToPeer(remotePeerId, { action: 'WEBRTC_ICE', candidates: batch });
               }
-            }, 65);
+            }, 55);
           }
         }
       };
 
-      pc.onnegotiationneeded = async () => {
-        try {
-          entry.makingOffer = true;
-          const offer = await pc.createOffer();
-          if (pc.signalingState !== 'stable') return;
-          await pc.setLocalDescription(offer);
-          publishDirectToPeer(remotePeerId, {
-            action: 'WEBRTC_SDP',
-            description: pc.localDescription
-          });
-        } catch (err) {
-          console.warn("WebRTC negotiation error:", err);
-        } finally {
-          entry.makingOffer = false;
+      pc.onnegotiationneeded = () => {
+        negotiateEntry(remotePeerId, entry);
+      };
+
+      pc.onsignalingstatechange = () => {
+        if (pc.signalingState === 'stable' && entry.needsNegotiation) {
+          negotiateEntry(remotePeerId, entry);
         }
       };
 
@@ -2484,8 +2630,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           aStream.getAudioTracks().forEach(old => {
             if (old.id !== track.id) aStream.removeTrack(old);
           });
-          aStream.addTrack(track);
+          if (!aStream.getAudioTracks().some(t => t.id === track.id)) {
+            aStream.addTrack(track);
+          }
           attachRemoteAudioElement(remotePeerId, aStream);
+          track.onunmute = () => attachRemoteAudioElement(remotePeerId, aStream);
         } else if (track.kind === 'video') {
           let vStream = remoteVideoStreams.get(remotePeerId);
           if (!vStream) {
@@ -2495,7 +2644,9 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           vStream.getVideoTracks().forEach(old => {
             if (old.id !== track.id) vStream.removeTrack(old);
           });
-          vStream.addTrack(track);
+          if (!vStream.getVideoTracks().some(t => t.id === track.id)) {
+            vStream.addTrack(track);
+          }
           track.onunmute = () => renderClassroomPresenceUI();
           track.onmute = () => renderClassroomPresenceUI();
           track.onended = () => renderClassroomPresenceUI();
@@ -2504,89 +2655,129 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       };
 
       pc.oniceconnectionstatechange = () => {
-        if (pc.iceConnectionState === 'failed') {
+        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+          renderClassroomPresenceUI();
+        } else if (pc.iceConnectionState === 'failed') {
+          entry.receivingRtcVideo = false;
+          entry.receivingRtcAudio = false;
+          entry.sendingRtcVideo = false;
+          entry.sendingRtcAudio = false;
           try { pc.restartIce(); } catch (e) {}
+          renderClassroomPresenceUI();
         }
       };
 
       return entry;
     }
 
+    function bindEntryTransceivers(entry) {
+      if (!entry || !entry.pc || typeof entry.pc.getTransceivers !== 'function') return;
+      entry.audioTransceiver = null;
+      entry.videoTransceiver = null;
+      const transceivers = entry.pc.getTransceivers();
+      transceivers.forEach(t => {
+        if (t.stopped) return;
+        const kind = (t.receiver && t.receiver.track && t.receiver.track.kind) ||
+                     (t.sender && t.sender.track && t.sender.track.kind);
+        if (kind === 'audio' && !entry.audioTransceiver) {
+          entry.audioTransceiver = t;
+        } else if (kind === 'video' && !entry.videoTransceiver) {
+          entry.videoTransceiver = t;
+        }
+      });
+    }
+
     function syncLocalTracksToEntry(entry) {
       if (!entry || !entry.pc || entry.pc.signalingState === 'closed') return;
       const pc = entry.pc;
+      bindEntryTransceivers(entry);
+
       const vTrack = getActiveLocalVideoTrack();
       const aTrack = getActiveLocalAudioTrack();
-      const outboundStream = getCombinedOutboundStream();
 
-      const senders = pc.getSenders();
-      const vSender = senders.find(s => s._afetKind === 'video' || (s.track && s.track.kind === 'video'));
-      const aSender = senders.find(s => s._afetKind === 'audio' || (s.track && s.track.kind === 'audio'));
-
-      if (vSender) {
-        vSender._afetKind = 'video';
-        vSender.replaceTrack(vTrack || null).catch(() => {});
-      } else if (vTrack) {
+      if (entry.videoTransceiver && entry.videoTransceiver.sender) {
         try {
-          const ns = pc.addTrack(vTrack, outboundStream);
-          ns._afetKind = 'video';
+          if (entry.videoTransceiver.direction !== 'sendrecv' && entry.videoTransceiver.direction !== 'stopped') {
+            entry.videoTransceiver.direction = 'sendrecv';
+          }
+        } catch (e) {}
+        entry.videoTransceiver.sender.replaceTrack(vTrack || null).catch(() => {});
+      } else if (vTrack && pc.signalingState === 'stable') {
+        try {
+          entry.videoTransceiver = pc.addTransceiver(vTrack, { direction: 'sendrecv' });
         } catch (e) {}
       }
 
-      if (aSender) {
-        aSender._afetKind = 'audio';
-        aSender.replaceTrack(aTrack || null).catch(() => {});
-      } else if (aTrack) {
+      if (entry.audioTransceiver && entry.audioTransceiver.sender) {
         try {
-          const ns = pc.addTrack(aTrack, outboundStream);
-          ns._afetKind = 'audio';
+          if (entry.audioTransceiver.direction !== 'sendrecv' && entry.audioTransceiver.direction !== 'stopped') {
+            entry.audioTransceiver.direction = 'sendrecv';
+          }
+        } catch (e) {}
+        entry.audioTransceiver.sender.replaceTrack(aTrack || null).catch(() => {});
+      } else if (aTrack && pc.signalingState === 'stable') {
+        try {
+          entry.audioTransceiver = pc.addTransceiver(aTrack, { direction: 'sendrecv' });
         } catch (e) {}
       }
     }
 
     function syncLocalTracksToAllPeers() {
-      peerRtcMap.forEach((entry) => {
+      updateLocalRelaySourceVideo();
+      peerRtcMap.forEach((entry, remotePeerId) => {
         syncLocalTracksToEntry(entry);
+        if (entry.needsNegotiation && entry.pc && entry.pc.signalingState === 'stable') {
+          negotiateEntry(remotePeerId, entry);
+        }
       });
       publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() });
       renderClassroomPresenceUI();
+      if (isCamOn || isScreenSharing) {
+        setTimeout(() => maybeBroadcastFallbackSnapshot(true), 120);
+      }
     }
 
     async function handleIncomingWebRtcSdp(remotePeerId, description) {
       const entry = ensurePeerConnection(remotePeerId);
-      if (!entry || !description) return;
+      if (!entry || !description || !description.type || !description.sdp) return;
       const pc = entry.pc;
 
       try {
-        const offerCollision = description.type === 'offer' && (entry.makingOffer || pc.signalingState !== 'stable');
+        const readyForOffer = !entry.makingOffer && (pc.signalingState === 'stable' || entry.isSettingRemoteAnswerPending);
+        const offerCollision = description.type === 'offer' && !readyForOffer;
         entry.ignoreOffer = !entry.isPolite && offerCollision;
         if (entry.ignoreOffer) return;
 
+        entry.isSettingRemoteAnswerPending = description.type === 'answer';
         if (offerCollision) {
-          await Promise.all([
-            pc.setLocalDescription({ type: 'rollback' }).catch(() => {}),
-            pc.setRemoteDescription(new RTCSessionDescription(description))
-          ]);
-        } else {
-          await pc.setRemoteDescription(new RTCSessionDescription(description));
+          try { await pc.setLocalDescription({ type: 'rollback' }); } catch (e) {}
         }
+        await pc.setRemoteDescription({ type: description.type, sdp: description.sdp });
+        entry.isSettingRemoteAnswerPending = false;
 
-        // Bekleyen ICE adaylarını uygula
+        bindEntryTransceivers(entry);
+
         while (entry.pendingCandidates.length > 0) {
           const cand = entry.pendingCandidates.shift();
-          try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+          try { await pc.addIceCandidate(cand); } catch (e) {}
         }
 
         if (description.type === 'offer') {
           syncLocalTracksToEntry(entry);
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
-          publishDirectToPeer(remotePeerId, {
-            action: 'WEBRTC_SDP',
-            description: pc.localDescription
-          });
+          if (pc.localDescription) {
+            publishDirectToPeer(remotePeerId, {
+              action: 'WEBRTC_SDP',
+              description: {
+                type: pc.localDescription.type,
+                sdp: pc.localDescription.sdp
+              }
+            });
+          }
         }
       } catch (err) {
+        entry.isSettingRemoteAnswerPending = false;
         console.warn("SDP işleme hatası:", err);
       }
     }
@@ -2598,12 +2789,53 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const pc = entry.pc;
 
       for (const cand of candidates) {
-        if (!cand) continue;
+        if (!cand || typeof cand.candidate !== 'string') continue;
         if (pc.remoteDescription && pc.remoteDescription.type) {
-          try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+          try { await pc.addIceCandidate(cand); } catch (e) {}
         } else {
           entry.pendingCandidates.push(cand);
         }
+      }
+    }
+
+    async function monitorWebRtcStats() {
+      if (!hasJoinedMeeting || peerRtcMap.size === 0) return;
+      for (const [pid, entry] of peerRtcMap.entries()) {
+        if (!entry || !entry.pc || entry.pc.connectionState === 'closed') continue;
+        const iceOk = entry.pc.iceConnectionState === 'connected' || entry.pc.iceConnectionState === 'completed';
+        if (!iceOk) {
+          entry.receivingRtcVideo = false;
+          entry.receivingRtcAudio = false;
+          entry.sendingRtcVideo = false;
+          entry.sendingRtcAudio = false;
+          continue;
+        }
+        try {
+          const stats = await entry.pc.getStats();
+          let inV = 0, inA = 0, outV = 0, outA = 0;
+          stats.forEach(report => {
+            const kind = report.kind || report.mediaType;
+            if (report.type === 'inbound-rtp' && !report.isRemote) {
+              if (kind === 'video') inV += (report.bytesReceived || 0);
+              else if (kind === 'audio') inA += (report.bytesReceived || 0);
+            } else if (report.type === 'outbound-rtp' && !report.isRemote) {
+              if (kind === 'video') outV += (report.bytesSent || 0);
+              else if (kind === 'audio') outA += (report.bytesSent || 0);
+            }
+          });
+          const prevReceivingV = entry.receivingRtcVideo;
+          entry.receivingRtcVideo = inV > entry.lastInVideoBytes;
+          entry.receivingRtcAudio = inA > entry.lastInAudioBytes;
+          entry.sendingRtcVideo = outV > entry.lastOutVideoBytes;
+          entry.sendingRtcAudio = outA > entry.lastOutAudioBytes;
+          entry.lastInVideoBytes = inV;
+          entry.lastInAudioBytes = inA;
+          entry.lastOutVideoBytes = outV;
+          entry.lastOutAudioBytes = outA;
+          if (prevReceivingV !== entry.receivingRtcVideo) {
+            renderClassroomPresenceUI();
+          }
+        } catch (e) {}
       }
     }
 
@@ -2616,6 +2848,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
       remoteVideoStreams.delete(remotePeerId);
       remoteAudioStreams.delete(remotePeerId);
+      peerRelayAudioState.delete(remotePeerId);
       const audioEl = document.getElementById(`remote-audio-${remotePeerId}`);
       if (audioEl) audioEl.remove();
     }
@@ -2629,11 +2862,14 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         audioEl.id = `remote-audio-${remotePeerId}`;
         audioEl.autoplay = true;
         audioEl.playsInline = true;
+        audioEl.setAttribute('playsinline', '');
         container.appendChild(audioEl);
       }
       if (audioEl.srcObject !== stream) {
         audioEl.srcObject = stream;
       }
+      audioEl.muted = false;
+      audioEl.volume = 1.0;
       audioEl.play().catch(() => {
         const banner = document.getElementById('audioUnlockBanner');
         if (banner) banner.classList.remove('hidden');
@@ -2643,44 +2879,166 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     function unlockRemoteAudioPlayback() {
       const banner = document.getElementById('audioUnlockBanner');
       if (banner) banner.classList.add('hidden');
-      if (webAudioContext && webAudioContext.state === 'suspended') {
-        webAudioContext.resume().catch(() => {});
-      }
-      document.querySelectorAll('#remoteAudioContainer audio').forEach(a => {
-        a.play().catch(() => {});
-      });
+      unlockAudioOnUserGesture();
       showToast("Canlı sınıf ses çıkışı etkinleştirildi 🔊");
     }
 
-    // Sıkı güvenlik duvarı / 4G CGNAT arkasında doğrudan UDP kurulamazsa düşük boyutlu kare yedeği
-    let offscreenSnapCanvas = null;
-    function maybeBroadcastFallbackSnapshot() {
-      if (!hasJoinedMeeting || (!isCamOn && !isScreenSharing) || roomPeers.size === 0) return;
-      let anyPeerNeedsFallback = false;
+    function anyPeerNeedsVideoRelay() {
+      if (roomPeers.size === 0) return false;
+      let needed = false;
       roomPeers.forEach((_, pid) => {
         const entry = peerRtcMap.get(pid);
-        const state = entry && entry.pc ? entry.pc.iceConnectionState : 'new';
-        if (state !== 'connected' && state !== 'completed') {
-          anyPeerNeedsFallback = true;
+        if (!entry || !entry.sendingRtcVideo) {
+          needed = true;
         }
       });
-      if (!anyPeerNeedsFallback) return;
+      return needed;
+    }
 
-      const myTileVid = document.querySelector(`#stage-tile-${CSS.escape(myPeerId)} video`);
-      if (!myTileVid || myTileVid.readyState < 2 || !myTileVid.videoWidth) return;
+    function anyPeerNeedsAudioRelay() {
+      if (roomPeers.size === 0) return false;
+      let needed = false;
+      roomPeers.forEach((_, pid) => {
+        const entry = peerRtcMap.get(pid);
+        if (!entry || !entry.sendingRtcAudio) {
+          needed = true;
+        }
+      });
+      return needed;
+    }
+
+    // 4G / Simetrik CGNAT / Güvenlik Duvarı Arkasında veya WebRTC Kurulurken Kesintisiz Canlı Görüntü Rölesi
+    let offscreenSnapCanvas = null;
+    function maybeBroadcastFallbackSnapshot(forceFirstFrame = false) {
+      if (!hasJoinedMeeting || (!isCamOn && !isScreenSharing) || roomPeers.size === 0) return;
+      if (!forceFirstFrame && !anyPeerNeedsVideoRelay()) return;
+
+      updateLocalRelaySourceVideo();
+      let srcVid = document.getElementById('localRelayCaptureVideo');
+      if (!srcVid || srcVid.readyState < 2 || !srcVid.videoWidth) {
+        srcVid = document.querySelector(`#stage-tile-${CSS.escape(myPeerId)} video`);
+      }
+      if (!srcVid || srcVid.readyState < 2 || !srcVid.videoWidth || !srcVid.videoHeight) return;
 
       try {
+        const vw = srcVid.videoWidth;
+        const vh = srcVid.videoHeight;
+        const maxDim = isScreenSharing ? 420 : 260;
+        const scale = Math.min(1, maxDim / Math.max(vw, vh));
+        const tw = Math.max(64, Math.round(vw * scale));
+        const th = Math.max(64, Math.round(vh * scale));
+
         if (!offscreenSnapCanvas) {
           offscreenSnapCanvas = document.createElement('canvas');
-          offscreenSnapCanvas.width = 280;
-          offscreenSnapCanvas.height = 158;
+        }
+        if (offscreenSnapCanvas.width !== tw || offscreenSnapCanvas.height !== th) {
+          offscreenSnapCanvas.width = tw;
+          offscreenSnapCanvas.height = th;
         }
         const sctx = offscreenSnapCanvas.getContext('2d');
-        sctx.drawImage(myTileVid, 0, 0, 280, 158);
-        const dataUrl = offscreenSnapCanvas.toDataURL('image/jpeg', 0.42);
-        if (dataUrl && dataUrl.length < 28000) {
+        sctx.drawImage(srcVid, 0, 0, tw, th);
+        const quality = isScreenSharing ? 0.50 : 0.46;
+        const dataUrl = offscreenSnapCanvas.toDataURL('image/jpeg', quality);
+        if (dataUrl && dataUrl.length < 48000) {
           publishRoomBroadcast({ action: 'LIVE_SNAPSHOT', dataUrl });
         }
+      } catch (e) {}
+    }
+
+    function applyPeerSnapshotFrame(senderPeerId, dataUrl) {
+      if (!senderPeerId || !dataUrl || !roomPeers.has(senderPeerId)) return;
+      const p = roomPeers.get(senderPeerId);
+      p.snapshotDataUrl = dataUrl;
+      if (!p.isCamOn && !p.isScreenSharing) {
+        p.isCamOn = true;
+      }
+
+      const entry = peerRtcMap.get(senderPeerId);
+      const rtcVideoFlowing = Boolean(entry && entry.receivingRtcVideo);
+
+      // 1. Ana sahne kartını tüm DOM'u yeniden kurmadan anında güncelle (60fps performans)
+      const tile = document.getElementById(`stage-tile-${senderPeerId}`);
+      if (tile) {
+        const vidEl = tile.querySelector('.tile-video');
+        const snapEl = tile.querySelector('.tile-snapshot');
+        const avatarWrap = tile.querySelector('.tile-avatar-wrap');
+        const vidActuallyPlaying = rtcVideoFlowing && vidEl && vidEl.videoWidth > 0 && !vidEl.classList.contains('hidden');
+        if (!vidActuallyPlaying && snapEl) {
+          snapEl.src = dataUrl;
+          snapEl.style.objectFit = p.isScreenSharing ? 'contain' : 'cover';
+          snapEl.classList.remove('hidden');
+          if (avatarWrap) avatarWrap.classList.add('hidden');
+        }
+      } else {
+        renderClassroomPresenceUI();
+      }
+
+      // 2. Gönderen eğitmense üst şerit küçük kamera ekranını da anında güncelle
+      if (p.isInstructor) {
+        const stripVideo = document.getElementById('stripInstructorLiveVideo');
+        const stripSnap = document.getElementById('stripInstructorSnapshot');
+        const stripAvatar = document.getElementById('stripInstructorAvatarIcon');
+        const stripDot = document.getElementById('stripInstructorLiveDot');
+        const stripVidPlaying = rtcVideoFlowing && stripVideo && stripVideo.videoWidth > 0 && !stripVideo.classList.contains('hidden');
+        if (!stripVidPlaying && stripSnap) {
+          stripSnap.src = dataUrl;
+          stripSnap.classList.remove('hidden');
+          if (stripAvatar) stripAvatar.classList.add('hidden');
+          if (stripDot) stripDot.classList.remove('hidden');
+        }
+      }
+    }
+
+    // 4G / CGNAT Arkasında Kesintisiz Canlı Ses Rölesi (8kHz G.711 μ-Law Jitter-Buffered)
+    function handleIncomingRelayAudio(senderPeerId, payload) {
+      if (!senderPeerId || senderPeerId === myPeerId || !payload || !payload.u8) return;
+
+      // Eğer bu katılımcıdan WebRTC P2P ses paketleri zaten geliyorsa çift ses (eko) olmaması için röleyi atla
+      const entry = peerRtcMap.get(senderPeerId);
+      const audioEl = document.getElementById(`remote-audio-${senderPeerId}`);
+      if (entry && entry.receivingRtcAudio && audioEl && !audioEl.paused && !audioEl.muted) {
+        return;
+      }
+
+      const ctx = ensureAudioContextReady();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        const banner = document.getElementById('audioUnlockBanner');
+        if (banner) banner.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const binStr = atob(payload.u8);
+        const len = binStr.length;
+        if (len < 80) return;
+
+        const sampleRate = Number(payload.sr) || 8000;
+        const audioBuf = ctx.createBuffer(1, len, sampleRate);
+        const channel = audioBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          channel[i] = MULAW_DECODE_TABLE[binStr.charCodeAt(i) & 0xff];
+        }
+
+        let st = peerRelayAudioState.get(senderPeerId);
+        if (!st) {
+          st = { nextPlayTime: 0, lastChunkAt: 0 };
+          peerRelayAudioState.set(senderPeerId, st);
+        }
+
+        const now = ctx.currentTime;
+        if (st.nextPlayTime < now || (now - st.lastChunkAt) > 1.2) {
+          st.nextPlayTime = now + 0.085; // 85ms pürüzsüz tampon
+        } else if (st.nextPlayTime > now + 0.65) {
+          st.nextPlayTime = now + 0.12;
+        }
+        st.lastChunkAt = now;
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(ctx.destination);
+        src.start(st.nextPlayTime);
+        st.nextPlayTime += audioBuf.duration;
       } catch (e) {}
     }
 
@@ -2747,7 +3105,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     function hasLiveVideoTrack(stream) {
       if (!stream) return false;
       const tracks = stream.getVideoTracks();
-      return tracks.length > 0 && tracks.some(t => t.readyState === 'live' && !t.muted);
+      return tracks.length > 0 && tracks.some(t => t.readyState === 'live');
     }
 
     function renderClassroomPresenceUI() {
@@ -2786,15 +3144,26 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           ? getLocalDisplayStream()
           : remoteVideoStreams.get(activeInstructor.peerId);
 
-        if (instHasVideo && instStream && (activeInstructor.isSelf || hasLiveVideoTrack(instStream))) {
-          if (stripVideo) {
-            if (stripVideo.srcObject !== instStream) {
-              stripVideo.srcObject = instStream;
-              stripVideo.play().catch(() => {});
-            }
+        if (instHasVideo && instStream && hasLiveVideoTrack(instStream)) {
+          const instEntry = activeInstructor.isSelf ? null : peerRtcMap.get(activeInstructor.peerId);
+          const rtcReady = activeInstructor.isSelf ||
+            Boolean(instEntry && instEntry.receivingRtcVideo) ||
+            Boolean(stripVideo && stripVideo.videoWidth > 0);
+          if (stripVideo && stripVideo.srcObject !== instStream) {
+            stripVideo.srcObject = instStream;
+            stripVideo.onloadeddata = () => renderClassroomPresenceUI();
+            stripVideo.play().catch(() => {});
+          }
+          if (rtcReady) {
+            if (stripVideo) stripVideo.classList.remove('hidden');
+            if (stripSnap) stripSnap.classList.add('hidden');
+          } else if (activeInstructor.snapshotDataUrl && stripSnap) {
+            stripSnap.src = activeInstructor.snapshotDataUrl;
+            stripSnap.classList.remove('hidden');
+            if (stripVideo) stripVideo.classList.add('hidden');
+          } else if (stripVideo) {
             stripVideo.classList.remove('hidden');
           }
-          if (stripSnap) stripSnap.classList.add('hidden');
           if (stripAvatar) stripAvatar.classList.add('hidden');
           if (stripDot) stripDot.classList.remove('hidden');
         } else if (instHasVideo && !activeInstructor.isSelf && activeInstructor.snapshotDataUrl) {
@@ -2863,20 +3232,20 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           const borderCls = p.isHandRaised
             ? 'border-amber-400 ring-1 ring-amber-400/50'
             : (p.isSpeaking && p.isMicOn ? 'border-emerald-400' : 'border-slate-700');
-          card.className = `relative bg-slate-950 border ${borderCls} rounded-xl px-2.5 py-1.5 flex items-center gap-2 shadow shrink-0`;
+          card.className = `relative bg-slate-950 border ${borderCls} rounded-xl px-2 py-1.5 flex items-center gap-1.5 shadow shrink-0 max-w-[148px] sm:max-w-[195px]`;
           card.innerHTML = `
-            <div class="w-8 h-8 rounded-lg ${p.isSelf ? 'bg-red-950 border-red-500/60 text-red-200' : 'bg-slate-800 border-slate-600 text-slate-200'} border flex items-center justify-center font-black text-xs shrink-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${p.isSelf ? 'bg-red-950 border-red-500/60 text-red-200' : 'bg-slate-800 border-slate-600 text-slate-200'} border flex items-center justify-center font-black text-xs shrink-0">
               ${escapeHtml(initial)}
             </div>
-            <div class="text-left">
-              <div class="text-[11px] font-bold text-white flex items-center gap-1">
-                <span class="truncate max-w-[95px]">${escapeHtml(p.name)}</span>
-                ${p.isSelf ? '<span class="text-[8px] bg-slate-800 text-amber-300 px-1 rounded font-black">SİZ</span>' : ''}
-                ${p.isHandRaised ? '<span title="Söz İstiyor">✋</span>' : ''}
+            <div class="text-left min-w-0 flex-1">
+              <div class="text-[11px] font-bold text-white flex items-center gap-1 min-w-0">
+                <span class="truncate">${escapeHtml(p.name)}</span>
+                ${p.isSelf ? '<span class="text-[8px] bg-slate-800 text-amber-300 px-1 rounded font-black shrink-0">SİZ</span>' : ''}
+                ${p.isHandRaised ? '<span class="shrink-0" title="Söz İstiyor">✋</span>' : ''}
               </div>
-              <div class="text-[9px] ${p.isMicOn ? 'text-emerald-400' : 'text-slate-400'} font-semibold flex items-center gap-1">
-                <i class="fa-solid ${p.isMicOn ? 'fa-microphone' : 'fa-microphone-slash'} text-[8px]"></i>
-                <span>${p.isCamOn ? 'Kamera Açık' : (p.isMicOn ? 'Ses Açık' : 'Katılımcı')}</span>
+              <div class="text-[9px] ${p.isMicOn ? 'text-emerald-400' : 'text-slate-400'} font-semibold flex items-center gap-1 truncate">
+                <i class="fa-solid ${p.isMicOn ? 'fa-microphone' : 'fa-microphone-slash'} text-[8px] shrink-0"></i>
+                <span class="truncate">${p.isCamOn ? 'Kamera Açık' : (p.isMicOn ? 'Ses Açık' : 'Katılımcı')}</span>
               </div>
             </div>
           `;
@@ -2914,11 +3283,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       );
 
       if (count <= 1) {
-        grid.className = "flex-1 grid grid-cols-1 gap-3 min-h-[220px]";
+        grid.className = "flex-1 grid grid-cols-1 gap-3 min-h-[210px]";
       } else if (count === 2 && !someoneSpotlit) {
-        grid.className = "flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[220px]";
+        grid.className = "flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 auto-rows-[minmax(185px,1fr)] min-h-[210px]";
       } else {
-        grid.className = "flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 auto-rows-fr min-h-[220px]";
+        grid.className = "flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 auto-rows-[minmax(185px,1fr)] min-h-[210px]";
       }
 
       const validTileIds = new Set(visiblePeople.map(p => `stage-tile-${p.peerId}`));
@@ -2935,14 +3304,18 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           tile.innerHTML = `
             <video autoplay playsinline muted class="tile-video hidden absolute inset-0 w-full h-full object-contain bg-black"></video>
             <img class="tile-snapshot hidden absolute inset-0 w-full h-full object-contain bg-black" alt="Canlı Görüntü">
-            <div class="tile-avatar-wrap relative z-10 flex flex-col items-center justify-center text-center p-4 select-none">
-              <div class="tile-avatar-circle w-16 h-16 sm:w-20 sm:h-20 rounded-3xl flex items-center justify-center text-2xl sm:text-3xl font-black mb-2.5 shadow-xl border-2"></div>
-              <div class="tile-title font-black text-white text-sm sm:text-base truncate max-w-[220px]"></div>
-              <div class="tile-subtitle text-[11px] font-semibold mt-0.5"></div>
+            <div class="tile-avatar-wrap relative z-10 w-full max-w-full flex flex-col items-center justify-center text-center px-3 pt-8 pb-11 select-none min-w-0">
+              <div class="tile-avatar-circle w-12 h-12 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl flex items-center justify-center text-xl sm:text-3xl font-black mb-1.5 shadow-xl border-2 shrink-0"></div>
+              <div class="tile-subtitle text-[10.5px] sm:text-xs font-semibold truncate max-w-full px-2"></div>
             </div>
-            <div class="tile-top-badges absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none"></div>
-            <div class="tile-bottom-bar absolute bottom-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none"></div>
+            <div class="tile-top-badges absolute top-2 left-2 right-2 z-20 flex items-center justify-between gap-1.5 pointer-events-none"></div>
+            <div class="tile-bottom-bar absolute bottom-2 left-2 right-2 z-20 flex items-center justify-between gap-2 pointer-events-none min-w-0"></div>
           `;
+          const createdVid = tile.querySelector('.tile-video');
+          if (createdVid) {
+            createdVid.onloadeddata = () => renderClassroomPresenceUI();
+            createdVid.onplaying = () => renderClassroomPresenceUI();
+          }
           tile.addEventListener('click', () => {
             spotlightPeerId = (spotlightPeerId === p.peerId) ? null : p.peerId;
             renderClassroomPresenceUI();
@@ -2955,7 +3328,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         const ringCls = p.isSpeaking && p.isMicOn
           ? 'border-emerald-400 ring-2 ring-emerald-400/60'
           : (p.isHandRaised ? 'border-amber-400 ring-2 ring-amber-400/50' : (p.isInstructor ? 'border-indigo-500/80' : 'border-slate-800'));
-        const spanCls = isSpotlit ? 'sm:col-span-2 lg:col-span-2 min-h-[240px] sm:min-h-[340px]' : 'min-h-[165px] sm:min-h-[200px]';
+        const spanCls = isSpotlit ? 'sm:col-span-2 lg:col-span-2 min-h-[225px] sm:min-h-[340px]' : 'min-h-[185px] sm:min-h-[210px]';
 
         tile.className = `relative rounded-2xl border-2 ${ringCls} ${bgThemeCls} ${spanCls} overflow-hidden flex items-center justify-center shadow-xl cursor-pointer transition-all duration-200`;
         if (p.isSelf && p.virtualBg === 'custom' && customVirtualBgDataUrl) {
@@ -2970,27 +3343,42 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         const snapEl = tile.querySelector('.tile-snapshot');
         const avatarWrap = tile.querySelector('.tile-avatar-wrap');
         const avatarCircle = tile.querySelector('.tile-avatar-circle');
-        const titleEl = tile.querySelector('.tile-title');
         const subEl = tile.querySelector('.tile-subtitle');
         const topBadges = tile.querySelector('.tile-top-badges');
         const bottomBar = tile.querySelector('.tile-bottom-bar');
 
         const wantsVideo = p.isCamOn || p.isScreenSharing;
         const stream = p.isSelf ? getLocalDisplayStream() : remoteVideoStreams.get(p.peerId);
-        const streamReady = wantsVideo && stream && (p.isSelf || hasLiveVideoTrack(stream));
+        const hasTrack = wantsVideo && stream && hasLiveVideoTrack(stream);
+        const peerEntry = p.isSelf ? null : peerRtcMap.get(p.peerId);
+        const rtcDecoded = p.isSelf || Boolean(peerEntry && peerEntry.receivingRtcVideo) || (vidEl.videoWidth > 0 && vidEl.readyState >= 2);
 
-        if (streamReady) {
+        if (hasTrack) {
           if (vidEl.srcObject !== stream) {
             vidEl.srcObject = stream;
             vidEl.play().catch(() => {});
           }
           vidEl.style.objectFit = p.isScreenSharing ? 'contain' : 'cover';
-          vidEl.classList.remove('hidden');
-          snapEl.classList.add('hidden');
-          avatarWrap.classList.add('hidden');
+          if (rtcDecoded) {
+            vidEl.classList.remove('hidden');
+            snapEl.classList.add('hidden');
+            avatarWrap.classList.add('hidden');
+          } else if (!p.isSelf && p.snapshotDataUrl) {
+            // WebRTC ilk kareyi çözene veya CGNAT arkasındayken canlı röle karesini göster
+            vidEl.classList.add('hidden');
+            snapEl.src = p.snapshotDataUrl;
+            snapEl.style.objectFit = p.isScreenSharing ? 'contain' : 'cover';
+            snapEl.classList.remove('hidden');
+            avatarWrap.classList.add('hidden');
+          } else {
+            vidEl.classList.remove('hidden');
+            snapEl.classList.add('hidden');
+            avatarWrap.classList.add('hidden');
+          }
         } else if (wantsVideo && !p.isSelf && p.snapshotDataUrl) {
           vidEl.classList.add('hidden');
           snapEl.src = p.snapshotDataUrl;
+          snapEl.style.objectFit = p.isScreenSharing ? 'contain' : 'cover';
           snapEl.classList.remove('hidden');
           avatarWrap.classList.add('hidden');
         } else {
@@ -3002,41 +3390,40 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
         const initial = String(p.name || 'K').trim().charAt(0).toUpperCase() || 'K';
         avatarCircle.className = p.isInstructor
-          ? 'tile-avatar-circle w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-indigo-950/90 border-2 border-indigo-400 text-indigo-200 flex items-center justify-center text-2xl sm:text-3xl font-black mb-2 shadow-xl'
-          : 'tile-avatar-circle w-14 h-14 sm:w-18 sm:h-18 rounded-3xl bg-slate-900/90 border-2 border-slate-700 text-slate-200 flex items-center justify-center text-xl sm:text-2xl font-black mb-2 shadow-xl';
+          ? 'tile-avatar-circle w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-indigo-950/90 border-2 border-indigo-400 text-indigo-200 flex items-center justify-center text-xl sm:text-3xl font-black mb-1.5 shadow-xl shrink-0'
+          : 'tile-avatar-circle w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-slate-900/90 border-2 border-slate-700 text-slate-200 flex items-center justify-center text-lg sm:text-2xl font-black mb-1.5 shadow-xl shrink-0';
         avatarCircle.textContent = initial;
-        titleEl.textContent = p.name + (p.isSelf ? ' (Siz)' : '');
-        subEl.className = `tile-subtitle text-[11px] font-semibold mt-0.5 ${p.isSpeaking && p.isMicOn ? 'text-emerald-400' : 'text-slate-400'}`;
+        subEl.className = `tile-subtitle text-[10.5px] sm:text-xs font-semibold truncate max-w-full px-2 ${p.isSpeaking && p.isMicOn ? 'text-emerald-400' : 'text-slate-400'}`;
         subEl.textContent = p.isSpeaking && p.isMicOn
           ? '🎙️ Şu an konuşuyor...'
           : (p.isInstructor ? 'Eğitmen / Moderatör' : 'Katılımcı • Odada Bağlı');
 
         topBadges.innerHTML = `
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
             ${p.isInstructor
-              ? '<span class="bg-indigo-600/95 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow flex items-center gap-1"><i class="fa-solid fa-shield-halved text-[9px]"></i> Eğitmen</span>'
-              : '<span class="bg-slate-900/85 text-slate-300 border border-slate-700/80 text-[10px] font-bold px-2 py-0.5 rounded-lg">Katılımcı</span>'}
+              ? '<span class="bg-indigo-600/95 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow flex items-center gap-1 shrink-0"><i class="fa-solid fa-shield-halved text-[9px]"></i> Eğitmen</span>'
+              : '<span class="bg-slate-900/85 text-slate-300 border border-slate-700/80 text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0">Katılımcı</span>'}
             ${p.isScreenSharing
-              ? '<span class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg shadow">🖥️ Ekran</span>'
+              ? '<span class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg shadow shrink-0">🖥️ Ekran</span>'
               : ''}
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             ${p.isHandRaised
-              ? '<span class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg shadow animate-bounce">✋ Söz İstiyor</span>'
+              ? '<span class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg shadow animate-bounce shrink-0">✋ Söz İstiyor</span>'
               : ''}
           </div>
         `;
 
         bottomBar.innerHTML = `
-          <div class="bg-slate-950/85 backdrop-blur-sm border border-slate-800/90 px-2.5 py-1 rounded-xl flex items-center gap-1.5 max-w-[75%]">
+          <div class="bg-slate-950/90 backdrop-blur-sm border border-slate-800/90 px-2.5 py-1 rounded-xl flex items-center gap-1.5 min-w-0 flex-1 max-w-full overflow-hidden">
             <span class="w-2 h-2 rounded-full ${p.isSpeaking && p.isMicOn ? 'bg-emerald-400 animate-ping' : 'bg-emerald-500'} shrink-0"></span>
-            <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}${p.isSelf ? ' (Siz)' : ''}</span>
+            <span class="text-xs font-bold text-white truncate block min-w-0">${escapeHtml(p.name)}${p.isSelf ? ' (Siz)' : ''}</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-7 h-7 rounded-xl ${p.isMicOn ? 'bg-emerald-600 text-white' : 'bg-slate-900/90 text-rose-400 border border-slate-700'} flex items-center justify-center text-xs shadow">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="w-7 h-7 rounded-xl ${p.isMicOn ? 'bg-emerald-600 text-white' : 'bg-slate-900/90 text-rose-400 border border-slate-700'} flex items-center justify-center text-xs shadow shrink-0">
               <i class="fa-solid ${p.isMicOn ? 'fa-microphone' : 'fa-microphone-slash'}"></i>
             </span>
-            <span class="w-7 h-7 rounded-xl ${wantsVideo ? 'bg-emerald-600 text-white' : 'bg-slate-900/90 text-slate-400 border border-slate-700'} flex items-center justify-center text-xs shadow">
+            <span class="w-7 h-7 rounded-xl ${wantsVideo ? 'bg-emerald-600 text-white' : 'bg-slate-900/90 text-slate-400 border border-slate-700'} flex items-center justify-center text-xs shadow shrink-0">
               <i class="fa-solid ${wantsVideo ? 'fa-video' : 'fa-video-slash'}"></i>
             </span>
           </div>
@@ -3067,33 +3454,36 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         const initial = safeName.trim().charAt(0).toUpperCase() || 'K';
         const div = document.createElement('div');
         div.id = 'user-' + p.peerId;
-        div.className = "bg-slate-900 border border-slate-700/80 p-2 rounded-xl flex items-center justify-between gap-2";
+        div.className = "bg-slate-900 border border-slate-700/80 p-2.5 rounded-xl flex flex-col gap-2 overflow-hidden";
         div.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-center gap-2 min-w-0 w-full">
             <div class="w-8 h-8 rounded-full ${p.isInstructor ? 'bg-indigo-700 text-white' : 'bg-slate-700 text-slate-200'} flex items-center justify-center font-black text-xs shrink-0">
               ${escapeHtml(initial)}
             </div>
-            <div class="min-w-0">
-              <div class="participant-name-label font-bold text-white text-xs truncate">${escapeHtml(safeName)}</div>
-              <div class="text-[10px] ${p.isMicOn || p.isCamOn ? 'text-emerald-400' : 'text-slate-400'} flex items-center gap-1.5">
+            <div class="min-w-0 flex-1">
+              <div class="participant-name-label font-bold text-white text-xs truncate block">${escapeHtml(safeName)}</div>
+              <div class="text-[10px] ${p.isMicOn || p.isCamOn ? 'text-emerald-400' : 'text-slate-400'} flex items-center gap-1.5 truncate">
                 <span>${p.isInstructor ? 'Moderatör' : 'Katılımcı'}</span>
                 ${p.isMicOn ? '<span>• 🎤 Açık</span>' : ''}
                 ${p.isCamOn ? '<span>• 🎥 Açık</span>' : ''}
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" class="act-mute bg-slate-800 hover:bg-rose-700 ${p.isMicOn ? 'text-emerald-400' : 'text-slate-400'} hover:text-white p-2 rounded-lg border border-slate-700" title="Sesini Kapat">
+          <div class="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-slate-800/80">
+            <button type="button" class="act-mute bg-slate-800 hover:bg-rose-700 ${p.isMicOn ? 'text-emerald-400' : 'text-slate-400'} hover:text-white py-1.5 px-1 rounded-lg border border-slate-700 flex items-center justify-center gap-1 text-[10px] font-bold whitespace-nowrap" title="Sesini Kapat">
               <i class="fa-solid ${p.isMicOn ? 'fa-microphone' : 'fa-microphone-slash'}"></i>
+              <span>Ses</span>
             </button>
-            <button type="button" class="act-cam bg-slate-800 hover:bg-rose-700 ${p.isCamOn ? 'text-amber-400' : 'text-slate-400'} hover:text-white p-2 rounded-lg border border-slate-700" title="Kamerasını Kapat">
+            <button type="button" class="act-cam bg-slate-800 hover:bg-rose-700 ${p.isCamOn ? 'text-amber-400' : 'text-slate-400'} hover:text-white py-1.5 px-1 rounded-lg border border-slate-700 flex items-center justify-center gap-1 text-[10px] font-bold whitespace-nowrap" title="Kamerasını Kapat">
               <i class="fa-solid ${p.isCamOn ? 'fa-video' : 'fa-video-slash'}"></i>
+              <span>Kam.</span>
             </button>
-            <button type="button" class="act-speech bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-bold" title="Söz Ver">
+            <button type="button" class="act-speech bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 px-1 rounded-lg text-[10px] font-bold flex items-center justify-center whitespace-nowrap" title="Söz Ver">
               Söz Ver
             </button>
-            <button type="button" class="act-kick bg-rose-950 hover:bg-rose-700 text-rose-300 hover:text-white p-2 rounded-lg border border-rose-800" title="Toplantıdan At">
+            <button type="button" class="act-kick bg-rose-950 hover:bg-rose-700 text-rose-300 hover:text-white py-1.5 px-1 rounded-lg border border-rose-800 flex items-center justify-center gap-1 text-[10px] font-bold whitespace-nowrap" title="Toplantıdan At">
               <i class="fa-solid fa-user-xmark"></i>
+              <span>Çıkar</span>
             </button>
           </div>
         `;
@@ -3130,23 +3520,24 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       allPeople.forEach(p => {
         const initial = String(p.name || 'K').trim().charAt(0).toUpperCase() || 'K';
         const row = document.createElement('div');
-        row.className = `p-2.5 rounded-2xl border ${p.isSelf ? 'bg-slate-800/90 border-emerald-500/50' : 'bg-slate-950 border-slate-800'} flex items-center justify-between gap-2`;
+        row.className = `p-2.5 rounded-2xl border ${p.isSelf ? 'bg-slate-800/90 border-emerald-500/50' : 'bg-slate-950 border-slate-800'} flex items-center justify-between gap-2 overflow-hidden`;
         row.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div class="w-9 h-9 rounded-xl ${p.isInstructor ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-200 border border-slate-700'} flex items-center justify-center font-black text-xs shrink-0">
               ${escapeHtml(initial)}
             </div>
-            <div class="text-left min-w-0">
-              <div class="font-black text-white text-xs flex items-center gap-1.5">
-                <span class="truncate">${escapeHtml(p.name)}</span>
+            <div class="text-left min-w-0 flex-1">
+              <div class="font-black text-white text-xs flex items-center gap-1.5 min-w-0">
+                <span class="truncate block min-w-0">${escapeHtml(p.name)}</span>
                 ${p.isSelf ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1.5 py-0.5 rounded font-black shrink-0">Siz</span>' : ''}
                 ${p.isInstructor ? '<span class="bg-indigo-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0">Eğitmen</span>' : ''}
               </div>
-              <div class="text-[10px] text-slate-400 mt-0.5">
+              <div class="text-[10px] text-slate-400 mt-0.5 truncate">
                 ${p.isHandRaised ? '✋ Söz istiyor • ' : ''}${p.isScreenSharing ? '🖥️ Ekran paylaşıyor' : (p.isCamOn ? '🎥 Kamera açık' : 'Bağlı')}
               </div>
             </div>
           </div>
+          <div class="flex items-center gap-1.5 shrink-0">
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="w-7 h-7 rounded-lg ${p.isMicOn ? 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'} flex items-center justify-center text-xs">
               <i class="fa-solid ${p.isMicOn ? 'fa-microphone' : 'fa-microphone-slash'}"></i>
@@ -3212,6 +3603,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       modal.classList.add('hidden');
 
       if (approved) {
+        unlockAudioOnUserGesture();
         const target = pendingDeviceToActivate;
         if (target === 'mic') {
           await startLocalAudio();
@@ -3295,7 +3687,22 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
     }
 
+    function teardownRelayAudioCapture() {
+      if (relayAudioScriptNode) {
+        try {
+          relayAudioScriptNode.onaudioprocess = null;
+          relayAudioScriptNode.disconnect();
+        } catch (e) {}
+        relayAudioScriptNode = null;
+      }
+      if (relayAudioSilentGain) {
+        try { relayAudioSilentGain.disconnect(); } catch (e) {}
+        relayAudioSilentGain = null;
+      }
+    }
+
     function stopLocalAudio() {
+      teardownRelayAudioCapture();
       if (localLiveAudioStream) {
         localLiveAudioStream.getTracks().forEach(t => t.stop());
         localLiveAudioStream = null;
@@ -3334,6 +3741,76 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         webAudioAnalyser = webAudioContext.createAnalyser();
         webAudioAnalyser.fftSize = 256;
         source.connect(webAudioAnalyser);
+
+        // 4G / CGNAT Ses Rölesi Yakalayıcısı (Sadece gerçek mikrofon açıkken ve bir katılımcı WebRTC UDP kuramamışken aktifleşir)
+        teardownRelayAudioCapture();
+        if (!isTestingAudioInModal && typeof webAudioContext.createScriptProcessor === 'function') {
+          try {
+            const targetRate = 8000;
+            const inRate = webAudioContext.sampleRate || 48000;
+            const ratio = inRate / targetRate;
+            const chunkTargetSamples = 2000; // 250ms @ 8kHz = 2 KB μ-law
+            let downBuf = new Float32Array(chunkTargetSamples);
+            let downCount = 0;
+            let readOffset = 0;
+            let voiceHangoverChunks = 0;
+
+            relayAudioScriptNode = webAudioContext.createScriptProcessor(4096, 1, 1);
+            relayAudioSilentGain = webAudioContext.createGain();
+            relayAudioSilentGain.gain.value = 0;
+
+            relayAudioScriptNode.onaudioprocess = (audioEv) => {
+              if (!isMicOn || isTestingAudioInModal || !hasJoinedMeeting || !anyPeerNeedsAudioRelay()) {
+                downCount = 0;
+                readOffset = 0;
+                return;
+              }
+              const input = audioEv.inputBuffer.getChannelData(0);
+              const inLen = input.length;
+              let idx = readOffset;
+              while (idx < inLen) {
+                const startIdx = Math.floor(idx);
+                const endIdx = Math.min(inLen, Math.max(startIdx + 1, Math.floor(idx + ratio)));
+                let acc = 0;
+                for (let k = startIdx; k < endIdx; k++) acc += input[k];
+                downBuf[downCount++] = acc / (endIdx - startIdx);
+
+                if (downCount >= chunkTargetSamples) {
+                  let sumSq = 0;
+                  for (let m = 0; m < chunkTargetSamples; m++) {
+                    sumSq += downBuf[m] * downBuf[m];
+                  }
+                  const rms = Math.sqrt(sumSq / chunkTargetSamples);
+                  if (rms > 0.0055) {
+                    voiceHangoverChunks = 5; // Konuşma bitiminde 1.25 sn kuyruk koru
+                  }
+                  if (voiceHangoverChunks > 0) {
+                    voiceHangoverChunks--;
+                    let bin = '';
+                    for (let m = 0; m < chunkTargetSamples; m++) {
+                      bin += String.fromCharCode(encodeMuLawSample(downBuf[m]));
+                    }
+                    publishRoomBroadcast({
+                      action: 'LIVE_AUDIO_CHUNK',
+                      sr: targetRate,
+                      seq: ++relayAudioSeq,
+                      u8: btoa(bin)
+                    });
+                  }
+                  downCount = 0;
+                }
+                idx += ratio;
+              }
+              readOffset = idx - inLen;
+            };
+
+            source.connect(relayAudioScriptNode);
+            relayAudioScriptNode.connect(relayAudioSilentGain);
+            relayAudioSilentGain.connect(webAudioContext.destination);
+          } catch (e) {
+            console.warn("Relay audio capture init error:", e);
+          }
+        }
 
         const dataArr = new Uint8Array(webAudioAnalyser.frequencyBinCount);
 
@@ -4789,11 +5266,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           tr.className = "bg-gradient-to-r from-amber-500/25 via-indigo-900/60 to-amber-500/25 border-2 border-amber-400 text-amber-200 font-black shadow-lg ring-2 ring-amber-400/40 animate-pulse";
           tr.innerHTML = `
             <td class="p-2 sm:p-2.5 text-center font-black text-amber-300 text-sm">#${item.rank}</td>
-            <td class="p-2 sm:p-2.5 font-black text-amber-200">
-              <div class="flex items-center gap-1.5 min-w-0">
+            <td class="p-2 sm:p-2.5 font-black text-amber-200 max-w-[110px] sm:max-w-[220px]">
+              <div class="flex items-center gap-1 min-w-0">
                 <i class="fa-solid fa-crown text-amber-400 shrink-0"></i>
-                <span class="truncate">${escapeHtml(item.name)}</span>
-                <span class="bg-amber-400 text-slate-950 text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-black ml-1 shadow shrink-0">⭐ SİZ</span>
+                <span class="truncate block min-w-0">${escapeHtml(item.name)}</span>
+                <span class="bg-amber-400 text-slate-950 text-[8px] sm:text-[10px] px-1 sm:px-2 py-0.5 rounded-full font-black ml-0.5 shadow shrink-0">⭐ SİZ</span>
               </div>
             </td>
             <td class="p-2 sm:p-2.5 text-center text-emerald-400 font-bold">${item.correct}</td>
@@ -5635,10 +6112,14 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           break;
 
         case 'LIVE_SNAPSHOT':
-          if (senderPeerId && payload.dataUrl && roomPeers.has(senderPeerId)) {
-            const p = roomPeers.get(senderPeerId);
-            p.snapshotDataUrl = payload.dataUrl;
-            renderClassroomPresenceUI();
+          if (senderPeerId && payload.dataUrl) {
+            applyPeerSnapshotFrame(senderPeerId, payload.dataUrl);
+          }
+          break;
+
+        case 'LIVE_AUDIO_CHUNK':
+          if (senderPeerId && payload.u8) {
+            handleIncomingRelayAudio(senderPeerId, payload);
           }
           break;
 
@@ -5997,10 +6478,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       div.id = id;
       div.className = "flex items-center justify-between bg-slate-900 border border-slate-700 p-2 rounded-lg gap-2";
       div.innerHTML = `
-        <span class="font-bold text-amber-300 flex items-center gap-1.5 min-w-0 truncate">
-          <i class="fa-solid fa-hand text-xs shrink-0"></i> <span class="truncate">${escapeHtml(safeName)}</span>
+        <span class="font-bold text-amber-300 flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
+          <i class="fa-solid fa-hand text-xs shrink-0"></i> <span class="truncate block min-w-0">${escapeHtml(safeName)}</span>
         </span>
-        <button type="button" class="hand-grant-btn shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">
+        <button type="button" class="hand-grant-btn shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap">
           Söz Ver
         </button>
       `;
