@@ -161,7 +161,7 @@
         gap: 0.5rem !important;
       }
     }
-    /* Kamera Sanal Arka Plan Temaları */
+    /* Kamera Sanal Arka Plan Temaları (Nano Banana Foto-Gerçekçi Stüdyo Görselleri) */
     .bg-theme-original {
       background: #020617 !important;
     }
@@ -170,52 +170,22 @@
       backdrop-filter: blur(24px) !important;
     }
     .bg-theme-kizilay {
-      background: radial-gradient(circle at center, #991b1b 0%, #450a0a 60%, #020617 100%) !important;
-      position: relative;
-    }
-    .bg-theme-kizilay::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(239, 68, 68, 0.2) 1px, transparent 1px);
-      background-size: 24px 24px;
-      pointer-events: none;
+      background: linear-gradient(rgba(2, 6, 23, 0.38), rgba(2, 6, 23, 0.52)), url('backgrounds/kizilay.jpg') center/cover no-repeat !important;
     }
     .bg-theme-classroom {
-      background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #0f172a 70%, #020617 100%) !important;
-      position: relative;
-    }
-    .bg-theme-classroom::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(99, 102, 241, 0.15) 1px, transparent 1px);
-      background-size: 28px 28px;
-      pointer-events: none;
+      background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/classroom.jpg') center/cover no-repeat !important;
     }
     .bg-theme-library {
-      background: radial-gradient(circle at center, #3b200b 0%, #1c1005 65%, #020617 100%) !important;
-      position: relative;
-    }
-    .bg-theme-library::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(245, 158, 11, 0.15) 1px, transparent 1px);
-      background-size: 20px 20px;
-      pointer-events: none;
+      background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/library.jpg') center/cover no-repeat !important;
     }
     .bg-theme-sahra {
-      background: radial-gradient(circle at center, #064e3b 0%, #022c22 65%, #020617 100%) !important;
-      position: relative;
+      background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/sahra.jpg') center/cover no-repeat !important;
     }
-    .bg-theme-sahra::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(16, 185, 129, 0.15) 1px, transparent 1px);
-      background-size: 22px 22px;
-      pointer-events: none;
+    .bg-theme-firstaid {
+      background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/firstaid.jpg') center/cover no-repeat !important;
+    }
+    .bg-theme-studio {
+      background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/studio.jpg') center/cover no-repeat !important;
     }
     /* iOS Çentik ve Alt Gösterge Alanı Uyumluluğu */
     @supports (padding-bottom: env(safe-area-inset-bottom)) {
@@ -1368,60 +1338,78 @@
         </div>
       </div>
 
-      <!-- Tema Seçenekleri Grid'i -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 mb-4 shrink-0" id="virtualBgOptionsGrid">
+      <!-- Tema Seçenekleri Grid'i (Nano Banana Foto-Gerçekçi Arka Planlar) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 shrink-0" id="virtualBgOptionsGrid">
         <!-- 1. Orijinal / Filtresiz -->
-        <button type="button" onclick="selectVirtualBackground('original')" id="bgOpt-original" class="bg-slate-950 hover:bg-slate-800 border-2 border-indigo-500 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
-          <div class="w-10 h-10 rounded-xl bg-slate-800 group-hover:bg-slate-700 flex items-center justify-center text-slate-300 mb-1.5 border border-slate-700">
+        <button type="button" onclick="selectVirtualBackground('original')" id="bgOpt-original" class="bg-slate-950 hover:bg-slate-800 border-2 border-indigo-500 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl bg-slate-800 group-hover:bg-slate-700 flex items-center justify-center text-slate-300 mb-1.5 border border-slate-700 text-base">
             <i class="fa-solid fa-camera"></i>
           </div>
-          <span class="text-xs font-black text-white">Doğal / Orijinal</span>
-          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Filtresiz gerçek görüntü</span>
+          <span class="text-[11px] font-black text-white leading-tight">Doğal Kamera</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Filtresiz görüntü</span>
         </button>
 
         <!-- 2. Bulanık (Blur / Gizlilik) -->
-        <button type="button" onclick="selectVirtualBackground('blur')" id="bgOpt-blur" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
-          <div class="w-10 h-10 rounded-xl bg-indigo-950/70 group-hover:bg-indigo-900/80 flex items-center justify-center text-indigo-400 mb-1.5 border border-indigo-600/50">
+        <button type="button" onclick="selectVirtualBackground('blur')" id="bgOpt-blur" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl bg-indigo-950/70 group-hover:bg-indigo-900/80 flex items-center justify-center text-indigo-300 mb-1.5 border border-indigo-600/50 text-base">
             <i class="fa-solid fa-eye-slash"></i>
           </div>
-          <span class="text-xs font-black text-white">Bulanık (Gizlilik)</span>
-          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Oda ortamını gizler</span>
+          <span class="text-[11px] font-black text-white leading-tight">Bulanık Oda</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Odayı gizler</span>
         </button>
 
-        <!-- 3. Kızılay Afet Koordinasyon Merkezi -->
-        <button type="button" onclick="selectVirtualBackground('kizilay')" id="bgOpt-kizilay" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
-          <div class="w-10 h-10 rounded-xl bg-red-950/70 group-hover:bg-red-900/80 flex items-center justify-center text-red-400 mb-1.5 border border-red-600/50">
-            <i class="fa-solid fa-tower-broadcast"></i>
+        <!-- 3. Kızılay Kriz Masası (Nano Banana) -->
+        <button type="button" onclick="selectVirtualBackground('kizilay')" id="bgOpt-kizilay" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-red-500/40 bg-slate-900">
+            <img src="backgrounds/kizilay.jpg" alt="Kızılay Kriz Masası" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
           </div>
-          <span class="text-xs font-black text-white">Kızılay Kriz Masası</span>
-          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Afet koordinasyon merkezi</span>
+          <span class="text-[11px] font-black text-white leading-tight">Kızılay Kriz Masası</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Koordinasyon üssü</span>
         </button>
 
-        <!-- 4. Konferans Salonu & Amfi -->
-        <button type="button" onclick="selectVirtualBackground('classroom')" id="bgOpt-classroom" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
-          <div class="w-10 h-10 rounded-xl bg-blue-950/70 group-hover:bg-blue-900/80 flex items-center justify-center text-blue-400 mb-1.5 border border-blue-600/50">
-            <i class="fa-solid fa-graduation-cap"></i>
+        <!-- 4. Eğitim Amfisi (Nano Banana) -->
+        <button type="button" onclick="selectVirtualBackground('classroom')" id="bgOpt-classroom" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-blue-500/40 bg-slate-900">
+            <img src="backgrounds/classroom.jpg" alt="Eğitim Amfisi" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
           </div>
-          <span class="text-xs font-black text-white">Eğitim Amfisi</span>
-          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Akademik salon & amfi</span>
+          <span class="text-[11px] font-black text-white leading-tight">Eğitim Amfisi</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Konferans salonu</span>
         </button>
 
-        <!-- 5. Tıp & İlk Yardım Kütüphanesi -->
-        <button type="button" onclick="selectVirtualBackground('library')" id="bgOpt-library" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
-          <div class="w-10 h-10 rounded-xl bg-amber-950/70 group-hover:bg-amber-900/80 flex items-center justify-center text-amber-400 mb-1.5 border border-amber-600/50">
-            <i class="fa-solid fa-book-medical"></i>
+        <!-- 5. Tıp Kütüphanesi (Nano Banana) -->
+        <button type="button" onclick="selectVirtualBackground('library')" id="bgOpt-library" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-amber-500/40 bg-slate-900">
+            <img src="backgrounds/library.jpg" alt="Tıp Kütüphanesi" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
           </div>
-          <span class="text-xs font-black text-white">Tıp Kütüphanesi</span>
-          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Ahşap & arşiv ışığı</span>
+          <span class="text-[11px] font-black text-white leading-tight">Tıp Kütüphanesi</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Akademik arşiv</span>
         </button>
 
-        <!-- 6. Sahra Operasyon Çadırı -->
-        <button type="button" onclick="selectVirtualBackground('sahra')" id="bgOpt-sahra" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
-          <div class="w-10 h-10 rounded-xl bg-emerald-950/70 group-hover:bg-emerald-900/80 flex items-center justify-center text-emerald-400 mb-1.5 border border-emerald-600/50">
-            <i class="fa-solid fa-tent"></i>
+        <!-- 6. Sahra Operasyon Çadırı (Nano Banana) -->
+        <button type="button" onclick="selectVirtualBackground('sahra')" id="bgOpt-sahra" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-emerald-500/40 bg-slate-900">
+            <img src="backgrounds/sahra.jpg" alt="Sahra Çadırı" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
           </div>
-          <span class="text-xs font-black text-white">Sahra Çadırı</span>
-          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Arama kurtarma üssü</span>
+          <span class="text-[11px] font-black text-white leading-tight">Sahra Çadırı</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Arama kurtarma</span>
+        </button>
+
+        <!-- 7. İlk Yardım Merkezi (Nano Banana) -->
+        <button type="button" onclick="selectVirtualBackground('firstaid')" id="bgOpt-firstaid" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-teal-500/40 bg-slate-900">
+            <img src="backgrounds/firstaid.jpg" alt="İlk Yardım Merkezi" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">İlk Yardım Salonu</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Uygulama kliniği</span>
+        </button>
+
+        <!-- 8. Sade Modern Ofis (Nano Banana) -->
+        <button type="button" onclick="selectVirtualBackground('studio')" id="bgOpt-studio" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-slate-500/40 bg-slate-900">
+            <img src="backgrounds/studio.jpg" alt="Sade Modern Ofis" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Modern Çalışma</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Sade & düzenli oda</span>
         </button>
       </div>
 
@@ -4137,14 +4125,33 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     ];
 
     const VIRTUAL_BG_THEMES = {
-      original: { name: 'Doğal / Orijinal', icon: 'fa-camera', badge: 'Doğal Kamera' },
-      blur: { name: 'Bulanık (Gizlilik)', icon: 'fa-eye-slash', badge: '✨ Bulanık Arka Plan' },
-      kizilay: { name: 'Kızılay Kriz Masası', icon: 'fa-tower-broadcast', badge: '🚨 Kızılay Kriz Masası' },
-      classroom: { name: 'Eğitim Amfisi', icon: 'fa-graduation-cap', badge: '🎓 Konferans Amfisi' },
-      library: { name: 'Tıp Kütüphanesi', icon: 'fa-book-medical', badge: '📚 Tıp Kütüphanesi' },
-      sahra: { name: 'Sahra Çadırı', icon: 'fa-tent', badge: '⛺ Sahra Operasyon' },
+      original: { name: 'Doğal Kamera', icon: 'fa-camera', badge: 'Doğal Kamera' },
+      blur: { name: 'Bulanık Oda', icon: 'fa-eye-slash', badge: '✨ Bulanık Arka Plan' },
+      kizilay: { name: 'Kızılay Kriz Masası', icon: 'fa-tower-broadcast', badge: '🚨 Kızılay Kriz Masası', src: 'backgrounds/kizilay.jpg' },
+      classroom: { name: 'Eğitim Amfisi', icon: 'fa-graduation-cap', badge: '🎓 Eğitim Amfisi', src: 'backgrounds/classroom.jpg' },
+      library: { name: 'Tıp Kütüphanesi', icon: 'fa-book-medical', badge: '📚 Tıp Kütüphanesi', src: 'backgrounds/library.jpg' },
+      sahra: { name: 'Sahra Çadırı', icon: 'fa-tent', badge: '⛺ Sahra Operasyon', src: 'backgrounds/sahra.jpg' },
+      firstaid: { name: 'İlk Yardım Salonu', icon: 'fa-kit-medical', badge: '🩺 İlk Yardım Salonu', src: 'backgrounds/firstaid.jpg' },
+      studio: { name: 'Modern Çalışma', icon: 'fa-house-laptop', badge: '🪴 Modern Çalışma', src: 'backgrounds/studio.jpg' },
       custom: { name: 'Özel Görsel', icon: 'fa-image', badge: '🖼️ Özel Arka Plan' }
     };
+
+    const vbgPresetImagesMap = new Map(); // themeKey -> HTMLImageElement
+
+    function preloadNanoBananaBackgrounds() {
+      Object.entries(VIRTUAL_BG_THEMES).forEach(([key, meta]) => {
+        if (!meta.src || vbgPresetImagesMap.has(key)) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          Array.from(vbgScenicCache.keys()).forEach(ck => {
+            if (ck.startsWith(key + '_')) vbgScenicCache.delete(ck);
+          });
+        };
+        img.src = meta.src;
+        vbgPresetImagesMap.set(key, img);
+      });
+    }
 
     function isVirtualBgModalOpen() {
       const m = document.getElementById('virtualBgModal');
@@ -4295,192 +4302,31 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       };
     }
 
-    // Gerçekçi Stüdyo Arka Plan Sahneleri (Önbellekli - 0ms Çizim Maliyeti)
+    // Nano Banana Foto-Gerçekçi Arka Plan Sahneleri (Önbellekli - 0ms Kare Çizim Maliyeti)
     function getOrBuildScenicThemeCanvas(themeKey, w, h) {
+      preloadNanoBananaBackgrounds();
       const cacheKey = `${themeKey}_${w}x${h}`;
       if (vbgScenicCache.has(cacheKey)) return vbgScenicCache.get(cacheKey);
-      if (vbgScenicCache.size > 16) vbgScenicCache.clear();
+      if (vbgScenicCache.size > 20) vbgScenicCache.clear();
 
+      const presetImg = vbgPresetImagesMap.get(themeKey);
       const c = document.createElement('canvas');
       c.width = w;
       c.height = h;
       const ctx = c.getContext('2d');
 
-      if (themeKey === 'kizilay') {
-        // Kızılay Afet Koordinasyon & Kriz Masası Stüdyosu
-        const wallGrad = ctx.createLinearGradient(0, 0, w, h);
-        wallGrad.addColorStop(0, '#1a0a10');
-        wallGrad.addColorStop(0.5, '#2b0b12');
-        wallGrad.addColorStop(1, '#090d1a');
-        ctx.fillStyle = wallGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Dijital Kriz Harita Ekranı Paneli
-        const padX = w * 0.08, padY = h * 0.10;
-        const scrW = w * 0.84, scrH = h * 0.68;
-        const scrGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.05, w * 0.5, h * 0.42, w * 0.5);
-        scrGrad.addColorStop(0, 'rgba(185, 28, 28, 0.36)');
-        scrGrad.addColorStop(0.6, 'rgba(30, 41, 59, 0.72)');
-        scrGrad.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
-        ctx.fillStyle = scrGrad;
-        ctx.fillRect(padX, padY, scrW, scrH);
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
-        ctx.lineWidth = Math.max(1.5, w * 0.003);
-        ctx.strokeRect(padX, padY, scrW, scrH);
-
-        // Koordinasyon Izgarası ve Sismik Radar Halkaları
-        ctx.strokeStyle = 'rgba(248, 113, 113, 0.13)';
-        ctx.lineWidth = 1;
-        for (let gx = padX; gx <= padX + scrW; gx += scrW / 12) {
-          ctx.beginPath(); ctx.moveTo(gx, padY); ctx.lineTo(gx, padY + scrH); ctx.stroke();
-        }
-        for (let gy = padY; gy <= padY + scrH; gy += scrH / 7) {
-          ctx.beginPath(); ctx.moveTo(padX, gy); ctx.lineTo(padX + scrW, gy); ctx.stroke();
-        }
-        [0.10, 0.18, 0.27].forEach(r => {
-          ctx.beginPath();
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.26)';
-          ctx.arc(w * 0.72, h * 0.38, w * r, 0, Math.PI * 2);
-          ctx.stroke();
-        });
-
-        // Sol Üst Köşe Hilal Sembolü
-        const cx = w * 0.17, cy = h * 0.24, cr = Math.min(w, h) * 0.075;
-        ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
-        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(cx, cy, cr * 0.62, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
-        ctx.beginPath(); ctx.arc(cx + cr * 0.22, cy, cr * 0.50, 0, Math.PI * 2); ctx.fill();
-      } else if (themeKey === 'classroom') {
-        // Modern Eğitim & Konferans Amfisi
-        const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#1e293b');
-        bg.addColorStop(0.7, '#0f172a');
-        bg.addColorStop(1, '#1c1917');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        // Yan Akustik Ahşap Paneller
-        ctx.fillStyle = '#451a03';
-        ctx.fillRect(0, 0, w * 0.13, h);
-        ctx.fillRect(w * 0.87, 0, w * 0.13, h);
-        ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
-        for (let sx = w * 0.015; sx < w * 0.125; sx += w * 0.022) {
-          ctx.fillRect(sx, 0, w * 0.01, h);
-          ctx.fillRect(w - sx - w * 0.01, 0, w * 0.01, h);
-        }
-
-        // Orta Akıllı Sunum Tahtası
-        const bx = w * 0.17, by = h * 0.11, bw = w * 0.66, bh = h * 0.62;
-        const boardGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
-        boardGrad.addColorStop(0, '#0f2922');
-        boardGrad.addColorStop(1, '#172554');
-        ctx.fillStyle = boardGrad;
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = Math.max(2, w * 0.006);
-        ctx.strokeRect(bx, by, bw, bh);
-
-        // Tavan Spot Işıkları
-        [0.28, 0.5, 0.72].forEach(px => {
-          const spot = ctx.createRadialGradient(w * px, 0, 2, w * px, h * 0.22, w * 0.26);
-          spot.addColorStop(0, 'rgba(254, 243, 199, 0.30)');
-          spot.addColorStop(1, 'rgba(254, 243, 199, 0)');
-          ctx.fillStyle = spot;
-          ctx.fillRect(0, 0, w, h);
-        });
-      } else if (themeKey === 'library') {
-        // Tıp & İlk Yardım Kütüphanesi (Sıcak Ahşap Raflar & Bokeh Kitaplar)
-        const wood = ctx.createLinearGradient(0, 0, 0, h);
-        wood.addColorStop(0, '#2a1608');
-        wood.addColorStop(1, '#160b04');
-        ctx.fillStyle = wood;
-        ctx.fillRect(0, 0, w, h);
-
-        const bookPalette = ['#7f1d1d', '#1e3a8a', '#064e3b', '#78350f', '#4c1d95', '#92400e', '#334155'];
-        const rows = 4;
-        const shelfH = h / rows;
-        for (let r = 0; r < rows; r++) {
-          const sy = r * shelfH;
-          let bx = w * 0.03;
-          let idx = r * 17;
-          while (bx < w * 0.97) {
-            const bw = w * (0.022 + ((idx * 7) % 5) * 0.005);
-            const bh = shelfH * (0.64 + ((idx * 11) % 4) * 0.06);
-            ctx.fillStyle = bookPalette[idx % bookPalette.length];
-            ctx.fillRect(bx, sy + shelfH - bh - shelfH * 0.08, bw - 2, bh);
-            ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
-            ctx.fillRect(bx + 2, sy + shelfH - bh * 0.78 - shelfH * 0.08, Math.max(1, bw - 6), 2.5);
-            bx += bw + 1.5;
-            idx++;
-          }
-          ctx.fillStyle = '#451a03';
-          ctx.fillRect(0, sy + shelfH - shelfH * 0.08, w, shelfH * 0.08);
-        }
-
-        // Sıcak Masa Lambası Işığı
-        const lamp = ctx.createRadialGradient(w * 0.22, h * 0.32, 4, w * 0.22, h * 0.32, w * 0.55);
-        lamp.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
-        lamp.addColorStop(1, 'rgba(15, 23, 42, 0.42)');
-        ctx.fillStyle = lamp;
-        ctx.fillRect(0, 0, w, h);
-      } else if (themeKey === 'sahra') {
-        // Sahra Arama-Kurtarma & İlk Yardım Operasyon Çadırı
-        const tent = ctx.createLinearGradient(0, 0, 0, h);
-        tent.addColorStop(0, '#143328');
-        tent.addColorStop(0.65, '#1d3f32');
-        tent.addColorStop(1, '#1c1917');
-        ctx.fillStyle = tent;
-        ctx.fillRect(0, 0, w, h);
-
-        // Çadır İskelet Kirişleri ve Kanvas Dikiş Çizgileri
-        ctx.strokeStyle = 'rgba(167, 243, 208, 0.16)';
-        ctx.lineWidth = Math.max(3, w * 0.008);
-        [0.18, 0.38, 0.62, 0.82].forEach(px => {
-          ctx.beginPath();
-          ctx.moveTo(w * 0.5, -h * 0.12);
-          ctx.lineTo(w * px, h);
-          ctx.stroke();
-        });
-
-        // Sahra Feneri Aydınlatması & İlk Yardım Arması
-        const lantern = ctx.createRadialGradient(w * 0.5, h * 0.16, 4, w * 0.5, h * 0.3, w * 0.55);
-        lantern.addColorStop(0, 'rgba(253, 230, 138, 0.28)');
-        lantern.addColorStop(1, 'rgba(2, 44, 34, 0.35)');
-        ctx.fillStyle = lantern;
-        ctx.fillRect(0, 0, w, h);
-
-        const bx = w * 0.76, by = h * 0.20, bs = Math.min(w, h) * 0.14;
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.86)';
-        ctx.fillRect(bx, by, bs, bs);
-        ctx.fillStyle = '#dc2626';
-        ctx.fillRect(bx + bs * 0.38, by + bs * 0.18, bs * 0.24, bs * 0.64);
-        ctx.fillRect(bx + bs * 0.18, by + bs * 0.38, bs * 0.64, bs * 0.24);
-      } else {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, w, h);
+      if (presetImg && presetImg.complete && presetImg.naturalWidth > 0) {
+        drawImageCover(ctx, presetImg, w, h);
+        vbgScenicCache.set(cacheKey, c);
+        return c;
       }
 
-      // Gerçek Kamera Alan Derinliği (Hafif Odak Yumuşatma + Stüdyo Vinyeti)
-      if (supportsCanvasFilterBlur()) {
-        const soft = document.createElement('canvas');
-        soft.width = w;
-        soft.height = h;
-        const sctx = soft.getContext('2d');
-        sctx.filter = 'blur(2.2px)';
-        sctx.drawImage(c, -4, -4, w + 8, h + 8);
-        sctx.filter = 'none';
-        const vig = sctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.25, w * 0.5, h * 0.5, w * 0.72);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, 'rgba(2,6,23,0.42)');
-        sctx.fillStyle = vig;
-        sctx.fillRect(0, 0, w, h);
-        vbgScenicCache.set(cacheKey, soft);
-        return soft;
-      }
-
-      vbgScenicCache.set(cacheKey, c);
+      // Görsel yüklenene kadarki birkaç milisaniyede yumuşak koyu zemin göster (önbelleğe alınmaz, resim yüklenince anında gerçek fotoğraf devreye girer)
+      const fallbackGrad = ctx.createLinearGradient(0, 0, w, h);
+      fallbackGrad.addColorStop(0, '#0f172a');
+      fallbackGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = fallbackGrad;
+      ctx.fillRect(0, 0, w, h);
       return c;
     }
 
@@ -4786,9 +4632,9 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
             ? "mb-4 p-2.5 bg-slate-900 rounded-2xl border-2 border-indigo-500 ring-2 ring-indigo-400/50 flex items-center justify-between gap-2.5 cursor-pointer transition shadow-lg"
             : "mb-4 p-2.5 bg-slate-950 hover:bg-slate-900 rounded-2xl border-2 border-slate-800 flex items-center justify-between gap-2.5 cursor-pointer transition";
         } else if (k === themeKey) {
-          btn.className = "bg-slate-900 border-2 border-indigo-500 ring-2 ring-indigo-400/50 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 shadow-lg";
+          btn.className = "bg-slate-900 border-2 border-indigo-500 ring-2 ring-indigo-400/50 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 shadow-lg";
         } else {
-          btn.className = "bg-slate-950 hover:bg-slate-800 border-2 border-slate-700/80 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group";
+          btn.className = "bg-slate-950 hover:bg-slate-800 border-2 border-slate-700/80 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group";
         }
       });
 
@@ -7434,6 +7280,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       resizeAnnotationCanvas();
       initClassCodeFromUrlOrStorage();
       updateDocToolbarPermissions();
+      preloadNanoBananaBackgrounds();
       refreshCustomVirtualBgAsset();
       applyVirtualBackgroundToStage(currentVirtualBg);
     });
