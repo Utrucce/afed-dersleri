@@ -1352,13 +1352,18 @@
         </button>
       </div>
 
-      <!-- Canlı Önizleme Alanı -->
-      <div id="virtualBgPreviewContainer" class="relative bg-black rounded-2xl overflow-hidden border-2 border-slate-700 h-44 sm:h-52 mb-4 shrink-0 flex items-center justify-center transition-all duration-300">
+      <!-- Canlı Önizleme Alanı (Yapay Zeka İnsan Kesme & Gerçek Zamanlı Sahne Birleştirme) -->
+      <div id="virtualBgPreviewContainer" class="relative bg-black rounded-2xl overflow-hidden border-2 border-slate-700 h-48 sm:h-56 mb-4 shrink-0 flex items-center justify-center transition-all duration-300">
         <video id="virtualBgPreviewVideo" autoplay playsinline muted class="w-full h-full object-cover relative z-10"></video>
-        <!-- Arka Plan Efekt Katmanı -->
+        <canvas id="virtualBgPreviewCanvas" class="hidden w-full h-full object-cover relative z-15"></canvas>
+        <!-- Kamera Kapalıysa / İzin Bekleniyorsa Yedek Önizleme Katmanı -->
         <div id="virtualBgPreviewBackdrop" class="absolute inset-0 z-0 bg-slate-950"></div>
-        <div class="absolute bottom-2 left-2 z-20 bg-slate-950/80 backdrop-blur px-2 py-0.5 rounded-md text-[10px] text-indigo-300 font-bold border border-indigo-500/40 flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+        <div id="virtualBgAiStatusBadge" class="hidden absolute top-2 right-2 z-20 bg-slate-950/85 backdrop-blur px-2.5 py-1 rounded-lg text-[10px] text-emerald-300 font-extrabold border border-emerald-500/40 flex items-center gap-1.5 shadow">
+          <i id="virtualBgAiStatusIcon" class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+          <span id="virtualBgAiStatusText">Yapay Zeka Kesim Aktif</span>
+        </div>
+        <div class="absolute bottom-2 left-2 z-20 bg-slate-950/85 backdrop-blur px-2.5 py-1 rounded-lg text-[10px] text-indigo-200 font-bold border border-indigo-500/40 flex items-center gap-1.5 shadow">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="virtualBgCurrentPreviewLabel">Önizleme: Orijinal</span>
         </div>
       </div>
@@ -1420,14 +1425,20 @@
         </button>
       </div>
 
-      <!-- Özel Arka Plan Resmi Yükleme -->
-      <div class="mb-4 p-2.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between gap-2.5">
-        <div class="text-left">
-          <span class="text-xs font-bold text-slate-200 block">Kendi Resmini Yüklemek İster misin?</span>
-          <span class="text-[10px] text-slate-400">Cihazınızdan özel bir arka plan görseli seçebilirsiniz.</span>
+      <!-- Özel Arka Plan Resmi Yükleme & Seçme -->
+      <div id="bgOpt-custom" onclick="if(customVirtualBgDataUrl) selectVirtualBackground('custom')" class="mb-4 p-2.5 bg-slate-950 rounded-2xl border-2 border-slate-800 flex items-center justify-between gap-2.5 cursor-pointer transition">
+        <div class="flex items-center gap-2.5 min-w-0 text-left">
+          <div class="w-10 h-10 rounded-xl bg-purple-950/70 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 overflow-hidden">
+            <img id="customVirtualBgThumb" class="hidden w-full h-full object-cover" alt="Özel Arka Plan">
+            <i id="customVirtualBgIcon" class="fa-solid fa-image"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="text-xs font-black text-white block truncate">Özel Arka Plan Görseli</span>
+            <span id="customVirtualBgSubLabel" class="text-[10px] text-slate-400 block truncate">Galerinizden veya bilgisayarınızdan resim seçin</span>
+          </div>
         </div>
-        <label class="shrink-0 cursor-pointer bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-white font-bold text-[11px] px-3 py-2 rounded-lg border border-indigo-500/50 transition">
-          <span>Özel Resim Seç</span>
+        <label onclick="event.stopPropagation()" class="shrink-0 cursor-pointer bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-white font-bold text-[11px] px-3 py-2 rounded-xl border border-indigo-500/50 transition shadow">
+          <span>Resim Seç</span>
           <input type="file" id="customVirtualBgInput" class="hidden" accept="image/*" onchange="handleCustomVirtualBgUpload(event)">
         </label>
       </div>
@@ -3638,6 +3649,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     // 4. MİKROFON VE KAMERA KONTROLLERİ (CANLI WEBRTC YAYINI & CİHAZ YÖNETİMİ)
     let currentSelectedVideoDeviceId = "";
     let currentSelectedAudioDeviceId = "";
+    let rawCameraStream = null;
     let localLiveCameraStream = null;
     let localLiveAudioStream = null;
     let previewTestStream = null;
@@ -3698,12 +3710,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       pendingDeviceToActivate = null;
     }
 
-    // 4.1 CANLI YEREL KAMERA BAŞLATMA VE TÜM SINIFA WEBRTC İLE YANSITMA
+    // 4.1 CANLI YEREL KAMERA BAŞLATMA VE TÜM SINIFA WEBRTC + YAPAY ZEKA ARKA PLAN İLE YANSITMA
     async function startLocalCamera() {
       try {
-        if (localLiveCameraStream) {
-          localLiveCameraStream.getTracks().forEach(t => t.stop());
-        }
+        stopAllCameraStreams(true);
 
         const constraints = {
           video: currentSelectedVideoDeviceId
@@ -3711,7 +3721,8 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
             : { width: { ideal: 1280 }, height: { ideal: 720 } }
         };
 
-        localLiveCameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        rawCameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        localLiveCameraStream = rawCameraStream;
         isCamOn = true;
 
         const liveBadge = document.getElementById('stageLiveBadgeBar');
@@ -3719,7 +3730,13 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
         updateCamUI(true);
         applyVirtualBackgroundToStage(currentVirtualBg);
-        syncLocalTracksToAllPeers();
+
+        // Eğer sanal arka plan seçiliyse yapay zeka insan kesme akışını devreye al ve tüm sınıfa işlenmiş yayını gönder
+        if (currentVirtualBg && currentVirtualBg !== 'original') {
+          await syncLiveCameraWithVirtualBg();
+        } else {
+          syncLocalTracksToAllPeers();
+        }
         showToast("Kameranız açıldı ve tüm katılımcılara canlı aktarılıyor!");
       } catch (err) {
         console.warn("Kamera başlatma hatası:", err);
@@ -3728,13 +3745,27 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
     }
 
-    function stopLocalCamera() {
+    function stopAllCameraStreams(keepModalPreview = false) {
+      if (!keepModalPreview || !isVirtualBgModalOpen()) {
+        stopVirtualBgProcessingLoop();
+      }
+      if (vbgProcessedStream) {
+        vbgProcessedStream.getTracks().forEach(t => t.stop());
+        vbgProcessedStream = null;
+      }
+      if (rawCameraStream) {
+        rawCameraStream.getTracks().forEach(t => t.stop());
+        rawCameraStream = null;
+      }
       if (localLiveCameraStream) {
         localLiveCameraStream.getTracks().forEach(t => t.stop());
         localLiveCameraStream = null;
       }
+    }
 
+    function stopLocalCamera() {
       isCamOn = false;
+      stopAllCameraStreams(true);
       const liveBadge = document.getElementById('stageLiveBadgeBar');
       if (liveBadge && !isScreenSharing) liveBadge.classList.add('hidden');
 
@@ -4079,11 +4110,31 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       showToast("Kamera ve mikrofon seçiminiz başarıyla kaydedildi!");
     }
 
-    // 4.3 SANAL ARKA PLAN YÖNETİMİ
+    // 4.3 GERÇEK ZAMANLI YAPAY ZEKA (MEDIAPIPE SELFIE SEGMENTATION) İNSAN KESME & SANAL ARKA PLAN MOTORU
     let currentVirtualBg = localStorage.getItem('afet_virtual_bg') || 'original';
     let customVirtualBgDataUrl = localStorage.getItem('afet_custom_vbg') || '';
     let selectedTempVirtualBg = currentVirtualBg;
     let virtualBgTestStream = null;
+
+    let selfieSegmenter = null;
+    let vbgInitPromise = null;
+    let vbgSegmenterFailed = false;
+    let vbgSourceVideo = null;
+    let vbgOutputCanvas = null;
+    let vbgProcessedStream = null;
+    let vbgBlurDownCanvasA = null;
+    let vbgBlurDownCanvasB = null;
+    let vbgPumpTimer = null;
+    let vbgLoopActive = false;
+    let vbgBusy = false;
+    let vbgCanvasFilterSupported = null;
+    let customVirtualBgImageEl = null;
+    const vbgScenicCache = new Map(); // `${themeKey}_${w}x${h}` -> HTMLCanvasElement
+
+    const MEDIAPIPE_SELFIE_CDNS = [
+      'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/',
+      'https://unpkg.com/@mediapipe/selfie_segmentation@0.1.1675465747/'
+    ];
 
     const VIRTUAL_BG_THEMES = {
       original: { name: 'Doğal / Orijinal', icon: 'fa-camera', badge: 'Doğal Kamera' },
@@ -4095,28 +4146,587 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       custom: { name: 'Özel Görsel', icon: 'fa-image', badge: '🖼️ Özel Arka Plan' }
     };
 
-    async function openVirtualBgModal() {
-      selectedTempVirtualBg = currentVirtualBg;
-      document.getElementById('virtualBgModal').classList.remove('hidden');
-      selectVirtualBackground(currentVirtualBg);
+    function isVirtualBgModalOpen() {
+      const m = document.getElementById('virtualBgModal');
+      return Boolean(m && !m.classList.contains('hidden'));
+    }
 
-      const previewVid = document.getElementById('virtualBgPreviewVideo');
-      if (previewVid) {
-        if (localLiveCameraStream && localLiveCameraStream.active) {
-          previewVid.srcObject = localLiveCameraStream;
-          previewVid.play().catch(()=>{});
+    function refreshCustomVirtualBgAsset() {
+      const thumb = document.getElementById('customVirtualBgThumb');
+      const icon = document.getElementById('customVirtualBgIcon');
+      const sub = document.getElementById('customVirtualBgSubLabel');
+      if (customVirtualBgDataUrl) {
+        const img = new Image();
+        img.onload = () => { customVirtualBgImageEl = img; };
+        img.src = customVirtualBgDataUrl;
+        if (thumb) { thumb.src = customVirtualBgDataUrl; thumb.classList.remove('hidden'); }
+        if (icon) icon.classList.add('hidden');
+        if (sub) sub.textContent = 'Yüklü resminizi seçmek için buraya dokunun veya değiştirin';
+      } else {
+        customVirtualBgImageEl = null;
+        if (thumb) thumb.classList.add('hidden');
+        if (icon) icon.classList.remove('hidden');
+        if (sub) sub.textContent = 'Galerinizden veya bilgisayarınızdan resim seçin';
+      }
+    }
+
+    function supportsCanvasFilterBlur() {
+      if (vbgCanvasFilterSupported !== null) return vbgCanvasFilterSupported;
+      try {
+        const c = document.createElement('canvas');
+        c.width = 8;
+        c.height = 8;
+        const x = c.getContext('2d');
+        if (typeof x.filter !== 'string') {
+          vbgCanvasFilterSupported = false;
+          return false;
+        }
+        x.filter = 'blur(2px)';
+        x.fillStyle = '#ffffff';
+        x.fillRect(3, 3, 2, 2);
+        // Bazı eski WebKit sürümlerinde filter string olsa da piksel yayılmaz; komşu piksel alfa kontrolü
+        const neighborAlpha = x.getImageData(1, 3, 1, 1).data[3];
+        vbgCanvasFilterSupported = neighborAlpha > 0;
+      } catch (e) {
+        vbgCanvasFilterSupported = false;
+      }
+      return vbgCanvasFilterSupported;
+    }
+
+    function updateVirtualBgAiBadge(stateText, isLoading = false) {
+      const badge = document.getElementById('virtualBgAiStatusBadge');
+      const txt = document.getElementById('virtualBgAiStatusText');
+      const ic = document.getElementById('virtualBgAiStatusIcon');
+      if (!badge || !txt || !ic) return;
+      if (!stateText) {
+        badge.classList.add('hidden');
+        return;
+      }
+      badge.classList.remove('hidden');
+      txt.textContent = stateText;
+      ic.className = isLoading
+        ? 'fa-solid fa-circle-notch animate-spin text-amber-300'
+        : 'fa-solid fa-wand-magic-sparkles text-emerald-300';
+    }
+
+    function loadExternalScriptWithFallback(urls) {
+      return new Promise((resolve, reject) => {
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= urls.length) {
+            reject(new Error('MediaPipe script yüklenemedi'));
+            return;
+          }
+          const base = urls[idx++];
+          const s = document.createElement('script');
+          s.src = base + 'selfie_segmentation.js';
+          s.crossOrigin = 'anonymous';
+          s.onload = () => resolve(base);
+          s.onerror = () => {
+            s.remove();
+            tryNext();
+          };
+          document.head.appendChild(s);
+        };
+        tryNext();
+      });
+    }
+
+    async function ensureSelfieSegmenterReady() {
+      if (selfieSegmenter) return selfieSegmenter;
+      if (vbgSegmenterFailed) return null;
+      if (vbgInitPromise) return vbgInitPromise;
+
+      vbgInitPromise = (async () => {
+        try {
+          updateVirtualBgAiBadge('Yapay Zeka Hazırlanıyor...', true);
+          let activeBase = MEDIAPIPE_SELFIE_CDNS[0];
+          if (typeof window.SelfieSegmentation !== 'function') {
+            activeBase = await loadExternalScriptWithFallback(MEDIAPIPE_SELFIE_CDNS);
+          }
+          const seg = new window.SelfieSegmentation({
+            locateFile: (file) => activeBase + file
+          });
+          seg.setOptions({ modelSelection: 1 });
+          seg.onResults(handleSelfieSegmentationResults);
+          if (typeof seg.initialize === 'function') {
+            await seg.initialize();
+          }
+          selfieSegmenter = seg;
+          updateVirtualBgAiBadge('✨ Yapay Zeka İnsan Kesimi Aktif', false);
+          return seg;
+        } catch (err) {
+          console.warn('MediaPipe SelfieSegmentation başlatılamadı:', err);
+          vbgSegmenterFailed = true;
+          updateVirtualBgAiBadge('Standart Kamera Modu', false);
+          return null;
+        } finally {
+          vbgInitPromise = null;
+        }
+      })();
+      return vbgInitPromise;
+    }
+
+    function ensureVbgElements() {
+      if (!vbgSourceVideo) {
+        vbgSourceVideo = document.createElement('video');
+        vbgSourceVideo.autoplay = true;
+        vbgSourceVideo.playsInline = true;
+        vbgSourceVideo.muted = true;
+        vbgSourceVideo.setAttribute('playsinline', '');
+        vbgSourceVideo.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-9999px;top:0;';
+        document.body.appendChild(vbgSourceVideo);
+      }
+      if (!vbgOutputCanvas) {
+        vbgOutputCanvas = document.createElement('canvas');
+        vbgOutputCanvas.width = 640;
+        vbgOutputCanvas.height = 360;
+      }
+    }
+
+    function getTargetVbgDimensions(vid) {
+      const vw = (vid && vid.videoWidth) ? vid.videoWidth : 640;
+      const vh = (vid && vid.videoHeight) ? vid.videoHeight : 360;
+      const maxDim = 640;
+      const scale = Math.min(1, maxDim / Math.max(vw, vh));
+      return {
+        w: Math.max(160, Math.round((vw * scale) / 2) * 2),
+        h: Math.max(120, Math.round((vh * scale) / 2) * 2)
+      };
+    }
+
+    // Gerçekçi Stüdyo Arka Plan Sahneleri (Önbellekli - 0ms Çizim Maliyeti)
+    function getOrBuildScenicThemeCanvas(themeKey, w, h) {
+      const cacheKey = `${themeKey}_${w}x${h}`;
+      if (vbgScenicCache.has(cacheKey)) return vbgScenicCache.get(cacheKey);
+      if (vbgScenicCache.size > 16) vbgScenicCache.clear();
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      if (themeKey === 'kizilay') {
+        // Kızılay Afet Koordinasyon & Kriz Masası Stüdyosu
+        const wallGrad = ctx.createLinearGradient(0, 0, w, h);
+        wallGrad.addColorStop(0, '#1a0a10');
+        wallGrad.addColorStop(0.5, '#2b0b12');
+        wallGrad.addColorStop(1, '#090d1a');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Dijital Kriz Harita Ekranı Paneli
+        const padX = w * 0.08, padY = h * 0.10;
+        const scrW = w * 0.84, scrH = h * 0.68;
+        const scrGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.05, w * 0.5, h * 0.42, w * 0.5);
+        scrGrad.addColorStop(0, 'rgba(185, 28, 28, 0.36)');
+        scrGrad.addColorStop(0.6, 'rgba(30, 41, 59, 0.72)');
+        scrGrad.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
+        ctx.fillStyle = scrGrad;
+        ctx.fillRect(padX, padY, scrW, scrH);
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+        ctx.lineWidth = Math.max(1.5, w * 0.003);
+        ctx.strokeRect(padX, padY, scrW, scrH);
+
+        // Koordinasyon Izgarası ve Sismik Radar Halkaları
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.13)';
+        ctx.lineWidth = 1;
+        for (let gx = padX; gx <= padX + scrW; gx += scrW / 12) {
+          ctx.beginPath(); ctx.moveTo(gx, padY); ctx.lineTo(gx, padY + scrH); ctx.stroke();
+        }
+        for (let gy = padY; gy <= padY + scrH; gy += scrH / 7) {
+          ctx.beginPath(); ctx.moveTo(padX, gy); ctx.lineTo(padX + scrW, gy); ctx.stroke();
+        }
+        [0.10, 0.18, 0.27].forEach(r => {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.26)';
+          ctx.arc(w * 0.72, h * 0.38, w * r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Sol Üst Köşe Hilal Sembolü
+        const cx = w * 0.17, cy = h * 0.24, cr = Math.min(w, h) * 0.075;
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx, cy, cr * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+        ctx.beginPath(); ctx.arc(cx + cr * 0.22, cy, cr * 0.50, 0, Math.PI * 2); ctx.fill();
+      } else if (themeKey === 'classroom') {
+        // Modern Eğitim & Konferans Amfisi
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#1e293b');
+        bg.addColorStop(0.7, '#0f172a');
+        bg.addColorStop(1, '#1c1917');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Yan Akustik Ahşap Paneller
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(0, 0, w * 0.13, h);
+        ctx.fillRect(w * 0.87, 0, w * 0.13, h);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+        for (let sx = w * 0.015; sx < w * 0.125; sx += w * 0.022) {
+          ctx.fillRect(sx, 0, w * 0.01, h);
+          ctx.fillRect(w - sx - w * 0.01, 0, w * 0.01, h);
+        }
+
+        // Orta Akıllı Sunum Tahtası
+        const bx = w * 0.17, by = h * 0.11, bw = w * 0.66, bh = h * 0.62;
+        const boardGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+        boardGrad.addColorStop(0, '#0f2922');
+        boardGrad.addColorStop(1, '#172554');
+        ctx.fillStyle = boardGrad;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = Math.max(2, w * 0.006);
+        ctx.strokeRect(bx, by, bw, bh);
+
+        // Tavan Spot Işıkları
+        [0.28, 0.5, 0.72].forEach(px => {
+          const spot = ctx.createRadialGradient(w * px, 0, 2, w * px, h * 0.22, w * 0.26);
+          spot.addColorStop(0, 'rgba(254, 243, 199, 0.30)');
+          spot.addColorStop(1, 'rgba(254, 243, 199, 0)');
+          ctx.fillStyle = spot;
+          ctx.fillRect(0, 0, w, h);
+        });
+      } else if (themeKey === 'library') {
+        // Tıp & İlk Yardım Kütüphanesi (Sıcak Ahşap Raflar & Bokeh Kitaplar)
+        const wood = ctx.createLinearGradient(0, 0, 0, h);
+        wood.addColorStop(0, '#2a1608');
+        wood.addColorStop(1, '#160b04');
+        ctx.fillStyle = wood;
+        ctx.fillRect(0, 0, w, h);
+
+        const bookPalette = ['#7f1d1d', '#1e3a8a', '#064e3b', '#78350f', '#4c1d95', '#92400e', '#334155'];
+        const rows = 4;
+        const shelfH = h / rows;
+        for (let r = 0; r < rows; r++) {
+          const sy = r * shelfH;
+          let bx = w * 0.03;
+          let idx = r * 17;
+          while (bx < w * 0.97) {
+            const bw = w * (0.022 + ((idx * 7) % 5) * 0.005);
+            const bh = shelfH * (0.64 + ((idx * 11) % 4) * 0.06);
+            ctx.fillStyle = bookPalette[idx % bookPalette.length];
+            ctx.fillRect(bx, sy + shelfH - bh - shelfH * 0.08, bw - 2, bh);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+            ctx.fillRect(bx + 2, sy + shelfH - bh * 0.78 - shelfH * 0.08, Math.max(1, bw - 6), 2.5);
+            bx += bw + 1.5;
+            idx++;
+          }
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(0, sy + shelfH - shelfH * 0.08, w, shelfH * 0.08);
+        }
+
+        // Sıcak Masa Lambası Işığı
+        const lamp = ctx.createRadialGradient(w * 0.22, h * 0.32, 4, w * 0.22, h * 0.32, w * 0.55);
+        lamp.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+        lamp.addColorStop(1, 'rgba(15, 23, 42, 0.42)');
+        ctx.fillStyle = lamp;
+        ctx.fillRect(0, 0, w, h);
+      } else if (themeKey === 'sahra') {
+        // Sahra Arama-Kurtarma & İlk Yardım Operasyon Çadırı
+        const tent = ctx.createLinearGradient(0, 0, 0, h);
+        tent.addColorStop(0, '#143328');
+        tent.addColorStop(0.65, '#1d3f32');
+        tent.addColorStop(1, '#1c1917');
+        ctx.fillStyle = tent;
+        ctx.fillRect(0, 0, w, h);
+
+        // Çadır İskelet Kirişleri ve Kanvas Dikiş Çizgileri
+        ctx.strokeStyle = 'rgba(167, 243, 208, 0.16)';
+        ctx.lineWidth = Math.max(3, w * 0.008);
+        [0.18, 0.38, 0.62, 0.82].forEach(px => {
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5, -h * 0.12);
+          ctx.lineTo(w * px, h);
+          ctx.stroke();
+        });
+
+        // Sahra Feneri Aydınlatması & İlk Yardım Arması
+        const lantern = ctx.createRadialGradient(w * 0.5, h * 0.16, 4, w * 0.5, h * 0.3, w * 0.55);
+        lantern.addColorStop(0, 'rgba(253, 230, 138, 0.28)');
+        lantern.addColorStop(1, 'rgba(2, 44, 34, 0.35)');
+        ctx.fillStyle = lantern;
+        ctx.fillRect(0, 0, w, h);
+
+        const bx = w * 0.76, by = h * 0.20, bs = Math.min(w, h) * 0.14;
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.86)';
+        ctx.fillRect(bx, by, bs, bs);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(bx + bs * 0.38, by + bs * 0.18, bs * 0.24, bs * 0.64);
+        ctx.fillRect(bx + bs * 0.18, by + bs * 0.38, bs * 0.64, bs * 0.24);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Gerçek Kamera Alan Derinliği (Hafif Odak Yumuşatma + Stüdyo Vinyeti)
+      if (supportsCanvasFilterBlur()) {
+        const soft = document.createElement('canvas');
+        soft.width = w;
+        soft.height = h;
+        const sctx = soft.getContext('2d');
+        sctx.filter = 'blur(2.2px)';
+        sctx.drawImage(c, -4, -4, w + 8, h + 8);
+        sctx.filter = 'none';
+        const vig = sctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.25, w * 0.5, h * 0.5, w * 0.72);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(2,6,23,0.42)');
+        sctx.fillStyle = vig;
+        sctx.fillRect(0, 0, w, h);
+        vbgScenicCache.set(cacheKey, soft);
+        return soft;
+      }
+
+      vbgScenicCache.set(cacheKey, c);
+      return c;
+    }
+
+    function drawBlurredSourceImage(ctx, w, h, sourceImg) {
+      if (supportsCanvasFilterBlur()) {
+        ctx.save();
+        ctx.filter = 'blur(15px)';
+        ctx.drawImage(sourceImg, -18, -18, w + 36, h + 36);
+        ctx.restore();
+        return;
+      }
+      // iOS / Safari donanım hızlandırmalı çift kademeli bulanıklaştırma yedeği
+      if (!vbgBlurDownCanvasA) {
+        vbgBlurDownCanvasA = document.createElement('canvas');
+        vbgBlurDownCanvasB = document.createElement('canvas');
+      }
+      const w1 = Math.max(24, Math.round(w / 7));
+      const h1 = Math.max(18, Math.round(h / 7));
+      const w2 = Math.max(14, Math.round(w / 16));
+      const h2 = Math.max(10, Math.round(h / 16));
+      vbgBlurDownCanvasA.width = w1; vbgBlurDownCanvasA.height = h1;
+      vbgBlurDownCanvasB.width = w2; vbgBlurDownCanvasB.height = h2;
+      const ctxA = vbgBlurDownCanvasA.getContext('2d');
+      const ctxB = vbgBlurDownCanvasB.getContext('2d');
+      ctxA.imageSmoothingEnabled = true;
+      ctxB.imageSmoothingEnabled = true;
+      ctxA.drawImage(sourceImg, 0, 0, w1, h1);
+      ctxB.drawImage(vbgBlurDownCanvasA, 0, 0, w2, h2);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(vbgBlurDownCanvasB, 0, 0, w, h);
+    }
+
+    function drawImageCover(ctx, img, w, h) {
+      const iw = img.naturalWidth || img.videoWidth || img.width || w;
+      const ih = img.naturalHeight || img.videoHeight || img.height || h;
+      const scale = Math.max(w / iw, h / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (w - dw) * 0.5;
+      const dy = (h - dh) * 0.5;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    function drawVirtualBgScene(ctx, w, h, themeKey, sourceImg) {
+      if (themeKey === 'blur') {
+        drawBlurredSourceImage(ctx, w, h, sourceImg);
+        return;
+      }
+      if (themeKey === 'custom') {
+        if (customVirtualBgImageEl && customVirtualBgImageEl.complete && customVirtualBgImageEl.naturalWidth > 0) {
+          drawImageCover(ctx, customVirtualBgImageEl, w, h);
         } else {
-          try {
-            const constraints = {
-              video: currentSelectedVideoDeviceId ? { deviceId: { exact: currentSelectedVideoDeviceId } } : true
-            };
-            virtualBgTestStream = await navigator.mediaDevices.getUserMedia(constraints);
-            previewVid.srcObject = virtualBgTestStream;
-            previewVid.play().catch(()=>{});
-          } catch(e) {
-            console.warn("Önizleme kamera akışı başlatılamadı:", e);
+          ctx.drawImage(getOrBuildScenicThemeCanvas('classroom', w, h), 0, 0, w, h);
+        }
+        return;
+      }
+      const scenic = getOrBuildScenicThemeCanvas(themeKey, w, h);
+      ctx.drawImage(scenic, 0, 0, w, h);
+    }
+
+    function compositePersonOverVirtualBg(targetCanvas, results, themeKey, w, h) {
+      if (!targetCanvas || !results || !results.image || !results.segmentationMask) return;
+      if (targetCanvas.width !== w || targetCanvas.height !== h) {
+        targetCanvas.width = w;
+        targetCanvas.height = h;
+      }
+      const ctx = targetCanvas.getContext('2d');
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Önce insan maskesini yumuşak kenarlarla çiz
+      if (supportsCanvasFilterBlur()) {
+        ctx.filter = 'blur(2.2px)';
+      }
+      ctx.drawImage(results.segmentationMask, 0, 0, w, h);
+      ctx.filter = 'none';
+
+      // 2. Maskenin olduğu piksellerde yalnızca canlı insan görüntüsünü tut (Arka plan kesilir)
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.drawImage(results.image, 0, 0, w, h);
+
+      // 3. Seçilen sanal arka planı kesilen insanın tam arkasına yerleştir
+      ctx.globalCompositeOperation = 'destination-over';
+      drawVirtualBgScene(ctx, w, h, themeKey, results.image);
+
+      ctx.restore();
+    }
+
+    function handleSelfieSegmentationResults(results) {
+      if (!results || !results.image || !results.segmentationMask) return;
+      ensureVbgElements();
+      const { w, h } = getTargetVbgDimensions(vbgSourceVideo);
+
+      const needLiveOutput = isCamOn && currentVirtualBg && currentVirtualBg !== 'original';
+      if (needLiveOutput) {
+        compositePersonOverVirtualBg(vbgOutputCanvas, results, currentVirtualBg, w, h);
+      }
+
+      if (isVirtualBgModalOpen()) {
+        const prevCanvas = document.getElementById('virtualBgPreviewCanvas');
+        const prevVid = document.getElementById('virtualBgPreviewVideo');
+        if (prevCanvas && prevVid) {
+          if (!selectedTempVirtualBg || selectedTempVirtualBg === 'original') {
+            prevCanvas.classList.add('hidden');
+            prevVid.classList.remove('hidden');
+          } else {
+            if (needLiveOutput && selectedTempVirtualBg === currentVirtualBg) {
+              if (prevCanvas.width !== w || prevCanvas.height !== h) {
+                prevCanvas.width = w;
+                prevCanvas.height = h;
+              }
+              prevCanvas.getContext('2d').drawImage(vbgOutputCanvas, 0, 0, w, h);
+            } else {
+              compositePersonOverVirtualBg(prevCanvas, results, selectedTempVirtualBg, w, h);
+            }
+            prevCanvas.classList.remove('hidden');
+            prevVid.classList.add('hidden');
           }
         }
+      }
+    }
+
+    function stopVirtualBgProcessingLoop() {
+      vbgLoopActive = false;
+      if (vbgPumpTimer) {
+        clearTimeout(vbgPumpTimer);
+        vbgPumpTimer = null;
+      }
+    }
+
+    async function ensureVirtualBgPumpRunning(activeInputStream) {
+      ensureVbgElements();
+      if (activeInputStream && vbgSourceVideo.srcObject !== activeInputStream) {
+        vbgSourceVideo.srcObject = activeInputStream;
+        try { await vbgSourceVideo.play(); } catch (e) {}
+      }
+
+      const seg = await ensureSelfieSegmenterReady();
+      if (!seg) return false;
+
+      if (vbgLoopActive) return true;
+      vbgLoopActive = true;
+
+      const pumpNext = () => {
+        if (!vbgLoopActive) return;
+        const needLive = isCamOn && currentVirtualBg && currentVirtualBg !== 'original';
+        const needModal = isVirtualBgModalOpen() && selectedTempVirtualBg && selectedTempVirtualBg !== 'original';
+        if (!needLive && !needModal) {
+          stopVirtualBgProcessingLoop();
+          return;
+        }
+
+        if (!vbgBusy && vbgSourceVideo && vbgSourceVideo.readyState >= 2 && vbgSourceVideo.videoWidth > 0 && selfieSegmenter) {
+          vbgBusy = true;
+          selfieSegmenter.send({ image: vbgSourceVideo })
+            .catch(() => {})
+            .finally(() => { vbgBusy = false; });
+        }
+
+        const delayMs = document.visibilityState === 'hidden' ? 120 : 42; // ~24 FPS (arka planda da durmaz)
+        vbgPumpTimer = setTimeout(pumpNext, delayMs);
+      };
+      pumpNext();
+      return true;
+    }
+
+    async function syncLiveCameraWithVirtualBg() {
+      if (!isCamOn || !rawCameraStream) return;
+
+      if (!currentVirtualBg || currentVirtualBg === 'original') {
+        localLiveCameraStream = rawCameraStream;
+        if (!isVirtualBgModalOpen()) {
+          stopVirtualBgProcessingLoop();
+        }
+        if (vbgProcessedStream) {
+          vbgProcessedStream.getTracks().forEach(t => t.stop());
+          vbgProcessedStream = null;
+        }
+        syncLocalTracksToAllPeers();
+        return;
+      }
+
+      ensureVbgElements();
+      if (vbgSourceVideo.srcObject !== rawCameraStream) {
+        vbgSourceVideo.srcObject = rawCameraStream;
+        try { await vbgSourceVideo.play(); } catch (e) {}
+      }
+
+      // İlk video karesi boyutlarını bekle (en fazla 600ms)
+      let waitTries = 0;
+      while (vbgSourceVideo.videoWidth === 0 && waitTries < 12) {
+        await new Promise(r => setTimeout(r, 50));
+        waitTries++;
+      }
+
+      const { w, h } = getTargetVbgDimensions(vbgSourceVideo);
+      if (vbgOutputCanvas.width !== w || vbgOutputCanvas.height !== h) {
+        vbgOutputCanvas.width = w;
+        vbgOutputCanvas.height = h;
+      }
+      // İlk kare boş kalmasın diye sahneyi çiz
+      const initCtx = vbgOutputCanvas.getContext('2d');
+      drawVirtualBgScene(initCtx, w, h, currentVirtualBg, vbgSourceVideo.videoWidth > 0 ? vbgSourceVideo : vbgOutputCanvas);
+
+      const ok = await ensureVirtualBgPumpRunning(rawCameraStream);
+      if (!ok || typeof vbgOutputCanvas.captureStream !== 'function') {
+        localLiveCameraStream = rawCameraStream;
+        syncLocalTracksToAllPeers();
+        return;
+      }
+
+      if (!vbgProcessedStream || !vbgProcessedStream.active || vbgProcessedStream.getVideoTracks().length === 0 || vbgProcessedStream.getVideoTracks()[0].readyState !== 'live') {
+        vbgProcessedStream = vbgOutputCanvas.captureStream(24);
+      }
+      localLiveCameraStream = vbgProcessedStream;
+      syncLocalTracksToAllPeers();
+    }
+
+    async function openVirtualBgModal() {
+      refreshCustomVirtualBgAsset();
+      selectedTempVirtualBg = currentVirtualBg;
+      document.getElementById('virtualBgModal').classList.remove('hidden');
+
+      const previewVid = document.getElementById('virtualBgPreviewVideo');
+      let streamForPreview = (rawCameraStream && rawCameraStream.active) ? rawCameraStream : null;
+
+      if (!streamForPreview) {
+        try {
+          const constraints = {
+            video: currentSelectedVideoDeviceId ? { deviceId: { exact: currentSelectedVideoDeviceId } } : true
+          };
+          virtualBgTestStream = await navigator.mediaDevices.getUserMedia(constraints);
+          streamForPreview = virtualBgTestStream;
+        } catch (e) {
+          console.warn("Önizleme kamera akışı başlatılamadı:", e);
+        }
+      }
+
+      if (previewVid && streamForPreview) {
+        previewVid.srcObject = streamForPreview;
+        previewVid.play().catch(() => {});
+      }
+
+      selectVirtualBackground(currentVirtualBg);
+      if (streamForPreview) {
+        ensureVirtualBgPumpRunning(streamForPreview);
       }
     }
 
@@ -4128,6 +4738,12 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         virtualBgTestStream.getTracks().forEach(t => t.stop());
         virtualBgTestStream = null;
       }
+      // Canlı kamera açık ve sanal arka plan aktifse kaynağını tekrar ana kameraya bağla; değilse yapay zeka döngüsünü uyut
+      if (isCamOn && rawCameraStream && currentVirtualBg && currentVirtualBg !== 'original') {
+        ensureVirtualBgPumpRunning(rawCameraStream);
+      } else {
+        stopVirtualBgProcessingLoop();
+      }
     }
 
     function handleCustomVirtualBgUpload(event) {
@@ -4135,10 +4751,24 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        customVirtualBgDataUrl = String(reader.result || '');
-        try { localStorage.setItem('afet_custom_vbg', customVirtualBgDataUrl); } catch (e) {}
-        selectVirtualBackground('custom');
-        showToast("Özel arka plan görseliniz yüklendi.");
+        const tmpImg = new Image();
+        tmpImg.onload = () => {
+          // Yüksek çözünürlüklü galeri fotoğraflarını 1280px'e optimize et (localStorage kotasını aşmaz ve 60fps çizilir)
+          const maxDim = 1280;
+          const scale = Math.min(1, maxDim / Math.max(tmpImg.naturalWidth || 1, tmpImg.naturalHeight || 1));
+          const cw = Math.max(64, Math.round(tmpImg.naturalWidth * scale));
+          const ch = Math.max(64, Math.round(tmpImg.naturalHeight * scale));
+          const compCanvas = document.createElement('canvas');
+          compCanvas.width = cw;
+          compCanvas.height = ch;
+          compCanvas.getContext('2d').drawImage(tmpImg, 0, 0, cw, ch);
+          customVirtualBgDataUrl = compCanvas.toDataURL('image/jpeg', 0.84);
+          try { localStorage.setItem('afet_custom_vbg', customVirtualBgDataUrl); } catch (e) {}
+          refreshCustomVirtualBgAsset();
+          selectVirtualBackground('custom');
+          showToast("Özel arka plan görseliniz yüklendi ve canlı önizlemeye uygulandı!");
+        };
+        tmpImg.src = String(reader.result || '');
       };
       reader.readAsDataURL(file);
       event.target.value = '';
@@ -4150,17 +4780,21 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       Object.keys(VIRTUAL_BG_THEMES).forEach(k => {
         const btn = document.getElementById(`bgOpt-${k}`);
-        if (btn) {
-          if (k === themeKey) {
-            btn.className = "bg-slate-900 border-2 border-indigo-500 ring-2 ring-indigo-400/50 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 shadow-lg";
-          } else {
-            btn.className = "bg-slate-950 hover:bg-slate-800 border-2 border-slate-700/80 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group";
-          }
+        if (!btn) return;
+        if (k === 'custom') {
+          btn.className = (k === themeKey)
+            ? "mb-4 p-2.5 bg-slate-900 rounded-2xl border-2 border-indigo-500 ring-2 ring-indigo-400/50 flex items-center justify-between gap-2.5 cursor-pointer transition shadow-lg"
+            : "mb-4 p-2.5 bg-slate-950 hover:bg-slate-900 rounded-2xl border-2 border-slate-800 flex items-center justify-between gap-2.5 cursor-pointer transition";
+        } else if (k === themeKey) {
+          btn.className = "bg-slate-900 border-2 border-indigo-500 ring-2 ring-indigo-400/50 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 shadow-lg";
+        } else {
+          btn.className = "bg-slate-950 hover:bg-slate-800 border-2 border-slate-700/80 p-2.5 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group";
         }
       });
 
       const previewBackdrop = document.getElementById('virtualBgPreviewBackdrop');
       const previewVid = document.getElementById('virtualBgPreviewVideo');
+      const previewCanvas = document.getElementById('virtualBgPreviewCanvas');
       const previewLabel = document.getElementById('virtualBgCurrentPreviewLabel');
 
       if (previewBackdrop) {
@@ -4175,25 +4809,30 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (previewLabel) {
         previewLabel.innerText = `Önizleme: ${VIRTUAL_BG_THEMES[themeKey].name}`;
       }
-      if (previewVid) {
-        if (themeKey === 'blur') {
-          previewVid.style.filter = "blur(4px)";
-          previewVid.style.borderRadius = "1rem";
-        } else {
-          previewVid.style.filter = "";
-          previewVid.style.borderRadius = "";
+
+      if (themeKey === 'original') {
+        if (previewCanvas) previewCanvas.classList.add('hidden');
+        if (previewVid) previewVid.classList.remove('hidden');
+      } else {
+        const activeStream = (rawCameraStream && rawCameraStream.active) ? rawCameraStream : virtualBgTestStream;
+        if (activeStream && isVirtualBgModalOpen()) {
+          ensureVirtualBgPumpRunning(activeStream);
         }
       }
     }
 
-    function applySelectedVirtualBackground() {
+    async function applySelectedVirtualBackground() {
       currentVirtualBg = selectedTempVirtualBg || 'original';
       localStorage.setItem('afet_virtual_bg', currentVirtualBg);
       applyVirtualBackgroundToStage(currentVirtualBg);
       closeVirtualBgModal();
-      publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() });
-      renderClassroomPresenceUI();
-      showToast(`Kamera sanal arka planı "${VIRTUAL_BG_THEMES[currentVirtualBg].name}" olarak uygulandı.`);
+      if (isCamOn && rawCameraStream) {
+        await syncLiveCameraWithVirtualBg();
+      } else {
+        publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() });
+        renderClassroomPresenceUI();
+      }
+      showToast(`Sanal arka plan "${VIRTUAL_BG_THEMES[currentVirtualBg].name}" olarak canlı yayına uygulandı!`);
     }
 
     function applyVirtualBackgroundToStage(themeKey) {
@@ -4240,10 +4879,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (isRecording && mediaRecorder) {
         try { mediaRecorder.stop(); } catch(e){}
       }
-      if (localLiveCameraStream) {
-        localLiveCameraStream.getTracks().forEach(t => t.stop());
-        localLiveCameraStream = null;
-      }
+      stopAllCameraStreams(false);
       if (localLiveAudioStream) {
         localLiveAudioStream.getTracks().forEach(t => t.stop());
         localLiveAudioStream = null;
@@ -6725,10 +7361,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       hasJoinedMeeting = false;
       stopQuizTimer();
       if (isRecording) stopLessonRecording();
-      if (localLiveCameraStream) {
-        localLiveCameraStream.getTracks().forEach(t => t.stop());
-        localLiveCameraStream = null;
-      }
+      stopAllCameraStreams(false);
       if (localLiveAudioStream) {
         localLiveAudioStream.getTracks().forEach(t => t.stop());
         localLiveAudioStream = null;
@@ -6801,6 +7434,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       resizeAnnotationCanvas();
       initClassCodeFromUrlOrStorage();
       updateDocToolbarPermissions();
+      refreshCustomVirtualBgAsset();
       applyVirtualBackgroundToStage(currentVirtualBg);
     });
 
