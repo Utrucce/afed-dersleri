@@ -460,15 +460,30 @@ function publishGlobalActiveSessionState(isActive, classCode) {
     upsertDiscoveredSessionRecord(record);
   }
 
+  const remainingActive = !isActive ? (getActiveSessionsList()[0] || null) : null;
+  const globalTopicRecord = isActive ? record : (remainingActive || record);
+  const globalTopicSerialized = JSON.stringify(globalTopicRecord);
+
   try {
     if (isActive && targetCode) {
       localStorage.setItem('afet_active_class_code', record.classCode);
       localStorage.setItem('afet_global_active_session', serialized);
       sessionStorage.setItem('afet_active_class_code', record.classCode);
     } else {
-      localStorage.removeItem('afet_active_class_code');
-      localStorage.removeItem('afet_global_active_session');
-      sessionStorage.removeItem('afet_active_class_code');
+      const storedCode = (localStorage.getItem('afet_active_class_code') || '').trim().toUpperCase();
+      if (!targetCode || storedCode === targetCode) {
+        if (remainingActive) {
+          localStorage.setItem('afet_active_class_code', remainingActive.classCode);
+          localStorage.setItem('afet_global_active_session', JSON.stringify(remainingActive));
+        } else {
+          localStorage.removeItem('afet_active_class_code');
+          localStorage.removeItem('afet_global_active_session');
+        }
+      }
+      const ssCode = (sessionStorage.getItem('afet_active_class_code') || '').trim().toUpperCase();
+      if (!targetCode || ssCode === targetCode) {
+        sessionStorage.removeItem('afet_active_class_code');
+      }
     }
   } catch (e) {}
 
@@ -485,14 +500,14 @@ function publishGlobalActiveSessionState(isActive, classCode) {
   if (connectedClients.length > 0) {
     connectedClients.forEach(c => {
       try {
-        c.publish(GLOBAL_SESSION_TOPIC, serialized, { qos: 0, retain: true });
+        c.publish(GLOBAL_SESSION_TOPIC, globalTopicSerialized, { qos: 0, retain: true });
         if (roomSessionTopic) {
           c.publish(roomSessionTopic, serialized, { qos: 0, retain: true });
         }
       } catch (e) {}
     });
   } else if (!isActive && window.mqtt && typeof window.mqtt.connect === 'function') {
-    // Giriş ekranından sıfırlanırsa retained oturumu temizlemek için kısa tek seferlik yayın yap
+    // Yalnızca kapanan bağımsız yayının topic'ini temizle; diğer aktif yayınlar kalsın
     MQTT_BROKER_URLS.forEach((brokerUrl) => {
       try {
         const tmp = window.mqtt.connect(brokerUrl, {
@@ -504,7 +519,7 @@ function publishGlobalActiveSessionState(isActive, classCode) {
         });
         tmp.on('connect', () => {
           try {
-            tmp.publish(GLOBAL_SESSION_TOPIC, serialized, { qos: 0, retain: true });
+            tmp.publish(GLOBAL_SESSION_TOPIC, globalTopicSerialized, { qos: 0, retain: true });
             if (roomSessionTopic) {
               tmp.publish(roomSessionTopic, serialized, { qos: 0, retain: true });
             }
@@ -619,9 +634,6 @@ function startActiveSessionsDirectoryWatcher() {
       activeSessionBroadcastListener.onmessage = (ev) => {
         if (ev && ev.data) {
           upsertDiscoveredSessionRecord(ev.data);
-          if (ev.data.active && ev.data.classCode) {
-            applyDiscoveredActiveSession(ev.data.classCode);
-          }
         }
       };
     } catch (e) {}
@@ -657,9 +669,6 @@ function startActiveSessionsDirectoryWatcher() {
           const raw = typeof buf === 'string' ? buf : new TextDecoder().decode(buf);
           const data = JSON.parse(raw);
           upsertDiscoveredSessionRecord(data);
-          if (isSessionRecordFresh(data) && !hasJoinedMeeting && !activeClassCode) {
-            applyDiscoveredActiveSession(data.classCode);
-          }
         } catch (e) {}
       });
       client.on('error', () => {});
@@ -685,12 +694,23 @@ function formatSessionAgeShort(startedAt) {
 
 function renderActiveSessionsListUI() {
   const listEl = document.getElementById('activeSessionsList');
+  const panelEl = document.getElementById('activeSessionsPanel');
   const countBadge = document.getElementById('activeSessionsCountBadge');
   if (!listEl) return;
 
   const sessions = getActiveSessionsList();
   if (countBadge) {
     countBadge.innerText = String(sessions.length);
+  }
+
+  if (panelEl) {
+    if (sessions.length > 0) {
+      panelEl.className = "bg-gradient-to-br from-[#042D5C] via-[#03254A] to-[#02152B] border-2 border-emerald-400/80 rounded-2xl p-3.5 sm:p-4 shadow-2xl shadow-emerald-950/60 transition-all duration-300";
+      listEl.className = "space-y-3 max-h-72 overflow-y-auto pr-0.5";
+    } else {
+      panelEl.className = "bg-[#02152B] border border-[#75A7CA]/35 rounded-2xl p-3 shadow-inner transition-all duration-300";
+      listEl.className = "space-y-2 max-h-36 overflow-y-auto pr-0.5";
+    }
   }
 
   if (sessions.length === 0) {
@@ -709,31 +729,36 @@ function renderActiveSessionsListUI() {
     const pCount = Math.max(1, Number(sess.participantCount || 1));
     const age = formatSessionAgeShort(sess.startedAt || sess.updatedAt);
     const presBadge = sess.hasPresentation
-      ? `<span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.5 rounded text-[9px] font-bold">Sunum Açık</span>`
+      ? `<span class="bg-amber-500/20 text-amber-200 border border-amber-400/50 px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-file-powerpoint text-[9px]"></i> Sunum Açık</span>`
       : '';
     return `
-      <div class="bg-[#03254A] border border-emerald-500/50 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-md">
-        <div class="min-w-0 flex-1 text-left">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-            <span class="font-mono font-black text-amber-300 text-xs sm:text-sm tracking-wider">${code}</span>
-            <span class="bg-emerald-950 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded text-[9px] font-bold">${pCount} Kişi</span>
-            ${presBadge}
+      <div class="bg-[#02152B]/90 border-2 border-emerald-500/55 hover:border-emerald-400 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl transition">
+        <div class="min-w-0 flex-1 text-left space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>CANLI YAYIN</span>
+            </span>
+            <span class="font-mono font-black text-amber-300 text-base sm:text-xl tracking-widest">${code}</span>
           </div>
-          <div class="text-[10px] text-[#A9CDE6] truncate mt-0.5">
-            <i class="fa-solid fa-chalkboard-user mr-1 text-[#75A7CA]"></i>${host} • ${age}
+          <div class="flex items-center gap-2 flex-wrap text-xs text-[#CBE4F5]">
+            <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user text-[#75A7CA]"></i>${host}</span>
+            <span class="text-[#75A7CA]/50">•</span>
+            <span class="bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-users text-[9px]"></i>${pCount} Kişi</span>
+            ${presBadge}
+            <span class="text-[11px] text-[#75A7CA]">${age}</span>
           </div>
         </div>
-        <button type="button" onclick="joinExistingSessionAsInstructor('${code}')" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 border border-emerald-400/50 transition">
+        <button type="button" onclick="joinExistingSessionAsInstructor('${code}')" class="shrink-0 w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-white font-black text-xs sm:text-sm px-5 py-3 rounded-xl shadow-xl shadow-emerald-950/70 flex items-center justify-center gap-2 border border-emerald-300/60 transition">
           <i class="fa-solid fa-right-to-bracket"></i>
-          <span>Gir</span>
+          <span>Yayına Gir</span>
         </button>
       </div>
     `;
   }).join('');
 }
 
-function joinExistingSessionAsInstructor(targetCode) {
+function joinExistingSessionAsInstructor(targetCode, bypassPasswordPrompt = false) {
   if (getPortalRole() !== 'instructor') return;
   const cleanCode = String(targetCode || '').trim().toUpperCase();
   if (!cleanCode) return;
@@ -743,8 +768,18 @@ function joinExistingSessionAsInstructor(targetCode) {
   const name = (nameInput && nameInput.value.trim()) || "Eğitmen";
   const pass = passInput ? passInput.value.trim() : "";
 
-  if (pass !== MASTER_KEY) {
-    showToast("Seçilen yayına girmek için lütfen Moderatör Şifresini giriniz!");
+  if (!bypassPasswordPrompt && !isInstructorSessionAuthenticated && pass !== MASTER_KEY) {
+    if (!pass) {
+      openPasswordModal(
+        "Aktif Canlı Yayına Gir",
+        `${cleanCode} kodlu yayına katılmak için Moderatör Şifresini giriniz:`,
+        () => {
+          joinExistingSessionAsInstructor(cleanCode, true);
+        }
+      );
+      return;
+    }
+    showToast("Hatalı eğitmen / moderatör şifresi!");
     if (passInput) {
       passInput.value = "";
       passInput.focus();
@@ -782,15 +817,35 @@ function joinExistingSessionAsInstructor(targetCode) {
   connectToLiveRoom();
 }
 
+function closeNewSessionConfirmModal() {
+  const m = document.getElementById('newSessionConfirmModal');
+  if (m) m.classList.add('hidden');
+}
+
+function confirmJoinExistingFromDialog() {
+  closeNewSessionConfirmModal();
+  const list = getActiveSessionsList();
+  if (list.length > 0) {
+    joinExistingSessionAsInstructor(list[0].classCode);
+  } else {
+    proceedToMeetingAsInstructor(false, true);
+  }
+}
+
+function confirmStartIndependentNewSession() {
+  closeNewSessionConfirmModal();
+  proceedToMeetingAsInstructor(true, true);
+}
+
 // 1.2 EĞİTMEN / MODERATÖR GİRİŞİ (MASTER KEY: @Fruwruci9)
-async function proceedToMeetingAsInstructor(forceCreateNew = false) {
+async function proceedToMeetingAsInstructor(forceCreateNew = false, skipConfirmDialog = false) {
   if (getPortalRole() !== 'instructor') return;
   const nameInput = document.getElementById('instructorFullNameInput');
   const passInput = document.getElementById('instructorJoinPassInput');
   const name = (nameInput && nameInput.value.trim()) || "Eğitmen";
   const pass = passInput ? passInput.value.trim() : "";
 
-  if (pass !== MASTER_KEY) {
+  if (!isInstructorSessionAuthenticated && pass !== MASTER_KEY) {
     showToast("Hatalı eğitmen / moderatör şifresi!");
     if (passInput) {
       passInput.value = "";
@@ -799,19 +854,36 @@ async function proceedToMeetingAsInstructor(forceCreateNew = false) {
     return;
   }
 
+  const knownActiveList = getActiveSessionsList();
+  if (forceCreateNew && !skipConfirmDialog && knownActiveList.length > 0) {
+    const descEl = document.getElementById('newSessionConfirmDesc');
+    const joinBtnLbl = document.getElementById('newSessionJoinExistingLabel');
+    const primaryCode = knownActiveList[0].classCode;
+    if (descEl) {
+      descEl.innerText = `Şu anda "${primaryCode}" dahil ${knownActiveList.length} aktif canlı yayın devam ediyor. Mevcut yayına mı girmek istersiniz, yoksa eski yayını kapatmadan tamamen bağımsız ayrı bir yayın odası mı açmak istersiniz?`;
+    }
+    if (joinBtnLbl) {
+      joinBtnLbl.innerText = `Mevcut Yayına Gir (${primaryCode})`;
+    }
+    const modal = document.getElementById('newSessionConfirmModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      return;
+    }
+  }
+
   if (forceCreateNew) {
     activeClassCode = "";
     isClassCodeCreated = false;
   } else if (!activeClassCode) {
     // Halihazırda devam eden bir canlı yayın varsa yenisini açmadan doğrudan var olana bağlan
-    const list = getActiveSessionsList();
-    if (list.length > 0) {
-      applyDiscoveredActiveSession(list[0].classCode);
+    if (knownActiveList.length > 0) {
+      activeClassCode = knownActiveList[0].classCode;
     } else {
       showToast("Aktif canlı yayın kontrol ediliyor...");
       const existingCode = await probeGlobalActiveSession(1300);
       if (existingCode) {
-        applyDiscoveredActiveSession(existingCode);
+        activeClassCode = existingCode;
       }
     }
   }
@@ -830,7 +902,7 @@ async function proceedToMeetingAsInstructor(forceCreateNew = false) {
   enterInstructorMode();
 
   if (!activeClassCode) {
-    // Aktif yayın yoksa yeni ders şifresi oluşturma ekranı açılır
+    // Aktif yayın yoksa (veya bilinçli olarak bağımsız yeni yayın açıldıysa) yeni benzersiz şifre ekranı açılır
     openClassCodeSetupModal();
   } else {
     isClassCodeCreated = true;
@@ -881,8 +953,17 @@ function closeClassCodeModal() {
 }
 
 function generateRandomClassCode() {
-  const randNum = Math.floor(1000 + Math.random() * 9000);
-  const code = `AFET-${randNum}`;
+  let code = '';
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const randNum = Math.floor(1000 + Math.random() * 9000);
+    const candidate = `AFET-${randNum}`;
+    const norm = normalizeRoomCode(candidate);
+    if (!discoveredActiveSessionsMap.has(norm)) {
+      code = candidate;
+      break;
+    }
+  }
+  if (!code) code = `AFET-${Math.floor(1000 + Math.random() * 9000)}`;
   const input = document.getElementById('classCodeGeneratedInput');
   if (input) input.value = code;
   updateClassCodeLinkPreview();
@@ -3613,8 +3694,15 @@ function closeEndLessonModal() {
 
 function promptResetSession() {
   if (getPortalRole() !== 'instructor') return;
-  openPasswordModal("Oturumu Sıfırlama Yetkisi", "Eski ders oturumunu ve şifresini tamamen sıfırlamak için eğitmen şifrenizi giriniz:", () => {
-    confirmAndEndLesson();
+  openPasswordModal("Yerel Oturum Önbelleğini Sıfırla", "Bu cihazdaki geçici oturum önbelleğini temizlemek için eğitmen şifrenizi giriniz (Diğer aktif canlı yayınlar etkilenmez):", () => {
+    try {
+      sessionStorage.clear();
+      localStorage.removeItem('afet_active_class_code');
+      localStorage.removeItem('afet_global_active_session');
+    } catch (e) {}
+    activeClassCode = "";
+    isClassCodeCreated = false;
+    window.location.href = window.location.origin + window.location.pathname;
   });
 }
 
@@ -3622,7 +3710,7 @@ function confirmAndEndLesson() {
   if (getPortalRole() !== 'instructor') return;
   const endedCode = activeClassCode || readLocalStoredActiveSession();
   closeEndLessonModal();
-  showToast("Ders sonlandırılıyor, sistem sıfırlanıyor...");
+  showToast("Ders sonlandırılıyor, yalnızca bu yayın kapatılıyor...");
 
   if (isRecording && mediaRecorder) {
     try { mediaRecorder.stop(); } catch(e){}
@@ -3648,8 +3736,12 @@ function confirmAndEndLesson() {
 
   setTimeout(() => {
     disconnectFromLiveRoom(false);
-    sessionStorage.clear();
-    localStorage.clear();
+    const normEnded = normalizeRoomCode(endedCode);
+    try {
+      sessionStorage.clear();
+      if (normEnded) sessionStorage.removeItem('afet_session_started_at_' + normEnded);
+      // Diğer bağımsız aktif yayınları localStorage('afet_active_sessions_map') içinde koru!
+    } catch (e) {}
     activeClassCode = "";
     isClassCodeCreated = false;
     isInstructorSessionAuthenticated = false;
@@ -7692,7 +7784,9 @@ function parseUrlCode() {
 
 function initClassCodeFromUrlOrStorage() {
   loadActiveSessionsFromStorage();
-  const foundCode = readLocalStoredActiveSession();
+  const foundCode = getPortalRole() === 'instructor'
+    ? (parseUrlCode() || (() => { try { return sessionStorage.getItem('afet_active_class_code'); } catch (e) { return null; } })())
+    : readLocalStoredActiveSession();
 
   if (foundCode) {
     activeClassCode = foundCode.toUpperCase();

@@ -27,45 +27,45 @@
 <body class="bg-slate-950 text-slate-100 flex flex-col h-screen h-[100dvh] overflow-hidden select-none">
 
   <!-- EĞİTMEN / MODERATÖR GİRİŞ EKRANI + AKTİF CANLI YAYIN OTURUMLARI LİSTESİ -->
-  <div id="joinModal" class="fixed inset-0 bg-[#021329]/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <div class="bg-[#03254A] border-2 border-[#0074C8]/80 rounded-3xl p-5 sm:p-7 max-w-lg w-full shadow-2xl text-center relative overflow-y-auto max-h-[96dvh]">
+  <div id="joinModal" class="fixed inset-0 bg-[#021329]/95 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4">
+    <div id="joinModalCard" class="bg-[#03254A] border-2 border-[#0074C8]/80 rounded-3xl p-5 sm:p-7 max-w-xl w-full shadow-2xl text-center relative overflow-y-auto max-h-[96dvh]">
       <div class="absolute -right-12 -top-12 w-40 h-40 bg-[#0074C8]/20 rounded-full blur-2xl pointer-events-none"></div>
 
-      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-1 shadow-2xl ring-4 ring-[#75A7CA]/50 mx-auto mb-3 flex items-center justify-center overflow-hidden">
+      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-1 shadow-2xl ring-4 ring-[#75A7CA]/50 mx-auto mb-2.5 flex items-center justify-center overflow-hidden">
         <img src="tagep-logo.png" alt="TAGEP Türkiye Afet Gönüllüleri Eğitim Platformu" class="w-full h-full object-contain rounded-full">
       </div>
 
-      <div class="inline-flex items-center gap-1.5 bg-[#0074C8]/25 border border-[#75A7CA]/40 text-[#A9CDE6] text-[10px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full mb-1.5">
+      <div class="inline-flex items-center gap-1.5 bg-[#0074C8]/25 border border-[#75A7CA]/40 text-[#A9CDE6] text-[10px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full mb-1">
         <i class="fa-solid fa-chalkboard-user"></i>
         <span>Eğitmen &amp; Moderatör Portalı</span>
       </div>
       <h2 class="text-xl sm:text-2xl font-black text-white mb-1 tracking-tight">TAGEP Eğitmen Girişi</h2>
-      <p id="joinModalSubtitle" class="text-xs text-[#75A7CA] mb-4">Aktif canlı yayınlara katılın veya yeni bir eğitim başlatın:</p>
+      <p id="joinModalSubtitle" class="text-xs text-[#75A7CA] mb-4">Devam eden canlı yayınlara katılın veya bağımsız yeni bir yayın başlatın:</p>
 
       <div id="instructorJoinForm" class="space-y-3.5 text-left">
         <!-- AKTİF CANLI YAYIN OTURUMLARI LİSTESİ -->
-        <div id="activeSessionsPanel" class="bg-[#02152B] border border-[#75A7CA]/35 rounded-2xl p-3 shadow-inner">
-          <div class="flex items-center justify-between gap-2 mb-2">
+        <div id="activeSessionsPanel" class="bg-[#02152B] border border-[#75A7CA]/35 rounded-2xl p-3 shadow-inner transition-all duration-300">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <span class="text-xs font-black text-white truncate">Aktif Canlı Yayın Oturumları</span>
-              <span id="activeSessionsCountBadge" class="bg-emerald-950 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded text-[10px] font-black shrink-0">0</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span class="text-xs sm:text-sm font-black text-white truncate">Aktif Canlı Yayın Oturumları</span>
+              <span id="activeSessionsCountBadge" class="bg-emerald-950 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full text-[10px] font-black shrink-0">0</span>
             </div>
             <button type="button" onclick="refreshActiveSessionsDirectory()" class="text-[11px] font-bold text-[#75A7CA] hover:text-white bg-[#03254A] px-2.5 py-1 rounded-lg border border-[#75A7CA]/30 flex items-center gap-1 shrink-0 active:scale-95 transition" title="Canlı yayınları yeniden tara">
               <i class="fa-solid fa-rotate-right text-[10px]"></i>
               <span>Yenile</span>
             </button>
           </div>
-          <div id="activeSessionsList" class="space-y-2 max-h-40 overflow-y-auto pr-0.5">
+          <div id="activeSessionsList" class="space-y-2.5 max-h-40 overflow-y-auto pr-0.5">
             <div class="text-center py-3 px-2 text-[11px] text-[#75A7CA]/85">
               <i class="fa-solid fa-tower-broadcast text-base mb-1 block opacity-60"></i>
               <span>Canlı yayınlar taranıyor...</span>
             </div>
           </div>
-          <div id="activeSessionsStatusText" class="text-[10px] text-[#75A7CA]/75 mt-1.5 text-right font-semibold">Canlı yayınlar taranıyor...</div>
+          <div id="activeSessionsStatusText" class="text-[10px] text-[#75A7CA]/75 mt-2 text-right font-semibold">Canlı yayınlar taranıyor...</div>
         </div>
 
-        <div id="instructorExistingSessionHint" class="hidden bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 text-[11px] font-bold px-3 py-2 rounded-xl"></div>
+        <div id="instructorExistingSessionHint" class="hidden"></div>
 
         <div>
           <label class="text-xs text-slate-300 font-bold block mb-1">Eğitmen / Moderatör Adınız:</label>
@@ -1077,7 +1077,7 @@
   </div>
 
   <!-- ŞİFRE DOĞRULAMA MODALI -->
-  <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-indigo-500 rounded-3xl p-5 sm:p-8 max-w-sm w-full shadow-2xl text-center max-h-[92dvh] overflow-y-auto">
       <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-600/30 text-indigo-400 border border-indigo-500/50 flex items-center justify-center text-xl sm:text-2xl mx-auto mb-3 sm:mb-4">
         <i class="fa-solid fa-lock"></i>
@@ -1088,6 +1088,32 @@
       <div class="flex items-center gap-2">
         <button onclick="closePasswordModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-2.5 rounded-xl text-xs sm:text-sm">Vazgeç</button>
         <button onclick="confirmPasswordModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-indigo-900/50">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAĞIMSIZ YENİ YAYIN ONAY MODALI (AKTİF YAYIN VARKEN YANLIŞLIKLA AÇILMASINI ÖNLER) -->
+  <div id="newSessionConfirmModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+    <div class="bg-[#03254A] border-2 border-amber-400/80 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl text-center">
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-400/40 flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg">
+        <i class="fa-solid fa-tower-broadcast"></i>
+      </div>
+      <h3 class="text-lg font-black text-white mb-2">Aktif Canlı Yayın Zaten Var</h3>
+      <p id="newSessionConfirmDesc" class="text-xs sm:text-sm text-[#A9CDE6] mb-5 leading-relaxed">
+        Şu anda açık bir canlı yayın bulunuyor. Mevcut yayına mı girmek istersiniz, yoksa eski yayını kapatmadan tamamen bağımsız ayrı bir oda mı açmak istersiniz?
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" onclick="confirmJoinExistingFromDialog()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white font-black py-3 px-4 rounded-xl text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span id="newSessionJoinExistingLabel">Mevcut Aktif Yayına Gir</span>
+        </button>
+        <button type="button" onclick="confirmStartIndependentNewSession()" class="w-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black py-3 px-4 rounded-xl text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-plus"></i>
+          <span>Evet, Bağımsız Ayrı Yayın Aç</span>
+        </button>
+        <button type="button" onclick="closeNewSessionConfirmModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 px-4 rounded-xl text-xs transition">
+          Vazgeç
+        </button>
       </div>
     </div>
   </div>
