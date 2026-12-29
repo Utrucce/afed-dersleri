@@ -16,6 +16,13 @@
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';document.head.appendChild(s);"></script>
   <!-- JSZip (PowerPoint .pptx Dosyalarını Tarayıcıda Doğrudan Açmak ve Sunmak İçin) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- PDF.js (PDF Sunumlarını Tüm Katılımcılara Sayfa Sayfa Canlı Yansıtmak İçin) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
   
   <style>
     body {
@@ -537,13 +544,14 @@
       <div id="extraCamerasContainer" class="flex items-center gap-2 shrink-0"></div>
     </div>
 
-    <!-- Sağ Filtre & Mobil Cihaz Ayarları (Ferah Boşluklu) -->
+    <!-- Sağ Filtre & Cihaz / Arka Plan Ayarları (Ferah Boşluklu - Katılımcılar Dahil Herkese Açık) -->
     <div class="flex items-center gap-2 shrink-0 pl-2 border-l border-slate-800">
       <button onclick="openMediaDeviceSettingsModal()" class="md:hidden min-w-[34px] min-h-[34px] flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-indigo-300 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Kamera ve Mikrofon Ayarları">
         <i class="fa-solid fa-sliders text-xs"></i>
       </button>
-      <button onclick="openVirtualBgModal()" class="md:hidden min-w-[34px] min-h-[34px] flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Sanal Arka Plan Temaları">
+      <button onclick="openVirtualBgModal()" class="min-w-[34px] min-h-[34px] flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Kamera Arka Planını Değiştir">
         <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+        <span class="hidden sm:inline">Arka Plan</span>
       </button>
       <button id="filterSpeakerOnlyBtn" onclick="toggleSpeakerOnlyFilter()" class="min-h-[34px] flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Görünümü eğitmen ve konuşanla sınırla">
         <i class="fa-solid fa-bullseye text-amber-400 text-xs"></i>
@@ -664,20 +672,20 @@
             <span class="text-[10px] sm:text-[11px] text-slate-500 mt-3 font-semibold">Desteklenen: PDF, MP4, WEBM, PNG, JPG, GIF, PPTX ve tüm belgeler</span>
           </div>
 
-          <div id="docTransformLayer" class="absolute origin-center transition-transform duration-75 select-none hidden" style="transform: translate(0px, 0px) scale(1);">
-            <div id="docContentWrapper" class="relative rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center bg-black/40">
-              <iframe id="docPdfFrame" class="hidden w-[850px] max-w-[95vw] h-[650px] max-h-[80vh] border-0 rounded-2xl bg-white shadow-2xl"></iframe>
-              <video id="docVideo" controls class="hidden w-[850px] max-w-[95vw] max-h-[600px] rounded-2xl bg-black shadow-2xl"></video>
-              <img id="docImage" class="hidden max-w-[95vw] sm:max-w-[850px] max-h-[650px] rounded-2xl object-contain shadow-2xl" alt="Yüklenen Görsel">
-              <div id="docGenericCard" class="hidden bg-slate-900 border-2 border-slate-700 p-6 sm:p-8 rounded-2xl text-center max-w-md text-white shadow-2xl">
+          <div id="docTransformLayer" class="w-full h-full flex items-center justify-center origin-center transition-transform duration-75 select-none hidden p-2 sm:p-3" style="transform: translate(0px, 0px) scale(1);">
+            <div id="docContentWrapper" class="relative rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center bg-black/40 max-w-full max-h-full">
+              <iframe id="docPdfFrame" class="hidden w-[820px] max-w-full h-[70vh] max-h-full border-0 rounded-2xl bg-white shadow-2xl"></iframe>
+              <video id="docVideo" controls class="hidden max-w-full max-h-[calc(100dvh-210px)] rounded-2xl bg-black shadow-2xl"></video>
+              <img id="docImage" class="hidden max-w-full max-h-[calc(100dvh-210px)] rounded-2xl object-contain shadow-2xl" alt="Yüklenen Görsel">
+              <div id="docGenericCard" class="hidden bg-slate-900 border-2 border-slate-700 p-5 sm:p-7 rounded-2xl text-center max-w-md text-white shadow-2xl">
                 <i class="fa-solid fa-file-lines text-4xl sm:text-5xl text-indigo-400 mb-3"></i>
                 <h4 id="genericDocName" class="font-black text-base sm:text-lg mb-1 truncate">Belge</h4>
                 <p class="text-xs text-slate-400">Belge yüklendi. Kalem araçlarıyla sahne üzerinde işaretleme yapabilirsiniz.</p>
               </div>
-              <!-- 5. POWERPOINT (.PPTX / .PPT) SUNUM GÖRÜNTÜLEYİCİ -->
-              <div id="docPptxWrapper" class="hidden flex flex-col bg-slate-900 border-2 border-orange-500/70 rounded-2xl p-3 sm:p-4 shadow-2xl w-[860px] max-w-[95vw]">
+              <!-- 5. POWERPOINT / PDF SUNUM GÖRÜNTÜLEYİCİ (EKRANA TAM SIĞAN DÜZEN) -->
+              <div id="docPptxWrapper" class="hidden flex flex-col bg-slate-900 border-2 border-orange-500/70 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl w-[min(860px,calc(100vw-2rem))] max-h-[calc(100dvh-205px)] overflow-hidden">
                 <!-- Slayt Başlığı ve Kontrol Çubuğu -->
-                <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl mb-3 border border-slate-800 text-xs">
+                <div class="flex items-center justify-between bg-slate-950 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl mb-2 border border-slate-800 text-xs shrink-0">
                   <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
                     <span class="w-7 h-7 rounded-lg bg-orange-600/20 text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0">
                       <i class="fa-solid fa-file-powerpoint text-sm"></i>
@@ -697,30 +705,30 @@
                   </div>
                 </div>
 
-                <!-- Slayt İçerik Sahnesi (16:9 Oranında, Şık Sunum Tasarımı) -->
-                <div id="pptxSlideCard" class="relative w-full aspect-[16/9] min-h-[220px] sm:min-h-[380px] md:min-h-[460px] bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 rounded-xl p-3 sm:p-6 flex flex-col justify-between overflow-hidden shadow-2xl">
+                <!-- Slayt İçerik Sahnesi (Ekrana Tam Sığar, Aşağı Taşmaz) -->
+                <div id="pptxSlideCard" class="relative w-full flex-1 min-h-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 rounded-xl p-3 sm:p-5 flex flex-col justify-between overflow-hidden shadow-2xl">
                   
-                  <div class="w-full flex-1 flex flex-col justify-start overflow-y-auto">
+                  <div class="w-full flex-1 min-h-0 flex flex-col justify-start overflow-y-auto pr-1">
                     <!-- Slayt Başlığı -->
-                    <div class="border-b-2 border-orange-500/40 pb-2 sm:pb-3 mb-3 sm:mb-4">
-                      <h3 id="pptxSlideTitle" class="text-base sm:text-2xl font-black text-white tracking-tight flex items-center gap-2 break-words">
-                        <i class="fa-solid fa-chalkboard text-orange-400 text-sm sm:text-lg shrink-0"></i>
+                    <div class="border-b-2 border-orange-500/40 pb-1.5 sm:pb-2.5 mb-2 sm:mb-3 shrink-0">
+                      <h3 id="pptxSlideTitle" class="text-sm sm:text-xl font-black text-white tracking-tight flex items-center gap-2 break-words">
+                        <i class="fa-solid fa-chalkboard text-orange-400 text-xs sm:text-base shrink-0"></i>
                         <span id="pptxSlideTitleText">Slayt Başlığı</span>
                       </h3>
                     </div>
 
                     <!-- Slayt Maddeleri ve İçeriği -->
-                    <div id="pptxSlideBody" class="space-y-2.5 text-slate-200 text-sm sm:text-base leading-relaxed flex-1">
+                    <div id="pptxSlideBody" class="space-y-2 text-slate-200 text-xs sm:text-sm leading-relaxed">
                       <!-- Dinamik doldurulur -->
                     </div>
 
                     <!-- Slayt Görselleri Alanı (Varsa) -->
-                    <div id="pptxSlideImages" class="hidden flex flex-wrap gap-2 mt-4 pt-2 border-t border-slate-800/60 justify-center">
+                    <div id="pptxSlideImages" class="hidden flex flex-wrap gap-2 mt-2 pt-2 border-t border-slate-800/60 justify-center">
                     </div>
                   </div>
 
                   <!-- Slayt Alt Bilgisi -->
-                  <div class="flex items-center justify-between text-[11px] text-slate-500 pt-3 border-t border-slate-800 shrink-0">
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-800 shrink-0 mt-1">
                     <span class="flex items-center gap-1">
                       <i class="fa-solid fa-person-chalkboard text-orange-400"></i>
                       <span>Afet & İlk Yardım Canlı Eğitimi</span>
@@ -763,8 +771,8 @@
               <button onclick="nextQuizQuestion()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
                 Sıradaki
               </button>
-              <button onclick="switchMainView('video')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 shadow" title="Kamera Görünümüne Dön">
-                <i class="fa-solid fa-video mr-1"></i> Kamera
+              <button onclick="closeLiveQuiz()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-rose-500/60 shadow" title="Testi Kapat">
+                <i class="fa-solid fa-xmark mr-1"></i> Testi Kapat
               </button>
             </div>
           </div>
@@ -843,8 +851,9 @@
             <button id="restartQuizBtn" onclick="restartQuiz()" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-lg">
               <i class="fa-solid fa-rotate-right mr-1.5"></i> Testi Yeniden Başlat
             </button>
-            <button onclick="switchMainView('video')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-5 rounded-xl text-xs">
-              Kameraya Dön
+            <button onclick="isInstructor ? closeLiveQuiz() : switchMainView('video', true)" class="bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-lg flex items-center gap-1.5">
+              <i class="fa-solid fa-xmark"></i>
+              <span>Testi Kapat</span>
             </button>
           </div>
         </div>
@@ -928,7 +937,7 @@
           <button onclick="exitInstructorMode()" class="bg-rose-950/80 hover:bg-rose-800 text-rose-300 text-[10px] sm:text-xs px-2.5 py-1 rounded-lg font-bold border border-rose-800 transition shrink-0" title="Eğitmen Modundan Çık">
             Yetkiyi Bırak
           </button>
-          <button onclick="closeInstructorPanel()" class="text-slate-400 hover:text-white bg-slate-800 p-1.5 px-2 rounded-lg text-sm md:hidden shrink-0" title="Masayı Gizle">
+          <button onclick="closeInstructorPanel()" class="text-slate-300 hover:text-white bg-slate-800 hover:bg-rose-700 p-1.5 px-2.5 rounded-lg text-sm shrink-0 transition" title="Eğitmen Masasını Kapat">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -1810,11 +1819,16 @@
     let activeSyncedDocState = null;
     let activeQuizLiveStatus = 'idle'; // 'idle' | 'question' | 'finished'
 
-    // Kayıt Durumları
+    // Kayıt Durumları (Portal İçi Canlı Sahne + Ses Mikseri - Ekran Seçimi Sormaz)
     let mediaRecorder = null;
     let recordedChunks = [];
     let isRecording = false;
     let recordingStream = null;
+    let recordingCanvas = null;
+    let recordingDrawTimer = null;
+    let recordingAudioDest = null;
+    let recordingConnectedSources = new Map();
+    let recordingVideoBgCache = new Map();
 
     // Belge & Çizim Sahnesi Durumları
     let docTool = 'pan';
@@ -1849,6 +1863,7 @@
     let quizDuration = 30; // Varsayılan süre 30s
     let quizTimerRemaining = 30;
     let quizTimerInterval = null;
+    let quizAutoAdvanceTimer = null;
     let allParticipantStats = [];
     let currentStatsPage = 0;
 
@@ -2271,6 +2286,17 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           const dot = document.getElementById('syncStatusDot');
           if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0";
           showToast(`Canlı sınıfa bağlandınız (${activeClassCode || 'Genel Oda'}).`);
+          // Paylaşılan bağlantıyla katılanlar için içerik gecikirse otomatik yeniden durum iste
+          setTimeout(() => {
+            if (hasJoinedMeeting && !isInstructor && !activeSyncedDocState && activeQuizLiveStatus === 'idle') {
+              publishRoomBroadcast({ action: 'REQUEST_ROOM_STATE', peer: getMyPeerProfile() });
+            }
+          }, 1400);
+          setTimeout(() => {
+            if (hasJoinedMeeting && !isInstructor && !activeSyncedDocState && activeQuizLiveStatus === 'idle') {
+              publishRoomBroadcast({ action: 'REQUEST_ROOM_STATE', peer: getMyPeerProfile() });
+            }
+          }, 3400);
         }
         publishRoomBroadcast({ action: 'PRESENCE_JOIN', peer: getMyPeerProfile() });
       };
@@ -3061,6 +3087,9 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         const src = ctx.createBufferSource();
         src.buffer = audioBuf;
         src.connect(ctx.destination);
+        if (isRecording && recordingAudioDest) {
+          try { src.connect(recordingAudioDest); } catch (e) {}
+        }
         src.start(st.nextPlayTime);
         st.nextPlayTime += audioBuf.duration;
       } catch (e) {}
@@ -3337,15 +3366,17 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           grid.appendChild(tile);
         }
 
+        const wantsVideo = p.isCamOn || p.isScreenSharing;
         const isSpotlit = someoneSpotlit && someoneSpotlit.peerId === p.peerId && count > 1;
-        const bgThemeCls = `bg-theme-${p.virtualBg || 'original'}`;
+        // Kamera kapalıyken sanal arka plan kesinlikle gözükmez (yalnızca kamera açıkken uygulanır)
+        const bgThemeCls = wantsVideo ? `bg-theme-${p.virtualBg || 'original'}` : 'bg-theme-original';
         const ringCls = p.isSpeaking && p.isMicOn
           ? 'border-emerald-400 ring-2 ring-emerald-400/60'
           : (p.isHandRaised ? 'border-amber-400 ring-2 ring-amber-400/50' : (p.isInstructor ? 'border-indigo-500/80' : 'border-slate-800'));
         const spanCls = isSpotlit ? 'sm:col-span-2 lg:col-span-2 min-h-[225px] sm:min-h-[340px]' : 'min-h-[185px] sm:min-h-[210px]';
 
         tile.className = `relative rounded-2xl border-2 ${ringCls} ${bgThemeCls} ${spanCls} overflow-hidden flex items-center justify-center shadow-xl cursor-pointer transition-all duration-200`;
-        if (p.isSelf && p.virtualBg === 'custom' && customVirtualBgDataUrl) {
+        if (wantsVideo && p.isSelf && p.virtualBg === 'custom' && customVirtualBgDataUrl) {
           tile.style.backgroundImage = `url(${customVirtualBgDataUrl})`;
           tile.style.backgroundSize = 'cover';
           tile.style.backgroundPosition = 'center';
@@ -3361,7 +3392,6 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         const topBadges = tile.querySelector('.tile-top-badges');
         const bottomBar = tile.querySelector('.tile-bottom-bar');
 
-        const wantsVideo = p.isCamOn || p.isScreenSharing;
         const stream = p.isSelf ? getLocalDisplayStream() : remoteVideoStreams.get(p.peerId);
         const hasTrack = wantsVideo && stream && hasLiveVideoTrack(stream);
         const peerEntry = p.isSelf ? null : peerRtcMap.get(p.peerId);
@@ -4862,6 +4892,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (mobBar) mobBar.classList.remove('hidden');
 
       document.getElementById('instructorQuizActions').classList.remove('hidden');
+      const deskDisplay = document.getElementById('deskClassCodeDisplay');
+      if (deskDisplay && activeClassCode) {
+        deskDisplay.innerText = activeClassCode;
+      }
       const hEndBtn = document.getElementById('headerEndLessonBtn');
       if (hEndBtn) {
         hEndBtn.classList.remove('hidden');
@@ -4919,12 +4953,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
     }
 
-    // 9. DERSİ ŞİFRELİ CİHAZA KAYDETME (MediaRecorder)
+    // 9. PORTAL İÇİ OTOMATİK DERS KAYDI (EKRAN SEÇİMİ SORMAZ, SADECE PORTAL EKRANI + TÜM SESLER)
     function handleRecordClick() {
       if (isRecording) {
         stopLessonRecording();
       } else if (isInstructorSessionAuthenticated) {
-        // Oturumda şifre bilindiği için tekrar isteme
         startLessonRecording();
       } else {
         openPasswordModal("Dersi Kaydet", "Dersin video kaydını cihazınıza başlatmak için şifreyi giriniz:", () => {
@@ -4933,70 +4966,346 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
     }
 
-    async function startLessonRecording() {
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: { mediaSource: "screen" },
-          audio: true
-        });
+    function syncRecordingAudioInputs() {
+      if (!isRecording || !recordingAudioDest) return;
+      const ctx = ensureAudioContextReady();
+      if (!ctx) return;
 
-        recordingStream = stream;
-        recordedChunks = [];
-        
-        let mimeType = 'video/webm; codecs=vp9';
-        if (!MediaRecorder.isTypeSupported(mimeType)) {
-          mimeType = 'video/webm';
+      const wantedStreams = new Map();
+      if (isMicOn && localLiveAudioStream && localLiveAudioStream.getAudioTracks().length > 0) {
+        wantedStreams.set('self_mic', localLiveAudioStream);
+      }
+      if (isScreenSharing && localScreenStream && localScreenStream.getAudioTracks().length > 0) {
+        wantedStreams.set('self_screen', localScreenStream);
+      }
+      remoteAudioStreams.forEach((aStream, pid) => {
+        if (aStream && aStream.getAudioTracks().length > 0) {
+          wantedStreams.set('peer_' + pid, aStream);
+        }
+      });
+
+      // Eski veya kapanmış akışları temizle
+      recordingConnectedSources.forEach((node, key) => {
+        if (!wantedStreams.has(key)) {
+          try { node.disconnect(); } catch (e) {}
+          recordingConnectedSources.delete(key);
+        }
+      });
+
+      // Yeni aktif ses akışlarını miksere bağla
+      wantedStreams.forEach((stream, key) => {
+        if (!recordingConnectedSources.has(key)) {
+          try {
+            const srcNode = ctx.createMediaStreamSource(stream);
+            srcNode.connect(recordingAudioDest);
+            recordingConnectedSources.set(key, srcNode);
+          } catch (e) {}
+        }
+      });
+    }
+
+    function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+      const words = String(text || '').split(/\s+/);
+      let line = '';
+      let lineCount = 0;
+      let curY = y;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? (line + ' ' + words[i]) : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, curY);
+          lineCount++;
+          if (lineCount >= maxLines) return curY + lineHeight;
+          line = words[i];
+          curY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line && lineCount < maxLines) {
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+      return curY;
+    }
+
+    function drawPortalFrameToRecordingCanvas() {
+      if (!recordingCanvas) return;
+      const ctx = recordingCanvas.getContext('2d');
+      const W = recordingCanvas.width;
+      const H = recordingCanvas.height;
+
+      // Arka Plan
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, W, H);
+
+      // Üst Portal Başlık Barı
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, 56);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 56); ctx.lineTo(W, 56); ctx.stroke();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.roundRect(18, 12, 32, 32, 8); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText('AFET & İLK YARDIM CANLI EĞİTİM PORTALI', 62, 34);
+
+      const allPeople = getAllClassroomParticipantsOrdered();
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 14px Inter, sans-serif';
+      const rightLabel = `${activeClassCode ? activeClassCode + '  •  ' : ''}${allPeople.length} Kişi  •  KAYIT`;
+      const rw = ctx.measureText(rightLabel).width;
+      ctx.fillText(rightLabel, W - rw - 24, 34);
+
+      const stageX = 20, stageY = 72, stageW = W - 40, stageH = H - 92;
+
+      if (currentMainView === 'doc') {
+        // Sunum & Belge Görünümü Kaydı
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(stageX, stageY, stageW, stageH, 16); ctx.fill();
+
+        const imgEl = document.getElementById('docImage');
+        const vidEl = document.getElementById('docVideo');
+        const pptxWrap = document.getElementById('docPptxWrapper');
+
+        if (imgEl && !imgEl.classList.contains('hidden') && imgEl.complete && imgEl.naturalWidth > 0) {
+          const sc = Math.min((stageW - 24) / imgEl.naturalWidth, (stageH - 24) / imgEl.naturalHeight);
+          const dw = imgEl.naturalWidth * sc, dh = imgEl.naturalHeight * sc;
+          ctx.drawImage(imgEl, stageX + (stageW - dw) / 2, stageY + (stageH - dh) / 2, dw, dh);
+        } else if (vidEl && !vidEl.classList.contains('hidden') && vidEl.videoWidth > 0) {
+          const sc = Math.min((stageW - 24) / vidEl.videoWidth, (stageH - 24) / vidEl.videoHeight);
+          const dw = vidEl.videoWidth * sc, dh = vidEl.videoHeight * sc;
+          ctx.drawImage(vidEl, stageX + (stageW - dw) / 2, stageY + (stageH - dh) / 2, dw, dh);
+        } else if (pptxWrap && !pptxWrap.classList.contains('hidden') && pptxParsedSlides[currentPptxSlideIndex]) {
+          const sl = pptxParsedSlides[currentPptxSlideIndex];
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.roundRect(stageX + 24, stageY + 20, stageW - 48, stageH - 40, 14); ctx.fill();
+          ctx.fillStyle = '#fb923c';
+          ctx.font = 'bold 24px Inter, sans-serif';
+          ctx.fillText(`${sl.title || 'Sunum'} (${currentPptxSlideIndex + 1}/${pptxParsedSlides.length})`, stageX + 52, stageY + 66);
+
+          let curY = stageY + 108;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 18px Inter, sans-serif';
+          (sl.paragraphs || []).slice(0, 6).forEach(p => {
+            curY = drawWrappedCanvasText(ctx, '• ' + p, stageX + 52, curY, stageW - 104, 26, 2) + 8;
+          });
+
+          const slideImgs = Array.from(document.querySelectorAll('#pptxSlideImages img'));
+          if (slideImgs.length > 0 && slideImgs[0].complete && slideImgs[0].naturalWidth > 0) {
+            const simg = slideImgs[0];
+            const availH = Math.max(120, stageY + stageH - curY - 36);
+            const sc = Math.min((stageW - 120) / simg.naturalWidth, availH / simg.naturalHeight);
+            const dw = simg.naturalWidth * sc, dh = simg.naturalHeight * sc;
+            ctx.drawImage(simg, stageX + (stageW - dw) / 2, curY + 6, dw, dh);
+          }
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 22px Inter, sans-serif';
+          ctx.fillText(document.getElementById('currentFileName')?.innerText || 'Sunum & Belge Sahnesi', stageX + 48, stageY + 80);
         }
 
-        mediaRecorder = new MediaRecorder(stream, { mimeType });
+        // Üzerine alınan canlı çizim katmanını ekle
+        if (canvas && canvas.width > 0 && canvas.height > 0) {
+          ctx.drawImage(canvas, stageX + 20, stageY + 20, stageW - 40, stageH - 40);
+        }
 
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) {
-            recordedChunks.push(e.data);
+        // Sağ alt köşeye aktif eğitmen kamerası (PiP)
+        const inst = allPeople.find(p => p.isInstructor) || allPeople[0];
+        if (inst && (inst.isCamOn || inst.isScreenSharing)) {
+          const instVid = document.querySelector(`#stage-tile-${CSS.escape(inst.peerId)} video`);
+          if (instVid && instVid.videoWidth > 0) {
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(W - 260, H - 170, 224, 134, 12); ctx.clip();
+            ctx.drawImage(instVid, W - 260, H - 170, 224, 134);
+            ctx.restore();
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(W - 260, H - 170, 224, 134, 12); ctx.stroke();
           }
-        };
+        }
+      } else if (currentMainView === 'quiz') {
+        // Test Görünümü Kaydı
+        ctx.fillStyle = '#1e1b4b';
+        ctx.beginPath(); ctx.roundRect(stageX, stageY, stageW, stageH, 16); ctx.fill();
+        if (activeQuizLiveStatus === 'finished') {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 26px Inter, sans-serif';
+          ctx.fillText('Değerlendirme Testi Sıralaması', stageX + 48, stageY + 64);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 18px Inter, sans-serif';
+          allParticipantStats.slice(0, 10).forEach((st, idx) => {
+            const ry = stageY + 115 + idx * 44;
+            ctx.fillStyle = idx === 0 ? '#fde047' : '#e2e8f0';
+            ctx.fillText(`#${st.rank}  ${st.name}`, stageX + 54, ry);
+            ctx.fillText(`${st.correct}D / ${st.wrong}Y   •   %${st.percent}   •   ${st.score} Puan`, stageX + 620, ry);
+          });
+        } else {
+          const q = quizQuestions[currentQuizIndex];
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 22px Inter, sans-serif';
+          ctx.fillText(`Soru ${currentQuizIndex + 1} / ${quizQuestions.length}  •  Kalan Süre: ${quizTimerRemaining}s`, stageX + 48, stageY + 60);
+          if (q) {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '600 18px Inter, sans-serif';
+            let cy = drawWrappedCanvasText(ctx, q.premise || '', stageX + 48, stageY + 106, stageW - 96, 26, 3);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Inter, sans-serif';
+            cy = drawWrappedCanvasText(ctx, q.stem || '', stageX + 48, cy + 14, stageW - 96, 32, 3) + 20;
+            ctx.font = 'bold 18px Inter, sans-serif';
+            Object.entries(q.options || {}).forEach(([k, v], idx) => {
+              const oy = cy + idx * 46;
+              ctx.fillStyle = (isAnswerRevealed && k === q.answer) ? '#059669' : '#1e293b';
+              ctx.beginPath(); ctx.roundRect(stageX + 48, oy - 26, stageW - 96, 38, 10); ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.fillText(`${k}) ${v}`, stageX + 66, oy);
+            });
+          }
+        }
+      } else {
+        // Kamera & Katılımcı Izgarası Kaydı
+        const cnt = Math.max(1, allPeople.length);
+        const cols = cnt === 1 ? 1 : (cnt <= 4 ? 2 : 3);
+        const rows = Math.ceil(cnt / cols);
+        const gap = 14;
+        const cw = (stageW - gap * (cols - 1)) / cols;
+        const ch = (stageH - gap * (rows - 1)) / rows;
 
+        allPeople.forEach((p, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const x = stageX + col * (cw + gap);
+          const y = stageY + row * (ch + gap);
+
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 16); ctx.clip();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(x, y, cw, ch);
+
+          const tileVid = document.querySelector(`#stage-tile-${CSS.escape(p.peerId)} video.tile-video`);
+          const tileSnap = document.querySelector(`#stage-tile-${CSS.escape(p.peerId)} img.tile-snapshot`);
+          if ((p.isCamOn || p.isScreenSharing) && tileVid && tileVid.videoWidth > 0 && !tileVid.classList.contains('hidden')) {
+            const sc = Math.max(cw / tileVid.videoWidth, ch / tileVid.videoHeight);
+            const dw = tileVid.videoWidth * sc, dh = tileVid.videoHeight * sc;
+            ctx.drawImage(tileVid, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+          } else if ((p.isCamOn || p.isScreenSharing) && tileSnap && tileSnap.naturalWidth > 0 && !tileSnap.classList.contains('hidden')) {
+            const sc = Math.max(cw / tileSnap.naturalWidth, ch / tileSnap.naturalHeight);
+            const dw = tileSnap.naturalWidth * sc, dh = tileSnap.naturalHeight * sc;
+            ctx.drawImage(tileSnap, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+          } else {
+            ctx.fillStyle = p.isInstructor ? '#312e81' : '#1e293b';
+            ctx.beginPath(); ctx.arc(x + cw / 2, y + ch / 2 - 10, 42, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px Inter, sans-serif';
+            const init = String(p.name || 'K').trim().charAt(0).toUpperCase() || 'K';
+            const iw = ctx.measureText(init).width;
+            ctx.fillText(init, x + cw / 2 - iw / 2, y + ch / 2 + 2);
+          }
+
+          // İsim Etiketi
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+          ctx.beginPath(); ctx.roundRect(x + 12, y + ch - 42, Math.min(cw - 24, 280), 30, 8); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(`${p.name}${p.isInstructor ? ' (Eğitmen)' : ''}`, x + 22, y + ch - 22);
+          ctx.restore();
+
+          ctx.strokeStyle = p.isInstructor ? '#6366f1' : '#334155';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 16); ctx.stroke();
+        });
+      }
+    }
+
+    async function startLessonRecording() {
+      try {
+        if (!recordingCanvas) {
+          recordingCanvas = document.createElement('canvas');
+          recordingCanvas.width = 1280;
+          recordingCanvas.height = 720;
+        }
+        drawPortalFrameToRecordingCanvas();
+        const videoStream = recordingCanvas.captureStream(20);
+
+        const combinedStream = new MediaStream();
+        videoStream.getVideoTracks().forEach(t => combinedStream.addTrack(t));
+
+        const actx = ensureAudioContextReady();
+        if (actx && typeof actx.createMediaStreamDestination === 'function') {
+          recordingAudioDest = actx.createMediaStreamDestination();
+          syncRecordingAudioInputs();
+          recordingAudioDest.stream.getAudioTracks().forEach(t => combinedStream.addTrack(t));
+        }
+
+        recordingStream = combinedStream;
+        recordedChunks = [];
+
+        let mimeType = 'video/webm; codecs=vp9,opus';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = MediaRecorder.isTypeSupported('video/webm; codecs=vp8,opus') ? 'video/webm; codecs=vp8,opus' : 'video/webm';
+        }
+
+        mediaRecorder = new MediaRecorder(combinedStream, { mimeType });
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
         mediaRecorder.onstop = () => {
           saveRecordingToDevice();
         };
 
-        stream.getVideoTracks()[0].onended = () => {
-          if (isRecording) stopLessonRecording();
-        };
+        isRecording = true;
+        if (recordingDrawTimer) clearInterval(recordingDrawTimer);
+        recordingDrawTimer = setInterval(() => {
+          if (!isRecording) return;
+          drawPortalFrameToRecordingCanvas();
+          syncRecordingAudioInputs();
+        }, 50);
 
         mediaRecorder.start(1000);
-        isRecording = true;
 
         const recBtn = document.getElementById('recordBtn');
         const recIcon = document.getElementById('recordIcon');
         const recText = document.getElementById('recordText');
-        recBtn.classList.replace('bg-slate-800', 'bg-rose-700');
-        recIcon.className = "fa-solid fa-circle text-white animate-pulse text-base";
-        recText.innerText = "Kaydı Bitir & İndir";
+        if (recBtn) recBtn.classList.replace('bg-slate-800', 'bg-rose-700');
+        if (recIcon) recIcon.className = "fa-solid fa-circle text-white animate-pulse text-base";
+        if (recText) recText.innerText = "Kaydı Bitir & İndir";
 
-        showToast("Ders kaydı başladı! Ekranınız ve sesiniz kaydediliyor.");
+        showToast("Portal ders kaydı otomatik başladı (Görüntü + Tüm Sesler).");
       } catch (err) {
-        showToast("Kayıt başlatılamadı veya iptal edildi.");
+        console.warn("Kayıt başlatma hatası:", err);
+        showToast("Kayıt başlatılamadı.");
       }
     }
 
     function stopLessonRecording() {
-      if (mediaRecorder && isRecording) {
-        mediaRecorder.stop();
-        if (recordingStream) {
-          recordingStream.getTracks().forEach(track => track.stop());
-        }
-        isRecording = false;
-
-        const recBtn = document.getElementById('recordBtn');
-        const recIcon = document.getElementById('recordIcon');
-        const recText = document.getElementById('recordText');
-        recBtn.classList.replace('bg-rose-700', 'bg-slate-800');
-        recIcon.className = "fa-solid fa-circle-dot text-rose-500 text-base";
-        recText.innerText = "Dersi Kaydet";
-
-        showToast("Kayıt tamamlandı. Kayıt konumu seçiliyor...");
+      isRecording = false;
+      if (recordingDrawTimer) {
+        clearInterval(recordingDrawTimer);
+        recordingDrawTimer = null;
       }
+      recordingConnectedSources.forEach(node => {
+        try { node.disconnect(); } catch (e) {}
+      });
+      recordingConnectedSources.clear();
+      recordingAudioDest = null;
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      if (recordingStream) {
+        recordingStream.getTracks().forEach(track => track.stop());
+        recordingStream = null;
+      }
+
+      const recBtn = document.getElementById('recordBtn');
+      const recIcon = document.getElementById('recordIcon');
+      const recText = document.getElementById('recordText');
+      if (recBtn) recBtn.classList.replace('bg-rose-700', 'bg-slate-800');
+      if (recIcon) recIcon.className = "fa-solid fa-circle-dot text-rose-500 text-base";
+      if (recText) recText.innerText = "Dersi Kaydet";
+
+      showToast("Kayıt tamamlandı. Kayıt konumu seçiliyor...");
     }
 
     async function saveRecordingToDevice() {
@@ -5372,17 +5681,26 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         }
         if (quizTimerRemaining <= 0) {
           stopQuizTimer();
-          if (!isAnswerRevealed && isInstructor) {
-            revealAnswer();
-            showToast("Soru süresi doldu! Doğru cevap tüm sınıfa gösteriliyor.");
-          } else if (!isAnswerRevealed && !isInstructor) {
-            // Eğitmen çevrimdışı veya gecikmeliyse 2 sn sonra yerel olarak cevabı aç
+          if (isInstructor) {
+            if (!isAnswerRevealed) {
+              revealAnswer();
+              showToast("Süre doldu! Doğru cevap gösteriliyor, sıradaki soruya geçilecek...");
+            }
+            // Süre bitince 3.2 saniye sonra kendiliğinden sonraki soruya geç (son soruda otomatik sıralamayı açar)
+            if (quizAutoAdvanceTimer) clearTimeout(quizAutoAdvanceTimer);
+            quizAutoAdvanceTimer = setTimeout(() => {
+              quizAutoAdvanceTimer = null;
+              if (activeQuizLiveStatus === 'question' && currentMainView === 'quiz') {
+                nextQuizQuestion();
+              }
+            }, 3200);
+          } else if (!isAnswerRevealed) {
             setTimeout(() => {
               if (!isAnswerRevealed) {
                 revealAnswer(true);
-                showToast("Soru süresi doldu! Doğru cevap gösteriliyor.");
+                showToast("Süre doldu! Doğru cevap gösteriliyor.");
               }
-            }, 2000);
+            }, 1500);
           }
         }
       }, 1000);
@@ -5392,6 +5710,21 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (quizTimerInterval) {
         clearInterval(quizTimerInterval);
         quizTimerInterval = null;
+      }
+      if (quizAutoAdvanceTimer) {
+        clearTimeout(quizAutoAdvanceTimer);
+        quizAutoAdvanceTimer = null;
+      }
+    }
+
+    function closeLiveQuiz(skipBroadcast = false) {
+      stopQuizTimer();
+      activeQuizLiveStatus = 'idle';
+      enableQuizFooterMode(false);
+      switchMainView('video', true);
+      if (!skipBroadcast && isInstructor) {
+        broadcastAfetSync({ action: 'QUIZ_CLOSE' });
+        showToast("Değerlendirme testi kapatıldı.");
       }
     }
 
@@ -5851,16 +6184,17 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (pptxWrapper) pptxWrapper.classList.add('hidden');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Sunum / belge yüklenince eğitmen masası yan paneli kendiliğinden kapansın
+      if (isInstructor) {
+        closeInstructorPanel();
+      }
+
       if (file.name.match(/\.(pptx|ppt)$/i) || file.type.includes('presentation') || file.type.includes('powerpoint')) {
         openPowerPointPresentation(file);
         event.target.value = "";
         return;
       } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-        pdfFrame.src = fileUrl;
-        pdfFrame.classList.remove('hidden');
-        activeSyncedDocState = { docType: 'generic', fileName: file.name + ' (PDF Sunumu)', presenterName: presenter };
-        if (isInstructor) publishRoomBroadcast({ action: 'DOC_STATE', docState: activeSyncedDocState });
-        showToast("PDF belgesi açıldı. Tüm sınıfa tam görüntü aktarmak için 'Ekranımı Paylaş'ı da açabilirsiniz.");
+        await openPdfPresentation(file, fileUrl, presenter);
       } else if (file.type.startsWith('video/') || file.name.match(/\.(mp4|webm|ogg|mov)$/i)) {
         videoEl.src = fileUrl;
         videoEl.classList.remove('hidden');
@@ -5891,6 +6225,82 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       resetDocView();
       setTimeout(resizeAnnotationCanvas, 300);
       event.target.value = "";
+    }
+
+    async function openPdfPresentation(file, fileUrl, presenter) {
+      const pdfFrame = document.getElementById('docPdfFrame');
+      if (window.pdfjsLib) {
+        try {
+          showToast("PDF sayfaları hazırlanıyor ve sınıfa aktarılıyor...");
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          const totalPages = Math.min(pdf.numPages, 25);
+          const parsedSlides = [];
+          let byteBudget = 110000;
+
+          for (let p = 1; p <= totalPages; p++) {
+            const page = await pdf.getPage(p);
+            const vp = page.getViewport({ scale: 1.0 });
+            const targetW = Math.min(820, Math.max(480, vp.width));
+            const scaledVp = page.getViewport({ scale: targetW / vp.width });
+            const c = document.createElement('canvas');
+            c.width = Math.round(scaledVp.width);
+            c.height = Math.round(scaledVp.height);
+            await page.render({ canvasContext: c.getContext('2d'), viewport: scaledVp }).promise;
+
+            const localUrl = c.toDataURL('image/jpeg', 0.78);
+            let syncUrl = localUrl;
+            if (syncUrl.length > 26000) {
+              syncUrl = c.toDataURL('image/jpeg', 0.45);
+            }
+            parsedSlides.push({
+              slideNumber: p,
+              title: `${file.name} • Sayfa ${p}`,
+              paragraphs: [],
+              images: [localUrl],
+              syncImage: (byteBudget > 10000 && syncUrl.length < byteBudget) ? syncUrl : null
+            });
+            if (syncUrl.length < byteBudget) byteBudget -= syncUrl.length;
+          }
+
+          if (parsedSlides.length > 0) {
+            const pptxWrapper = document.getElementById('docPptxWrapper');
+            const titleText = document.getElementById('pptxTitleText');
+            if (pptxWrapper) pptxWrapper.classList.remove('hidden');
+            if (titleText) titleText.innerText = file.name;
+            pptxParsedSlides = parsedSlides;
+            currentPptxSlideIndex = 0;
+            renderPptxSlide(0);
+
+            if (isInstructor) {
+              activeSyncedDocState = {
+                docType: 'pptx',
+                fileName: file.name,
+                presenterName: presenter,
+                slides: parsedSlides.map(sl => ({
+                  slideNumber: sl.slideNumber,
+                  title: sl.title,
+                  paragraphs: [],
+                  images: sl.syncImage ? [sl.syncImage] : []
+                })),
+                slideIndex: 0
+              };
+              publishRoomBroadcast({ action: 'DOC_STATE', docState: activeSyncedDocState });
+            }
+            return;
+          }
+        } catch (err) {
+          console.warn("PDF sayfa dönüştürme hatası, iframe yedeğine geçiliyor:", err);
+        }
+      }
+
+      if (pdfFrame) {
+        pdfFrame.src = fileUrl;
+        pdfFrame.classList.remove('hidden');
+      }
+      activeSyncedDocState = { docType: 'generic', fileName: file.name + ' (PDF Sunumu)', presenterName: presenter };
+      if (isInstructor) publishRoomBroadcast({ action: 'DOC_STATE', docState: activeSyncedDocState });
+      showToast("PDF belgesi açıldı.");
     }
 
     // 13.1 POWERPOINT (.PPTX / .PPT) SUNUM AYRIŞTIRICI VE OYNATICI
@@ -6125,7 +6535,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         if (slide.images && slide.images.length > 0) {
           slideImages.classList.remove('hidden');
           slideImages.innerHTML = slide.images.map(imgUrl => `
-            <img src="${imgUrl}" class="max-h-44 sm:max-h-56 rounded-xl border border-slate-700 shadow-lg object-contain bg-black/40" alt="Slayt Görseli">
+            <img src="${imgUrl}" class="max-h-[40vh] w-auto max-w-full rounded-xl border border-slate-700 shadow-lg object-contain bg-black/40" alt="Slayt Görseli">
           `).join('');
         } else {
           slideImages.classList.add('hidden');
@@ -6569,8 +6979,9 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       switch (payload.action) {
         case 'PRESENCE_JOIN':
+        case 'REQUEST_ROOM_STATE':
           if (payload.peer) {
-            upsertRemotePeer(payload.peer, true);
+            upsertRemotePeer(payload.peer, payload.action === 'PRESENCE_JOIN');
             publishDirectToPeer(payload.peer.peerId, {
               action: 'PRESENCE_WELCOME',
               peer: getMyPeerProfile(),
@@ -6767,6 +7178,13 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
             }
             activeQuizLiveStatus = 'finished';
             showQuizResults();
+          }
+          break;
+
+        case 'QUIZ_CLOSE':
+          if (!isInstructor) {
+            closeLiveQuiz(true);
+            showToast("Değerlendirme testi eğitmen tarafından kapatıldı.");
           }
           break;
 
