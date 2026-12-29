@@ -1,0 +1,603 @@
+:root {
+  --tagep-navy-deep: #021329;
+  --tagep-navy: #03254A;
+  --tagep-navy-surface: #052D59;
+  --tagep-navy-elevated: #0A396E;
+  --tagep-cerulean: #0074C8;
+  --tagep-cerulean-bright: #0B86DF;
+  --tagep-sky: #75A7CA;
+  --tagep-sky-light: #A9CDE6;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--tagep-navy-deep) !important;
+  color: #F0F7FC !important;
+}
+/* TAGEP Logo Renk Paleti (Derin Lacivert #03254A, Canlı Mavi #0074C8, Açık Gök Mavisi #75A7CA) */
+.bg-slate-950 { background-color: #02152B !important; }
+.bg-slate-900 { background-color: #03254A !important; }
+.bg-slate-900\/95 { background-color: rgba(3, 37, 74, 0.96) !important; }
+.bg-slate-900\/90 { background-color: rgba(3, 37, 74, 0.92) !important; }
+.bg-slate-900\/80 { background-color: rgba(3, 37, 74, 0.85) !important; }
+.bg-slate-950\/95 { background-color: rgba(2, 21, 43, 0.95) !important; }
+.bg-slate-950\/98 { background-color: rgba(2, 21, 43, 0.98) !important; }
+.bg-slate-950\/90 { background-color: rgba(2, 21, 43, 0.90) !important; }
+.bg-slate-800 { background-color: #073363 !important; }
+.bg-slate-800\/90 { background-color: rgba(7, 51, 99, 0.90) !important; }
+.hover\:bg-slate-700:hover { background-color: #0B4582 !important; }
+.border-slate-800 { border-color: rgba(117, 167, 202, 0.22) !important; }
+.border-slate-800\/80 { border-color: rgba(117, 167, 202, 0.25) !important; }
+.border-slate-700 { border-color: rgba(117, 167, 202, 0.34) !important; }
+.border-slate-600 { border-color: rgba(117, 167, 202, 0.45) !important; }
+.text-slate-400 { color: #8BB6D6 !important; }
+.text-slate-300 { color: #C2DDF0 !important; }
+.bg-indigo-600 { background-color: #0074C8 !important; }
+.hover\:bg-indigo-500:hover { background-color: #0B86DF !important; }
+.bg-indigo-700 { background-color: #0066B2 !important; }
+.hover\:bg-indigo-600:hover { background-color: #0074C8 !important; }
+.border-indigo-500 { border-color: #0074C8 !important; }
+.border-indigo-500\/80 { border-color: rgba(0, 116, 200, 0.85) !important; }
+.border-indigo-600\/70 { border-color: rgba(0, 116, 200, 0.72) !important; }
+.border-indigo-400 { border-color: #75A7CA !important; }
+.text-indigo-400 { color: #75A7CA !important; }
+.text-indigo-300 { color: #A6CCE6 !important; }
+.bg-indigo-950 { background-color: #042852 !important; }
+.custom-pulse {
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.97); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(245, 158, 11, 0); }
+  100% { transform: scale(0.97); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+#jitsiContainer iframe {
+  border-radius: 1rem;
+  width: 100% !important;
+  height: 100% !important;
+}
+.cursor-pen {
+  cursor: crosshair;
+}
+.cursor-grab-custom {
+  cursor: grab;
+}
+.cursor-grab-custom:active {
+  cursor: grabbing;
+}
+/* Kaydırma Çubuğu Gizleme (Scroll işlevini koruyarak temiz görünüm) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+/* Dokunmatik Cihazlar ve Kaymayı Önleme */
+button, input, select, label {
+  touch-action: manipulation;
+}
+/* Mobil Ekranda Yatay Kaymayı (Scroll) ve Tuşların Kaymasını Kesin Engelleme */
+html, body {
+  width: 100% !important;
+  max-width: 100vw !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: pan-y !important;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+#mainFooterBar {
+  width: 100% !important;
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  touch-action: manipulation !important;
+}
+/* Mobilde Alt ve Üst Butonların Birbirine Değmemesi, Ferah ve Ergonomik Durması İçin */
+@media (max-width: 639px) {
+  #mainFooterBar {
+    padding-left: 0.6rem !important;
+    padding-right: 0.6rem !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #participantControls {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0.5rem !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  @media (min-width: 380px) and (max-width: 639px) {
+    #participantControls {
+      gap: 0.6rem !important;
+    }
+  }
+  #participantControls .footer-ctrl-btn.hidden {
+    display: none !important;
+  }
+  #participantControls .footer-ctrl-btn:not(.hidden) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 3.35rem !important;
+    padding: 0.42rem 0.15rem !important;
+    gap: 0.22rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0.9rem !important;
+    border-width: 1.5px !important;
+  }
+  #participantControls .footer-ctrl-btn > div:first-child,
+  #participantControls .footer-ctrl-btn > div[id$="Box"] {
+    width: 1.85rem !important;
+    height: 1.85rem !important;
+    font-size: 0.8rem !important;
+  }
+  #participantControls .footer-ctrl-btn .truncate {
+    max-width: 100% !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+  }
+  header {
+    padding-left: 0.65rem !important;
+    padding-right: 0.65rem !important;
+  }
+  header h1 {
+    font-size: 0.72rem !important;
+  }
+  #mainFooterBar.footer-quiz-mode {
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #mainFooterBar.footer-quiz-mode #quizFooterOptionsContainer {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0.45rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  #mainFooterBar.footer-quiz-mode #quizFooterOptionsContainer > button {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  #mainFooterBar.footer-quiz-mode #participantControls {
+    width: 100% !important;
+    transform: none !important;
+    gap: 0.5rem !important;
+  }
+}
+/* Kamera Arka Plan Temaları */
+.bg-theme-original {
+  background: #02152B !important;
+}
+.bg-theme-blur {
+  background: radial-gradient(circle at center, #0A396E 0%, #03254A 60%, #021329 100%) !important;
+  backdrop-filter: blur(24px) !important;
+}
+.bg-theme-kizilay {
+  background: linear-gradient(rgba(2, 6, 23, 0.38), rgba(2, 6, 23, 0.52)), url('backgrounds/kizilay.jpg') center/cover no-repeat !important;
+}
+.bg-theme-classroom {
+  background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/classroom.jpg') center/cover no-repeat !important;
+}
+.bg-theme-library {
+  background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/library.jpg') center/cover no-repeat !important;
+}
+.bg-theme-sahra {
+  background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/sahra.jpg') center/cover no-repeat !important;
+}
+.bg-theme-firstaid {
+  background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/firstaid.jpg') center/cover no-repeat !important;
+}
+.bg-theme-studio {
+  background: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.50)), url('backgrounds/studio.jpg') center/cover no-repeat !important;
+}
+/* iOS Çentik ve Alt Gösterge Alanı Uyumluluğu */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  #mainFooterBar {
+    padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
+  }
+}
+/* KVKK Kayan Yazı Animasyonu - 1 Seferlik Sakin Akış ve Otomatik Kapanma (50s) */
+@keyframes marqueeOnce {
+  0% { transform: translateX(100vw); }
+  100% { transform: translateX(-100%); }
+}
+.animate-marquee-once {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  animation: marqueeOnce 50s linear 1 forwards;
+}
+.animate-marquee-once:hover {
+  animation-play-state: paused;
+}
+/* Test Seçenek Buton Şekilleri */
+.test-shape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: white;
+  background: rgba(0, 0, 0, 0.25);
+}
+/* Test Başlatılınca Alt Barın Kahoot Tarzı Şıklarla Düzenlenmesi (Masaüstü & Tablet) */
+@media (min-width: 640px) {
+  #mainFooterBar.footer-quiz-mode {
+    justify-content: space-between !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  #mainFooterBar.footer-quiz-mode #quizFooterOptionsContainer {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 0.35rem !important;
+    overflow-x: auto !important;
+  }
+  .footer-quiz-mode #participantControls {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    justify-content: flex-end !important;
+    gap: 0.25rem !important;
+    transform: scale(0.92);
+    transform-origin: right center;
+  }
+}
+.footer-quiz-mode #participantControls .footer-ctrl-btn {
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 0.75rem !important;
+  flex: none !important;
+}
+.footer-quiz-mode #participantControls .footer-ctrl-btn .text-center,
+.footer-quiz-mode #participantControls .footer-ctrl-btn .text-left {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  .footer-quiz-mode #participantControls .footer-ctrl-btn .text-left {
+    display: block !important;
+  }
+}
+
+/* Şeffaf Buzlu Cam (Glassmorphism) Yüzen Sohbet Ekranı & Yüksek Okunabilirlik */
+.chat-glass-panel {
+  background: linear-gradient(160deg, rgba(3, 37, 74, 0.42) 0%, rgba(2, 19, 41, 0.56) 100%);
+  backdrop-filter: blur(6px) saturate(135%);
+  -webkit-backdrop-filter: blur(6px) saturate(135%);
+  border: 1.5px solid rgba(117, 167, 202, 0.40);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(169, 205, 230, 0.25);
+}
+.chat-glass-panel.chat-ultra-clear {
+  background: linear-gradient(160deg, rgba(3, 37, 74, 0.16) 0%, rgba(2, 19, 41, 0.24) 100%);
+  backdrop-filter: blur(2px) saturate(115%);
+  -webkit-backdrop-filter: blur(2px) saturate(115%);
+  border-color: rgba(117, 167, 202, 0.45);
+}
+.chat-glass-header {
+  background: linear-gradient(90deg, rgba(3, 37, 74, 0.65) 0%, rgba(0, 116, 200, 0.35) 100%);
+  border-bottom: 1px solid rgba(117, 167, 202, 0.28);
+}
+.chat-glass-footer {
+  background: rgba(3, 37, 74, 0.55);
+  border-top: 1px solid rgba(117, 167, 202, 0.26);
+}
+.chat-readable-text {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.55);
+}
+.chat-bubble-other {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+.chat-bubble-me {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.52) 0%, rgba(180, 83, 9, 0.62) 100%);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(253, 224, 71, 0.52);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+}
+#chatDrawer.chat-size-compact {
+  height: 33% !important;
+  min-height: 158px !important;
+  max-height: 195px !important;
+}
+@media (min-width: 640px) {
+  #chatDrawer.chat-size-compact {
+    height: 44% !important;
+    min-height: 220px !important;
+    max-height: 275px !important;
+  }
+}
+#chatMessages::-webkit-scrollbar {
+  width: 4px;
+}
+#chatMessages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
+}
+
+/* SUNUM ODAK MODU: Tüm butonlar ve alt panel dikine yana kayar, sunum dış pencereyi tamamen kaplar, üstte sadece kamerası açık olanlar tek satırda kayar */
+body.presentation-focus-mode #cameraStripBar {
+  padding: 0.25rem 0.5rem !important;
+  gap: 0.35rem !important;
+}
+body.presentation-focus-mode #activeSpeakerCard,
+body.presentation-focus-mode #cameraStripActions {
+  display: none !important;
+}
+body.presentation-focus-mode header {
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+}
+body.presentation-focus-mode header .w-10.h-10 {
+  width: 2.1rem !important;
+  height: 2.1rem !important;
+}
+body.presentation-focus-mode #appBodyShell {
+  flex-direction: row !important;
+}
+body.presentation-focus-mode main {
+  padding: 0.2rem !important;
+  gap: 0.25rem !important;
+}
+body.presentation-focus-mode #mainFooterBar {
+  width: 66px !important;
+  min-width: 66px !important;
+  max-width: 66px !important;
+  height: 100% !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  padding: 0.45rem 0.28rem !important;
+  border-top: 0 !important;
+  border-left: 2px solid rgba(117, 167, 202, 0.28) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  gap: 0.4rem !important;
+}
+@media (min-width: 640px) {
+  body.presentation-focus-mode #mainFooterBar {
+    width: 82px !important;
+    min-width: 82px !important;
+    max-width: 82px !important;
+    padding: 0.55rem 0.38rem !important;
+  }
+}
+body.presentation-focus-mode #participantControls {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 0.4rem !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+body.presentation-focus-mode #participantControls .footer-ctrl-btn {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 3.1rem !important;
+  padding: 0.35rem 0.2rem !important;
+  gap: 0.2rem !important;
+  border-radius: 0.85rem !important;
+}
+body.presentation-focus-mode #participantControls .footer-ctrl-btn > div:first-child,
+body.presentation-focus-mode #participantControls .footer-ctrl-btn > div[id$="Box"] {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  font-size: 0.8rem !important;
+}
+body.presentation-focus-mode #participantControls .footer-ctrl-btn .text-center,
+body.presentation-focus-mode #participantControls .footer-ctrl-btn .text-left {
+  display: block !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+body.presentation-focus-mode #participantControls .footer-ctrl-btn .text-center > div:first-child,
+body.presentation-focus-mode #participantControls .footer-ctrl-btn .text-left > div:first-child {
+  display: none !important;
+}
+body.presentation-focus-mode #participantControls .footer-ctrl-btn .truncate,
+body.presentation-focus-mode #participantControls .footer-ctrl-btn .text-left > div:last-child {
+  font-size: 9px !important;
+  line-height: 1.1 !important;
+  text-align: center !important;
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body.presentation-focus-mode #docView {
+  flex-direction: row !important;
+}
+body.presentation-focus-mode #docToolbar {
+  width: 50px !important;
+  min-width: 50px !important;
+  height: 100% !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  padding: 0.5rem 0.25rem !important;
+  border-bottom: 0 !important;
+  border-right: 1px solid rgba(117, 167, 202, 0.25) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+@media (min-width: 640px) {
+  body.presentation-focus-mode #docToolbar {
+    width: 58px !important;
+    min-width: 58px !important;
+  }
+}
+body.presentation-focus-mode #docToolbarTopGroup,
+body.presentation-focus-mode #docToolbarBottomGroup,
+body.presentation-focus-mode #docToolBtnGroup {
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100% !important;
+  gap: 0.3rem !important;
+}
+body.presentation-focus-mode #docFileMetaGroup {
+  display: none !important;
+}
+body.presentation-focus-mode #docUploadLabelBtn,
+body.presentation-focus-mode #docRemoveFileBtn,
+body.presentation-focus-mode #docCloseAreaBtn {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  padding: 0 !important;
+  justify-content: center !important;
+}
+body.presentation-focus-mode #docUploadLabelBtn span,
+body.presentation-focus-mode #docRemoveFileBtn span,
+body.presentation-focus-mode #docCloseAreaBtn span {
+  display: none !important;
+}
+body.presentation-focus-mode #docViewport {
+  padding: 0 !important;
+}
+body.presentation-focus-mode #docTransformLayer,
+body.presentation-focus-mode #docContentWrapper,
+body.presentation-focus-mode #docPptxWrapper {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.presentation-focus-mode #pptxHeaderBar {
+  border-radius: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0.3rem 0.65rem !important;
+}
+body.presentation-focus-mode #pptxSlideCard {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.presentation-focus-mode #docImage,
+body.presentation-focus-mode #docVideo,
+body.presentation-focus-mode #docPdfFrame {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+}
+
+/* TELEFON / DİK POZİSYON: Sağ yan panel en altta yatay, sol yan panel solda dikine kalır; sunum tüm alanı doldurur */
+@media (max-width: 767px) and (orientation: portrait), (max-width: 639px) {
+  body.presentation-focus-mode #appBodyShell {
+    flex-direction: column !important;
+  }
+  body.presentation-focus-mode #mainFooterBar {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    border-left: 0 !important;
+    border-top: 2px solid rgba(117, 167, 202, 0.28) !important;
+    padding: 0.35rem 0.45rem calc(0.4rem + env(safe-area-inset-bottom, 0px)) 0.45rem !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+  }
+  body.presentation-focus-mode #participantControls {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0.35rem !important;
+  }
+  body.presentation-focus-mode #participantControls .footer-ctrl-btn {
+    min-height: 2.9rem !important;
+    padding: 0.28rem 0.12rem !important;
+  }
+  body.presentation-focus-mode #docToolbar {
+    width: 42px !important;
+    min-width: 42px !important;
+    padding: 0.35rem 0.15rem !important;
+  }
+  body.presentation-focus-mode #docUploadLabelBtn,
+  body.presentation-focus-mode #docRemoveFileBtn,
+  body.presentation-focus-mode #docCloseAreaBtn {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+  body.presentation-focus-mode #docViewport {
+    padding: 0 !important;
+  }
+}
+
+/* ÖDÜL KÜRSÜSÜ (İLK 3) HAREKETLİ ANİMASYONLARI */
+@keyframes podiumPopUp {
+  0% { opacity: 0; transform: translateY(42px) scale(0.68); }
+  68% { opacity: 1; transform: translateY(-6px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes crownFloat {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
+@keyframes confettiDrift {
+  0% { opacity: 0; transform: translateY(-16px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(180px) rotate(320deg); }
+}
+.podium-card-reveal {
+  animation: podiumPopUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.crown-float {
+  animation: crownFloat 2.1s ease-in-out infinite;
+}
+.podium-confetti-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confettiDrift 2.6s ease-out forwards;
+}

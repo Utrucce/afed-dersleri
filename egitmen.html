@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TAGEP • Eğitmen &amp; Moderatör Portalı</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="favicon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    window.PORTAL_ROLE = 'instructor';
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 flex flex-col h-screen h-[100dvh] overflow-hidden select-none">
+
+  <!-- EĞİTMEN / MODERATÖR GİRİŞ EKRANI + AKTİF CANLI YAYIN OTURUMLARI LİSTESİ -->
+  <div id="joinModal" class="fixed inset-0 bg-[#021329]/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-[#03254A] border-2 border-[#0074C8]/80 rounded-3xl p-5 sm:p-7 max-w-lg w-full shadow-2xl text-center relative overflow-y-auto max-h-[96dvh]">
+      <div class="absolute -right-12 -top-12 w-40 h-40 bg-[#0074C8]/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-1 shadow-2xl ring-4 ring-[#75A7CA]/50 mx-auto mb-3 flex items-center justify-center overflow-hidden">
+        <img src="tagep-logo.png" alt="TAGEP Türkiye Afet Gönüllüleri Eğitim Platformu" class="w-full h-full object-contain rounded-full">
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 bg-[#0074C8]/25 border border-[#75A7CA]/40 text-[#A9CDE6] text-[10px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full mb-1.5">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <span>Eğitmen &amp; Moderatör Portalı</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white mb-1 tracking-tight">TAGEP Eğitmen Girişi</h2>
+      <p id="joinModalSubtitle" class="text-xs text-[#75A7CA] mb-4">Aktif canlı yayınlara katılın veya yeni bir eğitim başlatın:</p>
+
+      <div id="instructorJoinForm" class="space-y-3.5 text-left">
+        <!-- AKTİF CANLI YAYIN OTURUMLARI LİSTESİ -->
+        <div id="activeSessionsPanel" class="bg-[#02152B] border border-[#75A7CA]/35 rounded-2xl p-3 shadow-inner">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span class="text-xs font-black text-white truncate">Aktif Canlı Yayın Oturumları</span>
+              <span id="activeSessionsCountBadge" class="bg-emerald-950 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded text-[10px] font-black shrink-0">0</span>
+            </div>
+            <button type="button" onclick="refreshActiveSessionsDirectory()" class="text-[11px] font-bold text-[#75A7CA] hover:text-white bg-[#03254A] px-2.5 py-1 rounded-lg border border-[#75A7CA]/30 flex items-center gap-1 shrink-0 active:scale-95 transition" title="Canlı yayınları yeniden tara">
+              <i class="fa-solid fa-rotate-right text-[10px]"></i>
+              <span>Yenile</span>
+            </button>
+          </div>
+          <div id="activeSessionsList" class="space-y-2 max-h-40 overflow-y-auto pr-0.5">
+            <div class="text-center py-3 px-2 text-[11px] text-[#75A7CA]/85">
+              <i class="fa-solid fa-tower-broadcast text-base mb-1 block opacity-60"></i>
+              <span>Canlı yayınlar taranıyor...</span>
+            </div>
+          </div>
+          <div id="activeSessionsStatusText" class="text-[10px] text-[#75A7CA]/75 mt-1.5 text-right font-semibold">Canlı yayınlar taranıyor...</div>
+        </div>
+
+        <div id="instructorExistingSessionHint" class="hidden bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 text-[11px] font-bold px-3 py-2 rounded-xl"></div>
+
+        <div>
+          <label class="text-xs text-slate-300 font-bold block mb-1">Eğitmen / Moderatör Adınız:</label>
+          <input type="text" id="instructorFullNameInput" placeholder="Adınız ve Soyadınız" class="w-full bg-[#02152B] border-2 border-[#75A7CA]/35 text-white px-4 py-3 rounded-xl text-sm font-bold focus:outline-none focus:border-[#0074C8] shadow-inner" onkeydown="if(event.key==='Enter') proceedToMeetingAsInstructor(false)">
+        </div>
+        <div>
+          <label class="text-xs text-slate-300 font-bold block mb-1">Moderatör Şifresi:</label>
+          <input type="password" id="instructorJoinPassInput" placeholder="Şifrenizi giriniz..." class="w-full bg-[#02152B] border-2 border-[#75A7CA]/35 text-white px-4 py-3 rounded-xl text-sm font-bold tracking-wider focus:outline-none focus:border-[#0074C8] shadow-inner" onkeydown="if(event.key==='Enter') proceedToMeetingAsInstructor(false)">
+          <p class="text-[11px] text-[#75A7CA] mt-1">Giriş yaptıktan sonra oturum boyunca tekrar şifre sorulmaz.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button onclick="proceedToMeetingAsInstructor(false)" class="flex-[2] bg-[#0074C8] hover:bg-[#0B86DF] active:scale-95 text-white font-black py-3.5 px-5 rounded-xl text-sm shadow-xl shadow-[#021329] transition flex items-center justify-center gap-2">
+            <span>Yayını Başlat / Bağlan</span>
+            <i class="fa-solid fa-lock-open"></i>
+          </button>
+          <button onclick="proceedToMeetingAsInstructor(true)" class="flex-1 bg-amber-600 hover:bg-amber-500 active:scale-95 text-slate-950 font-black py-3.5 px-3 rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-1.5" title="Mevcut yayından bağımsız yeni bir ders oturumu oluştur">
+            <i class="fa-solid fa-plus"></i>
+            <span>Yeni Yayın Aç</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-[#75A7CA]/20 flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" onclick="promptResetSession()" class="text-xs text-[#75A7CA] hover:text-white font-bold flex items-center justify-center gap-1.5 active:scale-95 transition bg-[#02152B]/80 hover:bg-[#073363] px-3 py-1.5 rounded-xl border border-[#75A7CA]/30" title="Eski Oturumu Sıfırla">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Eski Oturumu Sıfırla</span>
+        </button>
+        <a href="index.html" class="text-[11px] text-emerald-300 hover:text-emerald-200 font-bold flex items-center gap-1 bg-emerald-950/60 px-3 py-1.5 rounded-xl border border-emerald-500/35">
+          <i class="fa-solid fa-user-group"></i>
+          <span>Katılımcı Sayfası</span>
+        </a>
+      </div>
+
+      <p class="text-[11px] text-[#75A7CA]/80 mt-2">Girişte mikrofonunuz ve kameranız kapalı başlar.</p>
+    </div>
+  </div>
+
+  <!-- Üst Bilgi Barı -->
+  <header class="bg-[#03254A] border-b border-[#75A7CA]/25 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 shrink-0 shadow-md z-30 select-none">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white p-0.5 flex items-center justify-center shadow-lg ring-2 ring-[#75A7CA]/60 shrink-0 overflow-hidden">
+        <img src="tagep-logo.png" alt="TAGEP" class="w-full h-full object-contain rounded-full">
+      </div>
+      <div class="min-w-0 flex-1">
+        <h1 class="text-xs sm:text-sm md:text-base 2xl:text-xl font-black tracking-tight text-white whitespace-nowrap truncate leading-none">
+          <span class="text-[#75A7CA]">TAGEP</span>
+          <span class="text-[#75A7CA]/60 mx-1">•</span>
+          <span>Türkiye Afet Gönüllüleri Eğitim Platformu</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div id="viewSwitcherContainer" class="hidden items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700 shrink-0">
+        <button id="viewVideoBtn" onclick="switchMainView('video')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow" title="Kamera Görünümü">
+          <i class="fa-solid fa-video text-xs"></i>
+          <span>Kamera</span>
+        </button>
+        <button id="viewDocBtn" onclick="switchMainView('doc')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" title="Sunum & Belge Görünümü">
+          <i class="fa-solid fa-file-powerpoint text-amber-400 text-xs"></i>
+          <span>Sunum</span>
+        </button>
+        <button id="viewQuizBtn" onclick="switchMainView('quiz')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" title="Değerlendirme Testi Görünümü">
+          <i class="fa-solid fa-file-circle-question text-purple-400 text-xs"></i>
+          <span>Test</span>
+        </button>
+        <button id="headerScreenShareBtn" onclick="toggleScreenShare()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-200 hover:text-white bg-[#0074C8]/30 hover:bg-[#0074C8] border border-[#75A7CA]/35" title="Ekranımı Paylaş (Yalnızca Eğitmen)">
+          <i class="fa-solid fa-desktop text-[#75A7CA] text-xs"></i>
+          <span id="headerScreenShareText">Ekran Paylaş</span>
+        </button>
+      </div>
+
+      <button id="onlineParticipantsHeaderBtn" onclick="openAllParticipantsModal()" class="shrink-0 min-h-[36px] flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition shadow" title="Odadaki Katılımcıları Gör">
+        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <i class="fa-solid fa-users text-emerald-400 text-xs"></i>
+        <span id="headerOnlineCountText" class="font-black text-xs">1</span>
+        <span class="hidden xl:inline text-slate-300 text-xs">Kişi</span>
+      </button>
+
+      <button id="getClassCodeBtn" onclick="openClassCodeSetupModal()" class="shrink-0 min-h-[36px] whitespace-nowrap flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-2.5 sm:px-3 py-1.5 rounded-xl transition border border-amber-300 shadow-lg shadow-amber-500/20 active:scale-95 animate-pulse" title="Ders Şifresi Oluştur">
+        <i class="fa-solid fa-key shrink-0 text-xs"></i>
+        <span class="hidden xl:inline">Ders Şifresi Oluştur</span>
+        <span class="xl:hidden">Şifre</span>
+      </button>
+
+      <button id="whatsappShareBtn" onclick="shareWhatsApp()" class="shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl transition shadow-md shadow-emerald-950" title="Katılımcıları WhatsApp ile Davet Et">
+        <i class="fa-brands fa-whatsapp text-sm sm:text-base"></i>
+        <span class="hidden xl:inline">Davet Et</span>
+      </button>
+
+      <button id="headerEndLessonBtn" onclick="requestEndLessonModal()" class="hidden shrink-0 min-w-[36px] min-h-[36px] items-center justify-center gap-1.5 bg-red-700 hover:bg-red-600 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl transition border border-red-500/50 shadow-md" title="Canlı Dersi Tamamen Bitir">
+        <i class="fa-solid fa-power-off text-xs sm:text-sm text-red-200"></i>
+        <span class="hidden 2xl:inline">Dersi Bitir</span>
+      </button>
+
+      <button id="roleToggleBtn" onclick="requestInstructorAccess()" class="shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-xl transition border border-indigo-500/50 shadow-md" title="Eğitmen / Moderatör Masası">
+        <i class="fa-solid fa-chalkboard-user text-xs sm:text-sm"></i>
+        <span id="roleLabel" class="hidden md:inline">Eğitmen Masası</span>
+        <span class="hidden sm:inline md:hidden">Eğitmen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBİL EĞİTMEN GÖRÜNÜM SEÇİCİ ŞERİDİ -->
+  <div id="mobileInstructorViewBar" class="hidden bg-slate-900 border-b border-slate-800 px-3 py-1.5 grid grid-cols-4 gap-1.5 shrink-0 z-25 md:hidden">
+    <button id="mobViewVideoBtn" onclick="switchMainView('video')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow flex items-center justify-center gap-1">
+      <i class="fa-solid fa-video text-xs"></i>
+      <span>Kamera</span>
+    </button>
+    <button id="mobViewDocBtn" onclick="switchMainView('doc')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-1">
+      <i class="fa-solid fa-file-powerpoint text-amber-400 text-xs"></i>
+      <span>Sunum</span>
+    </button>
+    <button id="mobViewQuizBtn" onclick="switchMainView('quiz')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-1">
+      <i class="fa-solid fa-file-circle-question text-purple-400 text-xs"></i>
+      <span>Test</span>
+    </button>
+    <button id="mobScreenShareBtn" onclick="toggleScreenShare()" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-200 border border-[#0074C8]/60 flex items-center justify-center gap-1">
+      <i class="fa-solid fa-desktop text-[#75A7CA] text-xs"></i>
+      <span id="mobScreenShareText">Ekran</span>
+    </button>
+  </div>
+
+  <!-- KVKK KAYAN BİLGİLENDİRME ŞERİDİ -->
+  <div id="kvkkBanner" class="hidden bg-gradient-to-r from-red-800 via-rose-700 to-red-800 text-white py-2 px-4 shadow-xl overflow-hidden whitespace-nowrap z-25 border-b border-red-900/60 flex items-center">
+    <div id="kvkkMarqueeText" class="font-extrabold text-xs sm:text-sm tracking-wide">
+      ⚖️ KVKK & GİZLİLİK BİLGİLENDİRMESİ: 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında bu afet ve ilk yardım canlı eğitim oturumu; eğitim kalitesi, afet bilincini artırma, denetim ve arşiv amacıyla görüntülü ve sesli olarak kayıt altına alınmaktadır. Derse katılım sağlayarak ve oturumda kalmaya devam ederek görüntü ve ses kaydınızı onaylamış sayılırsınız.
+    </div>
+  </div>
+
+  <!-- AKTİF KAMERALAR VE KONUŞMACI ŞERİDİ -->
+  <div id="cameraStripBar" class="bg-slate-900/90 border-b border-slate-800 px-2.5 sm:px-3 py-1.5 flex items-center justify-between shrink-0 z-20 gap-2 overflow-hidden">
+    <div class="flex-1 min-w-0 flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 no-scrollbar" id="cameraStripList">
+      <div id="instructorCameraCard" class="hidden relative bg-slate-950 border-2 border-indigo-500 rounded-xl px-2 sm:px-2.5 py-1 flex items-center gap-2 shadow-md shrink-0 max-w-[185px] sm:max-w-[240px]">
+        <div class="relative w-8 h-8 sm:w-11 sm:h-11 rounded-lg bg-indigo-950 border border-indigo-400 flex items-center justify-center text-indigo-300 font-black text-xs shrink-0 overflow-hidden">
+          <i id="stripInstructorAvatarIcon" class="fa-solid fa-chalkboard-user text-xs sm:text-base"></i>
+          <img id="stripInstructorSnapshot" class="hidden absolute inset-0 w-full h-full object-cover" alt="Eğitmen Yayını">
+          <video id="stripInstructorLiveVideo" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+          <span id="stripInstructorLiveDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-950 animate-pulse"></span>
+        </div>
+        <div class="text-left min-w-0 flex-1">
+          <div class="text-[11px] font-black text-white flex items-center gap-1 min-w-0">
+            <span id="stripInstructorName" class="truncate">Eğitmen Bekleniyor</span>
+            <span class="hidden sm:inline-block bg-indigo-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0">Moderatör</span>
+          </div>
+          <div id="stripInstructorCamStatus" class="text-[9px] text-slate-400 font-semibold flex items-center gap-1 truncate">
+            <i class="fa-solid fa-video-slash text-[8px] shrink-0"></i> <span class="truncate">Kamera Kapalı</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="activeSpeakerCard" class="hidden sm:flex relative bg-slate-950 border-2 border-emerald-500/80 rounded-xl px-2.5 py-1.5 items-center gap-2 shadow-md shrink-0 max-w-[230px] transition-all duration-300">
+        <div class="relative w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-400 flex items-center justify-center text-emerald-300 font-black text-xs shrink-0">
+          <i id="speakerIcon" class="fa-solid fa-microphone-lines"></i>
+          <span id="speakerPulseDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        </div>
+        <div class="text-left min-w-0 flex-1">
+          <div class="text-[11px] font-black text-white flex items-center gap-1 min-w-0">
+            <span id="activeSpeakerName" class="truncate">Dinleniyor...</span>
+            <span id="activeSpeakerBadge" class="hidden bg-emerald-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold animate-pulse shrink-0">Konuşuyor</span>
+          </div>
+          <div class="text-[9px] text-slate-400 font-medium truncate" id="activeSpeakerStatus">Sınıf dinlemede</div>
+        </div>
+      </div>
+
+      <div id="extraCamerasContainer" class="flex items-center gap-2 shrink-0"></div>
+    </div>
+
+    <div id="cameraStripActions" class="flex items-center gap-2 shrink-0 pl-2 border-l border-slate-800">
+      <button onclick="openMediaDeviceSettingsModal()" class="md:hidden min-w-[34px] min-h-[34px] flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-indigo-300 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Kamera ve Mikrofon Ayarları">
+        <i class="fa-solid fa-sliders text-xs"></i>
+      </button>
+      <button onclick="openVirtualBgModal()" class="min-w-[34px] min-h-[34px] flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Kamera Arka Planını Değiştir">
+        <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+        <span class="hidden sm:inline">Arka Plan</span>
+      </button>
+      <button id="filterSpeakerOnlyBtn" onclick="toggleSpeakerOnlyFilter()" class="min-h-[34px] flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Görünümü eğitmen ve konuşanla sınırla">
+        <i class="fa-solid fa-bullseye text-amber-400 text-xs"></i>
+        <span id="filterSpeakerLabel" class="hidden sm:inline">Sadece Eğitmen / Konuşan</span>
+        <span class="sm:hidden font-bold">Filtre</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ANA KABUK -->
+  <div id="appBodyShell" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+  <main class="flex-1 min-h-0 relative flex flex-row overflow-hidden p-2 sm:p-3 gap-2 sm:gap-3 bg-slate-950">
+
+    <div class="flex-1 min-h-0 min-w-0 flex flex-col bg-slate-900 rounded-2xl border-2 border-slate-800/80 overflow-hidden shadow-2xl relative">
+
+      <!-- 1. GÖRÜNÜM: CANLI SINIF VİDEO SAHNESİ -->
+      <div id="videoView" class="w-full h-full flex-1 min-h-0 bg-slate-950 relative flex flex-col overflow-hidden">
+        <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/95 z-30 flex flex-col items-center justify-center gap-3 p-4 text-center">
+          <div class="w-12 h-12 border-4 border-[#0074C8] border-t-transparent rounded-full animate-spin"></div>
+          <p id="loadingOverlayTitle" class="text-slate-200 font-bold text-sm sm:text-base">Canlı Eğitim Odasına Bağlanılıyor...</p>
+          <p class="text-slate-400 text-xs">Katılımcılar ve sınıf durumu senkronize ediliyor.</p>
+        </div>
+
+        <div id="audioUnlockBanner" class="hidden bg-amber-500 text-slate-950 px-3 py-2 text-xs font-black flex items-center justify-between gap-2 z-25 shadow-lg">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-volume-high text-sm animate-pulse"></i>
+            <span>Canlı sesleri duymak için dokunun:</span>
+          </div>
+          <button onclick="unlockRemoteAudioPlayback()" class="bg-slate-950 text-amber-300 px-3 py-1 rounded-lg text-xs font-black shadow active:scale-95">
+            Sesi Aç
+          </button>
+        </div>
+
+        <div id="mainCameraStage" class="relative z-10 w-full h-full flex-1 flex flex-col p-2.5 sm:p-4 overflow-y-auto">
+          <button id="floatingStopShareBtn" type="button" onclick="stopScreenSharing()" class="hidden absolute top-3 right-3 z-30 bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-black px-3.5 py-2 rounded-xl border border-rose-300/50 shadow-2xl flex items-center gap-2 transition">
+            <i class="fa-solid fa-stop-circle"></i>
+            <span>Ekran Paylaşımını Durdur</span>
+          </button>
+
+          <div id="liveParticipantsGrid" class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 auto-rows-fr min-h-[220px]"></div>
+
+          <video id="mainStageVideo" autoplay playsinline muted class="hidden"></video>
+          <div id="mainStagePlaceholder" class="hidden">
+            <span id="stageStandbyPulse" class="hidden"></span>
+            <div id="stageVoiceVisualizer" class="hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. GÖRÜNÜM: SUNUM / BELGE -->
+      <div id="docView" class="hidden w-full h-full flex-1 min-h-0 bg-slate-950 flex flex-col relative overflow-hidden">
+        <div id="docToolbar" class="bg-slate-900 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex items-center justify-between gap-2 z-20 overflow-x-auto no-scrollbar shrink-0">
+          <div id="docToolbarTopGroup" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <label id="docUploadLabelBtn" class="cursor-pointer bg-[#0074C8] hover:bg-[#0B86DF] active:scale-95 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow transition shrink-0" title="Sunum veya Dosya Yükle / Değiştir">
+              <i class="fa-solid fa-cloud-arrow-up text-xs sm:text-sm"></i>
+              <span id="docUploadBtnText" class="hidden sm:inline">Dosya / Sunum Yükle</span>
+              <span id="docUploadBtnShortText" class="sm:hidden">Yükle</span>
+              <input type="file" id="fileUploader" class="hidden" accept="*" onchange="handleFileUpload(event)">
+            </label>
+            <button type="button" id="docRemoveFileBtn" onclick="removeLoadedPresentation()" class="hidden bg-amber-600/90 hover:bg-amber-500 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow transition shrink-0" title="Yüklü Sunumu / Dosyayı Kaldır">
+              <i class="fa-solid fa-eraser text-xs"></i>
+              <span class="hidden sm:inline">Kaldır</span>
+            </button>
+            <div id="docFileMetaGroup" class="flex items-center gap-1.5 shrink-0">
+              <span id="currentFileName" class="text-xs text-slate-400 font-semibold truncate max-w-[85px] sm:max-w-[180px] shrink-0">Dosya seçilmedi</span>
+              <div class="hidden sm:flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 px-2.5 py-1 rounded-xl text-xs shrink-0">
+                <i class="fa-solid fa-chalkboard-user text-indigo-400 text-xs"></i>
+                <span class="text-slate-400 hidden lg:inline">Sunum Yapan:</span>
+                <span id="docPresenterName" class="font-bold text-amber-300 truncate max-w-[110px] sm:max-w-none">Eğitmen</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="docToolbarBottomGroup" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div id="docToolBtnGroup" class="flex items-center gap-1 sm:gap-1.5 bg-slate-800/90 p-1 rounded-xl border border-slate-700 text-xs shrink-0">
+              <button id="toolPanBtn" onclick="setDocTool('pan')" class="p-1.5 px-2 rounded-lg font-bold bg-indigo-600 text-white shrink-0" title="Sabit Görünüm (Çizim Kapalı)">
+                <i class="fa-solid fa-arrow-pointer text-xs sm:text-sm"></i>
+              </button>
+              <button id="toolDrawBtn" onclick="setDocTool('draw')" class="p-1.5 px-2 rounded-lg font-bold text-slate-300 hover:text-white shrink-0" title="Üzerine Çiz / İşaretle">
+                <i class="fa-solid fa-pencil text-xs sm:text-sm"></i>
+              </button>
+              <button id="toolHighlightBtn" onclick="setDocTool('highlight')" class="p-1.5 px-2 rounded-lg font-bold text-slate-300 hover:text-white shrink-0" title="Fosforlu Vurgu">
+                <i class="fa-solid fa-highlighter text-amber-400 text-xs sm:text-sm"></i>
+              </button>
+              <input type="color" id="drawColor" value="#ef4444" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 shrink-0" title="Renk Değiştir">
+              <button onclick="zoomDoc(0.15)" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Büyüt">
+                <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+              </button>
+              <button onclick="zoomDoc(-0.15)" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Küçült">
+                <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+              </button>
+              <button onclick="resetDocView()" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Merkeze Sıfırla">
+                <i class="fa-solid fa-arrows-to-dot text-xs"></i>
+              </button>
+              <button onclick="clearDrawings()" class="p-1.5 px-2 rounded-lg text-rose-400 hover:text-rose-300 font-bold shrink-0" title="Çizimleri Temizle">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+            <button type="button" id="docCloseAreaBtn" onclick="closePresentationArea()" class="bg-rose-700 hover:bg-rose-600 active:scale-95 text-white text-xs font-black px-2.5 sm:px-3 py-1.5 rounded-xl border border-rose-500/60 flex items-center gap-1.5 shadow transition shrink-0" title="Sunum Alanını Kapat ve Kameraya Dön">
+              <i class="fa-solid fa-xmark text-xs sm:text-sm"></i>
+              <span class="hidden sm:inline">Kapat</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-0" style="touch-action: manipulation;">
+          <div id="emptyUploadPrompt" class="flex flex-col items-center justify-center p-4 sm:p-10 text-center max-w-lg bg-slate-900/90 border-2 border-dashed border-slate-700 rounded-3xl shadow-2xl pointer-events-auto m-2 sm:m-4 z-10 max-h-full overflow-y-auto">
+            <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-3xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl sm:text-4xl text-amber-400 mb-3 sm:mb-4 shadow-lg shrink-0">
+              <i class="fa-solid fa-file-arrow-up"></i>
+            </div>
+            <h3 class="text-base sm:text-2xl font-black text-white mb-2">Sunum, Belge veya Video Yükleyin</h3>
+            <p class="text-xs sm:text-sm text-slate-400 font-medium mb-5 sm:mb-6 leading-relaxed">
+              Eğitimde kullanacağınız <strong>PDF slaytları, görseller veya eğitim videolarını</strong> seçin. Yüklediğiniz dosya bu alanda açılacak, üzerine canlı not alabileceksiniz.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <label class="cursor-pointer bg-[#0074C8] hover:bg-[#0B86DF] active:scale-95 text-white font-black px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl flex items-center gap-2 text-xs sm:text-base shadow-xl shadow-[#021329] transition">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>Cihazdan Dosya Seç</span>
+                <input type="file" id="fileUploaderHero" class="hidden" accept="*" onchange="handleFileUpload(event)">
+              </label>
+              <button type="button" onclick="closePresentationArea()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl flex items-center gap-2 text-xs sm:text-sm border border-slate-700 transition">
+                <i class="fa-solid fa-xmark"></i>
+                <span>Orayı Kapat</span>
+              </button>
+            </div>
+            <span class="text-[10px] sm:text-[11px] text-slate-500 mt-3 font-semibold">Desteklenen: PDF, MP4, WEBM, PNG, JPG, GIF, PPTX ve tüm belgeler</span>
+          </div>
+
+          <div id="docTransformLayer" class="w-full h-full min-h-0 min-w-0 flex items-center justify-center origin-center transition-transform duration-75 select-none hidden" style="transform: translate(0px, 0px) scale(1);">
+            <div id="docContentWrapper" class="relative rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center bg-black/40 max-w-full max-h-full min-h-0">
+              <iframe id="docPdfFrame" class="hidden border-0 rounded-2xl bg-white shadow-2xl"></iframe>
+              <video id="docVideo" controls class="hidden max-w-full max-h-full rounded-2xl bg-black shadow-2xl object-contain"></video>
+              <img id="docImage" class="hidden max-w-full max-h-full rounded-2xl object-contain shadow-2xl" alt="Yüklenen Görsel" onload="fitDocToViewport()">
+              <div id="docGenericCard" class="hidden bg-slate-900 border-2 border-slate-700 p-5 sm:p-7 rounded-2xl text-center max-w-md text-white shadow-2xl">
+                <i class="fa-solid fa-file-lines text-4xl sm:text-5xl text-indigo-400 mb-3"></i>
+                <h4 id="genericDocName" class="font-black text-base sm:text-lg mb-1 truncate">Belge</h4>
+                <p class="text-xs text-slate-400">Belge yüklendi. Kalem araçlarıyla sahne üzerinde işaretleme yapabilirsiniz.</p>
+              </div>
+              <div id="docPptxWrapper" class="hidden flex flex-col bg-[#03254A] border-2 border-[#0074C8]/75 rounded-2xl p-2 sm:p-3 shadow-2xl overflow-hidden">
+                <div id="pptxHeaderBar" class="flex items-center justify-between bg-[#02152B] px-2.5 sm:px-3 py-1.5 rounded-xl mb-1.5 sm:mb-2 border border-[#75A7CA]/25 text-xs shrink-0">
+                  <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
+                    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#0074C8]/25 text-[#75A7CA] border border-[#0074C8]/45 flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-file-powerpoint text-xs sm:text-sm"></i>
+                    </span>
+                    <span id="pptxTitleText" class="font-bold text-white truncate text-xs sm:text-sm">PowerPoint Sunumu</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="prevPptxSlide()" id="pptxPrevBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-2 sm:px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Önceki Slayt (Sol Ok)">
+                      <i class="fa-solid fa-chevron-left text-xs"></i>
+                      <span class="hidden sm:inline">Önceki</span>
+                    </button>
+                    <span id="pptxSlideCounter" class="font-mono font-black text-amber-300 bg-slate-900 border border-slate-700 px-2 sm:px-2.5 py-1 rounded-lg text-xs shrink-0">1 / 1</span>
+                    <button type="button" onclick="nextPptxSlide()" id="pptxNextBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-2 sm:px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Sonraki Slayt (Sağ Ok)">
+                      <span class="hidden sm:inline">Sonraki</span>
+                      <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                  </div>
+                </div>
+                <div id="pptxSlideCard" class="relative w-full flex-1 min-h-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 rounded-xl p-2.5 sm:p-4 flex flex-col justify-between overflow-hidden shadow-2xl">
+                  <div id="pptxSlideScrollBody" class="w-full flex-1 min-h-0 flex flex-col justify-start overflow-y-auto pr-1">
+                    <div id="pptxSlideHeadingRow" class="border-b-2 border-[#0074C8]/50 pb-1.5 mb-2 shrink-0">
+                      <h3 id="pptxSlideTitle" class="text-xs sm:text-lg font-black text-white tracking-tight flex items-center gap-2 break-words">
+                        <i class="fa-solid fa-chalkboard text-[#75A7CA] text-xs sm:text-base shrink-0"></i>
+                        <span id="pptxSlideTitleText">Slayt Başlığı</span>
+                      </h3>
+                    </div>
+                    <div id="pptxSlideBody" class="space-y-1.5 sm:space-y-2 text-slate-200 text-xs sm:text-sm leading-relaxed"></div>
+                    <div id="pptxSlideImages" class="hidden flex flex-wrap gap-2 mt-1.5 pt-1.5 border-t border-slate-800/60 justify-center items-center"></div>
+                  </div>
+                  <div id="pptxSlideFooterBar" class="flex items-center justify-between text-[10px] sm:text-[11px] text-[#75A7CA] pt-1.5 border-t border-[#75A7CA]/20 shrink-0 mt-1">
+                    <span class="flex items-center gap-1">
+                      <i class="fa-solid fa-person-chalkboard text-[#0074C8]"></i>
+                      <span>TAGEP Canlı Eğitim Platformu</span>
+                    </span>
+                    <span id="pptxFooterPage" class="font-mono font-bold text-slate-300">Slayt 1</span>
+                  </div>
+                </div>
+              </div>
+              <canvas id="annotationCanvas" class="absolute inset-0 w-full h-full pointer-events-none cursor-pen"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. GÖRÜNÜM: CANLI DEĞERLENDİRME TESTİ MODU -->
+      <div id="quizView" class="hidden w-full h-full flex-1 min-h-0 bg-gradient-to-br from-[#02152B] via-[#03254A] to-[#063466] flex flex-col p-3 sm:p-6 relative overflow-y-auto">
+        <div id="quizHeaderBar" class="flex flex-wrap items-center justify-between bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-indigo-500/40 mb-3 shadow-xl gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-indigo-600 text-white font-black px-3 py-1 rounded-xl text-xs sm:text-sm" id="quizQuestionBadge">Soru 1 / 3</span>
+            <span id="quizAuthorBadge" class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1">
+              <i class="fa-solid fa-user-pen text-[10px]"></i>
+              <span id="quizAuthorText" class="truncate max-w-[130px] sm:max-w-xs">Hazırlayan: Eğitmen</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div id="quizTimerBox" class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 px-3 py-1 rounded-xl">
+              <i class="fa-solid fa-stopwatch text-rose-400 animate-pulse"></i>
+              <span class="text-xs text-slate-400 font-bold hidden sm:inline">Süre:</span>
+              <span id="quizTimerSeconds" class="font-mono text-amber-300 font-black text-sm sm:text-base">30s</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-amber-400 font-black text-sm sm:text-base">
+              <i class="fa-solid fa-star"></i>
+              <span id="quizScoreDisplay">0 Puan</span>
+            </div>
+            <div id="instructorQuizActions" class="hidden flex flex-wrap items-center gap-2">
+              <button onclick="revealAnswer()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">Cevabı Aç</button>
+              <button onclick="nextQuizQuestion()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">Sıradaki</button>
+              <button onclick="closeLiveQuiz()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-rose-500/60 shadow" title="Testi Kapat">
+                <i class="fa-solid fa-xmark mr-1"></i> Testi Kapat
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quizCard" class="bg-slate-900/90 border-2 border-indigo-500/50 rounded-3xl p-5 sm:p-8 shadow-2xl mb-4 max-w-4xl mx-auto w-full text-center">
+          <div id="quizPremise" class="text-sm sm:text-base text-slate-300 mb-3 leading-relaxed font-medium bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800">Öncül yükleniyor...</div>
+          <h3 id="quizStem" class="text-base sm:text-2xl font-black text-white leading-snug tracking-tight mb-4 text-amber-300">Soru kökü buraya gelecek?</h3>
+          <div id="quizExplanationBox" class="hidden bg-emerald-950/80 border-2 border-emerald-500/60 p-4 rounded-2xl text-left text-xs sm:text-sm text-emerald-200 mb-4 animate-fade-in">
+            <div class="font-black flex items-center gap-2 mb-1 text-emerald-300">
+              <i class="fa-solid fa-circle-check text-base"></i>
+              <span>Doğru Cevap & Tıbbi Açıklama:</span>
+            </div>
+            <p id="quizExplanationText">Açıklama...</p>
+          </div>
+        </div>
+
+        <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-4xl mx-auto w-full mb-4"></div>
+
+        <div id="quizStatsScreen" class="hidden max-w-4xl mx-auto w-full bg-slate-900/95 border-2 border-amber-500/80 rounded-3xl p-4 sm:p-6 shadow-2xl text-center flex flex-col max-h-[86vh] overflow-y-auto">
+          <div id="quizPodiumShowcase" class="hidden relative overflow-hidden bg-gradient-to-b from-[#042852] via-[#03254A] to-[#02152B] border border-[#75A7CA]/35 rounded-2xl p-4 sm:p-6 mb-2">
+            <div id="podiumConfettiLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            <div class="relative z-10">
+              <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/50 text-amber-300 px-3 py-1 rounded-full text-xs font-black mb-2">
+                <i class="fa-solid fa-trophy animate-bounce"></i>
+                <span>GÜNÜN ŞAMPİYONLARI • İLK 3</span>
+              </div>
+              <h2 class="text-lg sm:text-2xl font-black text-white mb-1">Tebrikler! Dereceye Girenler</h2>
+              <p id="podiumStatusSubtitle" class="text-xs text-[#75A7CA] mb-4">Dereceler açıklanıyor...</p>
+              <div id="quizPodiumSlots" class="grid grid-cols-3 items-end gap-2 sm:gap-4 max-w-2xl mx-auto min-h-[210px] sm:min-h-[240px] mb-5 pt-3"></div>
+              <div class="flex items-center justify-center gap-2.5">
+                <button type="button" onclick="skipPodiumToFullList()" class="bg-[#0074C8] hover:bg-[#0B86DF] active:scale-95 text-white font-black py-2.5 px-5 rounded-xl text-xs sm:text-sm shadow-lg flex items-center gap-2 transition">
+                  <span>Tam Listeyi Gör</span>
+                  <i class="fa-solid fa-list-ol"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="quizFullListSection" class="hidden flex flex-col flex-1 min-h-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-amber-500/30">
+                  <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="text-left">
+                  <h2 class="text-base sm:text-lg font-black text-white leading-tight">Değerlendirme Testi Sonuçları</h2>
+                  <p class="text-[11px] text-slate-400">Katılımcı Başarı Tablosu ve Sıralama</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="replayQuizPodium()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 font-bold py-2 px-3 rounded-xl text-xs border border-amber-400/40 flex items-center gap-1.5 transition" title="İlk 3 Kürsüsünü Tekrar Oynat">
+                  <i class="fa-solid fa-award"></i>
+                  <span class="hidden sm:inline">İlk 3 Kürsü</span>
+                </button>
+                <button id="viewMyRankBtn" onclick="showMyPersonalRankModal()" class="bg-gradient-to-r from-amber-500 via-rose-600 to-purple-600 hover:from-amber-400 hover:to-purple-500 active:scale-95 text-white font-black py-2 px-4 rounded-xl text-xs sm:text-sm shadow-xl shadow-amber-500/25 border-2 border-amber-300 flex items-center gap-2 transition">
+                  <i class="fa-solid fa-crown text-amber-200 text-sm"></i>
+                  <span>Sıralamamı Gör</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between px-1 mb-2 text-xs">
+              <span class="font-bold text-slate-300" id="statsPageInfoText">İlk 20 Katılımcı Gösteriliyor</span>
+              <div id="statsPaginationControls" class="flex items-center gap-1"></div>
+            </div>
+
+            <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden mb-3 text-left max-h-[260px] sm:max-h-[300px] overflow-y-auto overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-900/90 text-slate-400 sticky top-0 border-b border-slate-800 z-10">
+                  <tr>
+                    <th class="p-2 sm:p-2.5 text-center w-12">Sıra</th>
+                    <th class="p-2 sm:p-2.5">Katılımcı</th>
+                    <th class="p-2 sm:p-2.5 text-center">Doğru</th>
+                    <th class="p-2 sm:p-2.5 text-center">Yanlış</th>
+                    <th class="p-2 sm:p-2.5 text-center">Başarı</th>
+                    <th class="p-2 sm:p-2.5 text-right">Puan</th>
+                  </tr>
+                </thead>
+                <tbody id="quizStatsTableBody" class="divide-y divide-slate-800/60 font-semibold text-slate-300"></tbody>
+              </table>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 pt-2">
+              <button id="restartQuizBtn" onclick="restartQuiz()" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-lg">
+                <i class="fa-solid fa-rotate-right mr-1.5"></i> Testi Yeniden Başlat
+              </button>
+              <button onclick="isInstructor ? closeLiveQuiz() : switchMainView('video', true)" class="bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-xmark"></i>
+                <span>Testi Kapat</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="handRaisedAlert" class="hidden bg-amber-500 text-slate-950 px-4 py-2 font-black flex items-center justify-between text-xs sm:text-sm animate-pulse z-20">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-hand text-lg"></i>
+          <span>Eğitmenden söz istediniz. Eğitmen sırayla mikrofon hakkı verecektir.</span>
+        </div>
+        <button onclick="lowerHand()" class="text-xs bg-slate-950 text-white px-2.5 py-1 rounded-lg font-bold">Vazgeç</button>
+      </div>
+
+      <!-- SOHBET EKRANI -->
+      <div id="chatDrawer" style="z-index: 34;" class="hidden absolute bottom-2.5 left-2.5 right-2.5 sm:left-auto sm:bottom-3.5 sm:right-3.5 sm:w-[345px] md:w-[365px] h-[46%] min-h-[210px] max-h-[min(280px,calc(100%-1.25rem))] sm:h-[66%] sm:min-h-[290px] sm:max-h-[min(430px,calc(100%-1.75rem))] flex flex-col chat-glass-panel rounded-2xl sm:rounded-3xl overflow-hidden transition-all duration-200">
+        <div class="chat-glass-header px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/25 border border-amber-300/40 flex items-center justify-center text-amber-300 text-xs shrink-0 shadow">
+              <i class="fa-solid fa-comments"></i>
+            </span>
+            <h3 class="font-black text-white text-xs sm:text-sm tracking-wide chat-readable-text shrink-0">
+              <span class="sm:hidden">Sohbet</span>
+              <span class="hidden sm:inline">Canlı Sohbet</span>
+            </h3>
+            <button type="button" onclick="toggleChatNameEditRow()" class="bg-slate-950/40 hover:bg-slate-900/70 border border-white/20 text-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 min-w-0 max-w-[82px] sm:max-w-[125px] transition chat-readable-text" title="Sohbet Adınızı Düzenleyin">
+              <i class="fa-solid fa-pen text-[8px] text-amber-300 shrink-0"></i>
+              <span id="chatHeaderNameLabel" class="truncate">Eğitmen</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="chatOpacityToggleBtn" onclick="toggleChatGlassOpacity()" class="h-7 px-2 rounded-lg bg-slate-950/45 hover:bg-slate-900/75 border border-white/20 text-sky-200 text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95 chat-readable-text" title="Şeffaflık Derecesini Değiştir">
+              <i class="fa-solid fa-droplet text-[10px] text-sky-300"></i>
+              <span id="chatOpacityToggleLabel">Şeffaf+</span>
+            </button>
+            <button type="button" id="chatSizeToggleBtn" onclick="toggleChatCompactSize()" class="w-7 h-7 rounded-lg bg-slate-950/45 hover:bg-slate-900/75 border border-white/20 text-slate-100 text-xs flex items-center justify-center transition active:scale-95 chat-readable-text" title="Pencere Boyutunu Küçült / Büyüt">
+              <i id="chatSizeToggleIcon" class="fa-solid fa-compress text-[11px]"></i>
+            </button>
+            <button type="button" onclick="toggleChatPanel()" class="w-7 h-7 rounded-lg bg-rose-600/70 hover:bg-rose-500 border border-rose-300/40 text-white text-xs flex items-center justify-center transition active:scale-95 shadow" title="Sohbeti Kapat">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="chatNameEditRow" class="hidden px-3 py-1.5 bg-slate-950/55 border-b border-white/15 flex items-center gap-2 min-w-0 shrink-0">
+          <span class="text-[11px] font-extrabold text-slate-200 shrink-0 chat-readable-text">Adınız:</span>
+          <input type="text" id="chatUserName" value="Eğitmen" placeholder="Adınız..." class="flex-1 min-w-0 bg-slate-950/65 border border-white/25 text-amber-200 font-bold px-2.5 py-1 rounded-lg text-xs focus:outline-none focus:border-amber-300 truncate chat-readable-text" onchange="updateChatUserName(this.value)">
+          <button type="button" onclick="toggleChatNameEditRow()" class="text-[10px] font-black bg-amber-500/85 text-slate-950 px-2 py-1 rounded-lg shrink-0">Tamam</button>
+        </div>
+
+        <div id="chatMessages" class="flex-1 px-3 py-2.5 overflow-y-auto space-y-2 text-xs bg-transparent">
+          <div class="bg-slate-950/45 border border-white/15 px-3 py-1.5 rounded-xl text-slate-200 text-center backdrop-blur-sm chat-readable-text text-[11px] font-semibold">
+            Sorularınızı buradan yazabilirsiniz.
+          </div>
+        </div>
+
+        <div class="chat-glass-footer p-2 flex items-center gap-2 min-w-0 shrink-0">
+          <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." class="flex-1 min-w-0 bg-slate-950/55 border border-white/25 text-white placeholder-slate-200/80 font-semibold px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-amber-300 focus:bg-slate-950/75 transition chat-readable-text" onkeydown="if(event.key==='Enter') sendChatMessage()">
+          <button type="button" onclick="sendChatMessage()" class="shrink-0 bg-amber-500/90 hover:bg-amber-400 active:scale-95 border border-amber-200/60 text-slate-950 font-black w-9 h-9 rounded-xl text-xs flex items-center justify-center transition shadow-lg">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SAĞ TARAF: EĞİTMEN / MODERATÖR YÖNETİM MASASI -->
+    <div id="instructorPanel" class="hidden fixed md:static inset-y-0 right-0 w-full sm:w-96 md:w-80 lg:w-96 flex flex-col bg-slate-900 md:rounded-2xl border-l-2 md:border-2 border-indigo-600/70 p-3 sm:p-4 gap-3 sm:gap-4 overflow-y-auto shrink-0 z-40 md:z-20 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-shield-halved text-indigo-400 text-lg shrink-0"></i>
+          <h3 class="font-extrabold text-white text-sm sm:text-base truncate">Eğitmen Masası</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="bg-indigo-950 text-indigo-300 text-[10px] sm:text-xs px-2 py-1 rounded-lg font-bold border border-indigo-800 shrink-0">Moderatör</span>
+          <button onclick="closeInstructorPanel()" class="text-slate-300 hover:text-white bg-slate-800 hover:bg-rose-700 p-1.5 px-2.5 rounded-lg text-sm shrink-0 transition" title="Eğitmen Masasını Kapat">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-amber-500/20 via-slate-950 to-indigo-950/60 border-2 border-amber-500/70 p-3 rounded-2xl flex items-center justify-between shadow-lg overflow-hidden gap-2 shrink-0">
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
+            <i class="fa-solid fa-key shrink-0"></i> <span>Ders Giriş Şifresi</span>
+          </div>
+          <div id="deskClassCodeDisplay" class="text-sm sm:text-base font-black text-white tracking-wider font-mono mt-0.5 truncate select-all">Oluşturulmadı</div>
+        </div>
+        <button onclick="copyClassCodeToClipboard()" class="shrink-0 whitespace-nowrap bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shadow transition">
+          <i class="fa-solid fa-copy"></i>
+          <span>Kopyala</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 shrink-0">
+        <button onclick="muteAllParticipants()" class="bg-rose-700 hover:bg-rose-600 active:scale-95 text-white font-bold py-2.5 px-2 rounded-xl text-xs flex flex-col items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-microphone-slash text-base text-rose-200"></i>
+          <span class="truncate max-w-full text-center text-[11px] sm:text-xs">Herkesi Sustur</span>
+        </button>
+        <button id="screenShareBtn" onclick="toggleScreenShare()" class="bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-white font-bold py-2.5 px-2 rounded-xl text-xs flex flex-col items-center justify-center gap-1.5 shadow">
+          <i id="screenShareIcon" class="fa-solid fa-desktop text-base text-indigo-200"></i>
+          <span id="screenShareText" class="truncate max-w-full text-center text-[11px] sm:text-xs">Ekranımı Paylaş</span>
+        </button>
+        <button id="recordBtn" onclick="handleRecordClick()" class="bg-slate-800 hover:bg-rose-700 active:scale-95 text-white font-bold py-2.5 px-2 rounded-xl text-xs flex flex-col items-center justify-center gap-1.5 shadow border border-slate-700">
+          <i id="recordIcon" class="fa-solid fa-circle-dot text-rose-500 text-base"></i>
+          <span id="recordText" class="truncate max-w-full text-center text-[11px] sm:text-xs">Dersi Kaydet</span>
+        </button>
+        <button id="kvkkToggleBtn" onclick="toggleKvkkBanner()" class="bg-slate-800 hover:bg-amber-600 active:scale-95 text-white font-bold py-2.5 px-2 rounded-xl text-xs flex flex-col items-center justify-center gap-1.5 shadow border border-slate-700">
+          <i class="fa-solid fa-scale-balanced text-amber-400 text-base"></i>
+          <span id="kvkkBtnLabel" class="truncate max-w-full text-center text-[11px] sm:text-xs">KVKK Uyarısı Aç</span>
+        </button>
+        <button onclick="openJitsiDeviceSelection()" class="col-span-2 bg-slate-800 hover:bg-indigo-900/60 active:scale-95 text-indigo-300 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 border border-indigo-700/50 shadow transition">
+          <i class="fa-solid fa-sliders text-indigo-400"></i>
+          <span>Kamera &amp; Mikrofon Cihazını Değiştir</span>
+        </button>
+      </div>
+
+      <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Sanal Kamera Arka Planı
+          </span>
+          <span id="deskBgThemeCurrentLabel" class="text-[10px] text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">Doğal</span>
+        </div>
+        <button onclick="openVirtualBgModal()" class="w-full bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-600 hover:to-purple-600 active:scale-95 text-white font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow transition">
+          <i class="fa-solid fa-palette text-sm text-indigo-200"></i>
+          <span>Arka Plan Teması Değiştir</span>
+        </button>
+      </div>
+
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-file-circle-question"></i> Değerlendirme Testi
+          </span>
+          <span id="quizBadgeCount" class="text-[10px] text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">Hazır</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="sendQuizBtn" onclick="openQuizLaunchModal()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white font-black py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950 transition">
+            <i class="fa-solid fa-paper-plane text-emerald-200"></i>
+            <span>Testi Gönder</span>
+          </button>
+          <button id="editQuizBtn" onclick="toggleQuizEditorModal()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-700 shadow transition">
+            <i class="fa-solid fa-pen-to-square text-indigo-400"></i>
+            <span>Soruları Düzenle</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Yasal Bildirim Paylaşımı:</label>
+        <button onclick="publishKvkkToChat()" class="w-full bg-rose-700 hover:bg-rose-600 active:scale-95 text-white font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow shadow-rose-950 transition">
+          <i class="fa-solid fa-scale-balanced text-sm text-rose-200"></i>
+          <span>KVKK Uyarısını Sohbete Gönder</span>
+        </button>
+      </div>
+
+      <div class="flex-1 flex flex-col min-h-[140px]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Katılımcılar (<span id="userCountBadge">0</span>)
+          </span>
+          <button onclick="refreshUserList()" class="text-slate-400 hover:text-white text-xs p-1" title="Listeyi Güncelle">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+        <div id="participantListContainer" class="flex-1 bg-slate-950 p-2 rounded-xl border border-slate-800 overflow-y-auto space-y-2 text-xs">
+          <div id="emptyParticipantMsg" class="text-slate-500 text-center py-6 italic text-xs">Odaya henüz başka katılımcı bağlanmadı.</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col min-h-[90px]">
+        <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1">
+          ✋ Söz İsteyenler (<span id="handCount">0</span>)
+        </span>
+        <div id="handList" class="bg-slate-950 p-2 rounded-xl border border-slate-800 space-y-1.5 text-xs max-h-28 overflow-y-auto">
+          <div class="text-slate-500 text-center py-2 italic text-[11px]" id="emptyHandMsg">Şu an el kaldıran yok.</div>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 shrink-0">
+        <button onclick="requestEndLessonModal()" class="w-full bg-gradient-to-r from-red-700 via-rose-700 to-red-800 hover:from-red-600 hover:to-rose-600 active:scale-95 text-white font-black py-3 px-3 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-red-950 border border-red-500/60 transition">
+          <i class="fa-solid fa-power-off text-base text-red-200"></i>
+          <span>Dersi Bitir ve Oturumu Kapat</span>
+        </button>
+        <p class="text-[10px] text-slate-400 text-center mt-1">Ders bitirildiğinde tüm oturum sıfırlanır ve sistem yeniden başlar.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ALT KONTROL BARI -->
+  <footer id="mainFooterBar" class="bg-slate-900/95 backdrop-blur-md border-t-2 border-slate-800 px-2.5 sm:px-4 py-2 sm:py-2.5 shrink-0 flex items-center justify-center gap-2 sm:gap-3 overflow-hidden z-30 transition-all duration-300">
+    <div id="quizFooterOptionsContainer" class="hidden flex-1 flex items-center gap-2 sm:gap-2.5 overflow-x-auto py-0.5"></div>
+
+    <div id="participantControls" class="grid grid-cols-5 sm:flex sm:items-center sm:justify-center gap-2 sm:gap-2.5 md:gap-3 w-full max-w-4xl transition-all duration-300">
+      <button id="micBtn" onclick="toggleMicWithPermission()" class="footer-ctrl-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border-2 border-slate-600 text-white py-2 sm:py-2.5 px-1 sm:px-3 rounded-2xl shadow-lg transition min-w-0">
+        <div id="micIconBox" class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-slate-700 flex items-center justify-center text-rose-400 text-xs sm:text-lg shrink-0">
+          <i id="micIcon" class="fa-solid fa-microphone-slash"></i>
+        </div>
+        <div class="text-center sm:text-left min-w-0">
+          <div class="text-[9px] sm:text-xs text-slate-400 font-semibold leading-tight hidden sm:block">Mikrofon</div>
+          <div id="micStatusText" class="text-[9.5px] sm:text-sm font-black text-white truncate">KAPALI</div>
+        </div>
+      </button>
+
+      <button id="camBtn" onclick="toggleCamWithPermission()" class="footer-ctrl-btn relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border-2 border-slate-600 text-white py-2 sm:py-2.5 px-1 sm:px-3 rounded-2xl shadow-lg transition min-w-0">
+        <div id="camIconBox" class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-slate-700 flex items-center justify-center text-rose-400 text-xs sm:text-lg shrink-0">
+          <i id="camIcon" class="fa-solid fa-video-slash"></i>
+        </div>
+        <div class="text-center sm:text-left min-w-0">
+          <div class="text-[9px] sm:text-xs text-slate-400 font-semibold leading-tight hidden sm:block">Kamera</div>
+          <div id="camStatusText" class="text-[9.5px] sm:text-sm font-black text-white truncate">KAPALI</div>
+        </div>
+      </button>
+
+      <button id="handBtn" onclick="toggleHandRaise()" class="footer-ctrl-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 border-2 border-amber-300 text-slate-950 py-2 sm:py-2.5 px-1 sm:px-3 rounded-2xl shadow-xl shadow-amber-500/20 transition font-black min-w-0">
+        <div id="handIconBox" class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-slate-950 flex items-center justify-center text-amber-400 text-xs sm:text-lg shrink-0">
+          <i id="handIcon" class="fa-solid fa-hand"></i>
+        </div>
+        <div class="text-center sm:text-left min-w-0">
+          <div class="text-[9px] sm:text-xs text-amber-950 font-bold leading-tight hidden sm:block">Soru Sor</div>
+          <div id="handStatusText" class="text-[9.5px] sm:text-sm font-black text-slate-950 truncate">Söz İste</div>
+        </div>
+      </button>
+
+      <button id="chatFooterBtn" onclick="toggleChatPanel()" class="footer-ctrl-btn relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border-2 border-slate-600 text-white py-2 sm:py-2.5 px-1 sm:px-3 rounded-2xl shadow-lg transition min-w-0">
+        <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-slate-700 flex items-center justify-center text-amber-400 text-xs sm:text-lg shrink-0">
+          <i class="fa-solid fa-comments"></i>
+        </div>
+        <div class="text-center sm:text-left min-w-0">
+          <div class="text-[9px] sm:text-xs text-slate-400 font-semibold leading-tight hidden sm:block">Yazışma</div>
+          <div class="text-[9.5px] sm:text-sm font-black text-white truncate">Sohbet</div>
+        </div>
+        <span id="chatBadge" class="hidden absolute top-1 right-1 bg-rose-600 text-white text-[9px] sm:text-[10px] min-w-[16px] sm:min-w-[18px] h-4 sm:h-[18px] px-1 rounded-full flex items-center justify-center font-black animate-bounce shadow">0</span>
+      </button>
+
+      <button onclick="leaveMeeting()" class="footer-ctrl-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 bg-red-600 hover:bg-red-500 active:scale-95 border-2 border-red-400 text-white py-2 sm:py-2.5 px-1 sm:px-3.5 rounded-2xl shadow-lg transition min-w-0" title="Toplantıdan Ayrıl">
+        <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-red-700/80 flex items-center justify-center text-white text-xs sm:text-base shrink-0 sm:hidden">
+          <i class="fa-solid fa-phone-slash"></i>
+        </div>
+        <i class="fa-solid fa-phone-slash text-xs sm:text-base hidden sm:inline-block shrink-0"></i>
+        <div class="text-center sm:text-left min-w-0">
+          <div class="text-[9px] sm:text-xs text-red-200 font-semibold leading-tight hidden sm:block">Görüşme</div>
+          <span class="text-[9.5px] sm:text-sm font-black truncate">Ayrıl</span>
+        </div>
+      </button>
+
+      <button onclick="openMediaDeviceSettingsModal()" class="footer-ctrl-btn hidden md:flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 border-2 border-slate-600 text-slate-300 py-2 sm:py-2.5 px-2.5 rounded-xl sm:rounded-2xl shadow-lg transition shrink-0" title="Kamera ve Mikrofon Donanım Seçimi">
+        <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-indigo-400 text-sm shrink-0">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <div class="text-left min-w-0">
+          <div class="text-xs text-slate-400 font-semibold leading-tight">Aygıt</div>
+          <div class="text-xs font-black text-indigo-300">Cihazlar</div>
+        </div>
+      </button>
+
+      <button onclick="openVirtualBgModal()" class="footer-ctrl-btn hidden md:flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 border-2 border-slate-600 text-slate-300 py-2 sm:py-2.5 px-2.5 rounded-xl sm:rounded-2xl shadow-lg transition shrink-0" title="Kamera Sanal Arka Planı ve Temaları">
+        <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-amber-400 text-sm shrink-0">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+        <div class="text-left min-w-0">
+          <div class="text-xs text-slate-400 font-semibold leading-tight">Arka Plan</div>
+          <div class="text-xs font-black text-amber-300">Temalar</div>
+        </div>
+      </button>
+    </div>
+  </footer>
+  </div>
+
+  <!-- MODALLAR -->
+  <div id="deviceConfirmModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-emerald-500 rounded-3xl p-5 sm:p-8 max-w-sm w-full shadow-2xl text-center max-h-[92dvh] overflow-y-auto">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-2xl sm:text-3xl mx-auto mb-3 sm:mb-4">
+        <i id="deviceModalIcon" class="fa-solid fa-video"></i>
+      </div>
+      <h3 class="text-base sm:text-xl font-black text-white mb-2" id="deviceModalTitle">Yayın İzni Onayı</h3>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed" id="deviceModalDesc">Cihazınızı açmak üzeresiniz. Canlı yayına iletilmesini onaylıyor musunuz?</p>
+      <div class="flex items-center gap-2 sm:gap-3 mb-3">
+        <button onclick="closeDeviceConfirmModal(false)" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm">Vazgeç</button>
+        <button onclick="closeDeviceConfirmModal(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm shadow-lg shadow-emerald-950">İzin Ver & Aç</button>
+      </div>
+      <div class="pt-2.5 border-t border-slate-800">
+        <button type="button" onclick="openMediaDeviceSettingsModal()" class="w-full text-indigo-400 hover:text-indigo-300 active:scale-95 text-xs font-bold py-2 px-3 rounded-lg bg-indigo-950/50 hover:bg-indigo-900/50 border border-indigo-700/50 flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Kamera / Mikrofon Cihazını Değiştir &amp; Test Et</span>
+        </button>
+        <p class="text-[10px] text-slate-400 mt-1.5 leading-tight">Windows telefonunuza bağlanıyorsa buradan doğrudan bilgisayar kamerasını seçebilirsiniz.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="deviceSettingsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border-2 border-indigo-500 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl flex flex-col max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600/30 text-indigo-400 border border-indigo-500/50 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white">Kamera ve Mikrofon Ayarları</h3>
+            <p class="text-[11px] text-slate-400">Cihazınızı seçin ve canlı olarak test edin</p>
+          </div>
+        </div>
+        <button onclick="closeMediaDeviceSettingsModal()" class="text-slate-400 hover:text-white p-1 text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="relative bg-black rounded-2xl overflow-hidden border border-slate-700 h-44 sm:h-52 mb-4 shrink-0 flex items-center justify-center">
+        <video id="modalLivePreviewVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div class="absolute bottom-2 left-2 bg-slate-950/80 backdrop-blur px-2 py-0.5 rounded-md text-[10px] text-emerald-400 font-bold border border-emerald-500/40 flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Canlı Önizleme</span>
+        </div>
+      </div>
+      <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 mb-4 shrink-0">
+        <div class="flex items-center justify-between text-xs mb-1.5 font-bold">
+          <span class="text-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-microphone-lines text-emerald-400"></i>
+            <span>Mikrofon Ses Düzeyi Testi:</span>
+          </span>
+          <span id="modalAudioMeterStatus" class="text-[10px] text-slate-400">Konuşarak test ediniz...</span>
+        </div>
+        <div class="w-full bg-slate-900 h-3 rounded-full overflow-hidden border border-slate-700 p-0.5">
+          <div id="modalAudioMeterBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 rounded-full transition-all duration-75" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="mb-3.5 text-left shrink-0">
+        <label class="text-xs font-bold text-slate-300 block mb-1">
+          <i class="fa-solid fa-video text-indigo-400 mr-1"></i> Kamera Seçimi:
+        </label>
+        <select id="modalVideoSource" onchange="startDeviceTestPreview()" class="w-full bg-slate-950 border-2 border-slate-700 text-white px-3 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-indigo-500">
+          <option value="">Cihazlar taranıyor...</option>
+        </select>
+      </div>
+      <div class="mb-5 text-left shrink-0">
+        <label class="text-xs font-bold text-slate-300 block mb-1">
+          <i class="fa-solid fa-microphone text-indigo-400 mr-1"></i> Mikrofon Seçimi:
+        </label>
+        <select id="modalAudioSource" onchange="startDeviceTestPreview()" class="w-full bg-slate-950 border-2 border-slate-700 text-white px-3 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-indigo-500">
+          <option value="">Cihazlar taranıyor...</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="closeMediaDeviceSettingsModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-3 rounded-xl text-xs sm:text-sm">Kapat</button>
+        <button onclick="applySelectedMediaDevices()" class="flex-[2] bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black py-3 rounded-xl text-xs sm:text-sm shadow-xl shadow-indigo-950 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Bu Cihazları Seç ve Kullan</span>
+        </button>
+      </div>
+      <div class="mt-3 pt-3 border-t border-slate-800 shrink-0">
+        <button type="button" onclick="openVirtualBgModal()" class="w-full text-indigo-300 hover:text-white active:scale-95 text-xs font-bold py-2.5 px-3 rounded-xl bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-700/60 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+          <span>Kamera Sanal Arka Planını Değiştir (Temalar)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="virtualBgModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border-2 border-indigo-500 rounded-3xl p-5 sm:p-7 max-w-lg w-full shadow-2xl flex flex-col max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600/30 text-amber-400 border border-indigo-500/50 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div class="text-left">
+            <h3 class="text-base sm:text-lg font-black text-white">Kamera Arka Planı</h3>
+            <p class="text-[11px] text-slate-400">Arka plan görünümünü seçin</p>
+          </div>
+        </div>
+        <button onclick="closeVirtualBgModal()" class="text-slate-400 hover:text-white p-1 text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="virtualBgPreviewContainer" class="relative bg-black rounded-2xl overflow-hidden border-2 border-slate-700 h-48 sm:h-56 mb-4 shrink-0 flex items-center justify-center transition-all duration-300">
+        <video id="virtualBgPreviewVideo" autoplay playsinline muted class="w-full h-full object-cover relative z-10"></video>
+        <canvas id="virtualBgPreviewCanvas" class="hidden w-full h-full object-cover relative z-15"></canvas>
+        <div id="virtualBgPreviewBackdrop" class="absolute inset-0 z-0 bg-slate-950"></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 shrink-0" id="virtualBgOptionsGrid">
+        <button type="button" onclick="selectVirtualBackground('original')" id="bgOpt-original" class="bg-slate-950 hover:bg-slate-800 border-2 border-indigo-500 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl bg-slate-800 group-hover:bg-slate-700 flex items-center justify-center text-slate-300 mb-1.5 border border-slate-700 text-base">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Doğal Kamera</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Filtresiz görüntü</span>
+        </button>
+        <button type="button" onclick="selectVirtualBackground('blur')" id="bgOpt-blur" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl bg-indigo-950/70 group-hover:bg-indigo-900/80 flex items-center justify-center text-indigo-300 mb-1.5 border border-indigo-600/50 text-base">
+            <i class="fa-solid fa-eye-slash"></i>
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Bulanık Oda</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Odayı gizler</span>
+        </button>
+        <button type="button" onclick="selectVirtualBackground('kizilay')" id="bgOpt-kizilay" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-red-500/40 bg-slate-900">
+            <img src="backgrounds/kizilay.jpg" alt="Kızılay Kriz Masası" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Kızılay Kriz Masası</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Koordinasyon üssü</span>
+        </button>
+        <button type="button" onclick="selectVirtualBackground('classroom')" id="bgOpt-classroom" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-blue-500/40 bg-slate-900">
+            <img src="backgrounds/classroom.jpg" alt="Eğitim Amfisi" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Eğitim Amfisi</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Konferans salonu</span>
+        </button>
+        <button type="button" onclick="selectVirtualBackground('library')" id="bgOpt-library" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-amber-500/40 bg-slate-900">
+            <img src="backgrounds/library.jpg" alt="Tıp Kütüphanesi" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Tıp Kütüphanesi</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Akademik arşiv</span>
+        </button>
+        <button type="button" onclick="selectVirtualBackground('sahra')" id="bgOpt-sahra" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-emerald-500/40 bg-slate-900">
+            <img src="backgrounds/sahra.jpg" alt="Sahra Çadırı" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Sahra Çadırı</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Arama kurtarma</span>
+        </button>
+        <button type="button" onclick="selectVirtualBackground('firstaid')" id="bgOpt-firstaid" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-teal-500/40 bg-slate-900">
+            <img src="backgrounds/firstaid.jpg" alt="İlk Yardım Merkezi" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">İlk Yardım Salonu</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Uygulama kliniği</span>
+        </button>
+        <button type="button" onclick="selectVirtualBackground('studio')" id="bgOpt-studio" class="bg-slate-950 hover:bg-slate-800 border-2 border-slate-700 p-2 rounded-2xl flex flex-col items-center text-center transition active:scale-95 group">
+          <div class="w-full h-14 rounded-xl overflow-hidden mb-1.5 border border-slate-500/40 bg-slate-900">
+            <img src="backgrounds/studio.jpg" alt="Sade Modern Ofis" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+          </div>
+          <span class="text-[11px] font-black text-white leading-tight">Modern Çalışma</span>
+          <span class="text-[9px] text-slate-400 leading-tight mt-0.5">Sade &amp; düzenli oda</span>
+        </button>
+      </div>
+      <div id="bgOpt-custom" onclick="if(customVirtualBgDataUrl) selectVirtualBackground('custom')" class="mb-4 p-2.5 bg-slate-950 rounded-2xl border-2 border-slate-800 flex items-center justify-between gap-2.5 cursor-pointer transition">
+        <div class="flex items-center gap-2.5 min-w-0 text-left">
+          <div class="w-10 h-10 rounded-xl bg-purple-950/70 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 overflow-hidden">
+            <img id="customVirtualBgThumb" class="hidden w-full h-full object-cover" alt="Özel Arka Plan">
+            <i id="customVirtualBgIcon" class="fa-solid fa-image"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="text-xs font-black text-white block truncate">Özel Arka Plan Görseli</span>
+            <span id="customVirtualBgSubLabel" class="text-[10px] text-slate-400 block truncate">Galerinizden veya bilgisayarınızdan resim seçin</span>
+          </div>
+        </div>
+        <label onclick="event.stopPropagation()" class="shrink-0 cursor-pointer bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-white font-bold text-[11px] px-3 py-2 rounded-xl border border-indigo-500/50 transition shadow">
+          <span>Resim Seç</span>
+          <input type="file" id="customVirtualBgInput" class="hidden" accept="image/*" onchange="handleCustomVirtualBgUpload(event)">
+        </label>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button onclick="closeVirtualBgModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-3 rounded-xl text-xs sm:text-sm">Vazgeç</button>
+        <button onclick="applySelectedVirtualBackground()" class="flex-[2] bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 text-white font-black py-3 rounded-xl text-xs sm:text-sm shadow-xl shadow-indigo-950 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Arka Planı Uygula</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="allParticipantsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-emerald-500/80 rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl flex flex-col max-h-[88dvh]">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div class="text-left">
+            <h3 class="text-base sm:text-lg font-black text-white">Odadaki Katılımcılar</h3>
+            <p id="allParticipantsSubtitle" class="text-[11px] text-emerald-400 font-semibold">Canlı Sınıf Bağlantısı Aktif</p>
+          </div>
+        </div>
+        <button onclick="closeAllParticipantsModal()" class="text-slate-400 hover:text-white bg-slate-800 p-1.5 px-2.5 rounded-xl text-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="allParticipantsModalList" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs"></div>
+      <div class="pt-3 mt-3 border-t border-slate-800 flex items-center justify-end shrink-0">
+        <button onclick="closeAllParticipantsModal()" class="w-full bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DERSİ BİTİR MODALI -->
+  <div id="endLessonConfirmModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-red-600 rounded-3xl p-5 sm:p-8 max-w-sm w-full shadow-2xl text-center max-h-[92dvh] overflow-y-auto">
+      <div class="w-16 h-16 rounded-2xl bg-red-600/20 text-red-400 border border-red-500/40 flex items-center justify-center text-3xl mx-auto mb-3 sm:mb-4 shadow-xl shadow-red-950">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-lg sm:text-xl font-black text-white mb-2">Dersi Bitirmek İstiyor Musunuz?</h3>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
+        Bu işlemi onaylarsanız canlı ders ve tüm oturum sonlandırılacaktır.
+        <br><br>
+        <strong class="text-amber-400">Tüm veriler sıfırlanacak ve sistem ilk açılış durumuna geri dönecektir.</strong>
+      </p>
+      <div class="flex items-center gap-2.5">
+        <button onclick="closeEndLessonModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-3 rounded-xl text-xs sm:text-sm">Vazgeç</button>
+        <button onclick="confirmAndEndLesson()" class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-black py-3 rounded-xl text-xs sm:text-sm shadow-xl shadow-red-950 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-power-off"></i>
+          <span>Evet, Dersi Bitir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ŞİFRE DOĞRULAMA MODALI -->
+  <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-indigo-500 rounded-3xl p-5 sm:p-8 max-w-sm w-full shadow-2xl text-center max-h-[92dvh] overflow-y-auto">
+      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-600/30 text-indigo-400 border border-indigo-500/50 flex items-center justify-center text-xl sm:text-2xl mx-auto mb-3 sm:mb-4">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 class="text-base sm:text-lg font-black text-white mb-1" id="modalTitle">Güvenlik Doğrulaması</h3>
+      <p class="text-xs text-slate-400 mb-4" id="modalDesc">Devam etmek için yetkili şifresini giriniz:</p>
+      <input type="password" id="modalPasswordInput" placeholder="Şifrenizi giriniz..." class="w-full bg-slate-950 border-2 border-slate-700 text-white px-4 py-3 rounded-xl text-center text-sm font-bold tracking-wider mb-4 focus:outline-none focus:border-indigo-500 shadow-inner" onkeydown="if(event.key==='Enter') confirmPasswordModal()">
+      <div class="flex items-center gap-2">
+        <button onclick="closePasswordModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-2.5 rounded-xl text-xs sm:text-sm">Vazgeç</button>
+        <button onclick="confirmPasswordModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-indigo-900/50">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DERS ŞİFRESİ OLUŞTURMA EKRANI -->
+  <div id="classCodeModal" class="hidden fixed inset-0 bg-slate-950/98 backdrop-blur-xl z-50 flex flex-col justify-between overflow-y-auto">
+    <div class="bg-[#03254A]/95 border-b border-[#75A7CA]/25 px-4 sm:px-8 py-3.5 flex items-center justify-between shrink-0 shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-white p-0.5 flex items-center justify-center shadow-lg ring-2 ring-[#75A7CA]/50 overflow-hidden shrink-0">
+          <img src="tagep-logo.png" alt="TAGEP" class="w-full h-full object-contain rounded-full">
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+            <span>Ders Şifresi Oluşturma Ekranı</span>
+            <span class="text-[10px] bg-[#0074C8]/25 text-[#A9CDE6] border border-[#0074C8]/50 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">Yetkili İşlemi</span>
+          </h2>
+          <p class="text-xs text-[#75A7CA]">TAGEP • Canlı Eğitim Oturum Anahtarı</p>
+        </div>
+      </div>
+      <button onclick="closeClassCodeModal()" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span class="hidden sm:inline">Derse Dön</span>
+      </button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div class="bg-slate-900 border-2 border-amber-500/80 rounded-3xl p-6 sm:p-10 max-w-xl w-full shadow-2xl text-center relative overflow-hidden">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-tr from-amber-500/30 to-amber-600/10 text-amber-400 border-2 border-amber-500/40 flex items-center justify-center text-3xl sm:text-4xl mx-auto mb-4 shadow-xl shadow-amber-500/20">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-black text-white mb-2">Canlı Ders Oturum Şifresini Belirleyin</h3>
+        <p class="text-xs sm:text-sm text-slate-300 mb-6 max-w-md mx-auto leading-relaxed">
+          Katılımcıların sisteme bağlanabilmesi için gereken ders kodunu belirleyiniz. Bu kod oturum süresince kilitlenir ve katılımcı bağlantısına entegre edilir.
+        </p>
+
+        <div class="bg-slate-950 border-2 border-amber-500/60 rounded-2xl p-4 sm:p-5 mb-5 shadow-inner">
+          <label class="text-[11px] font-black uppercase tracking-wider text-amber-400 block mb-2 text-left flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved"></i> Aktif Ders Giriş Kodu:
+          </label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="classCodeGeneratedInput" class="flex-1 min-w-0 bg-slate-900 border-2 border-slate-700 text-amber-300 px-4 py-3 sm:py-4 rounded-xl text-center text-xl sm:text-3xl font-black tracking-widest font-mono uppercase focus:outline-none focus:border-amber-400 shadow-inner" placeholder="AFET-XXXX" oninput="updateClassCodeLinkPreview()" onkeydown="if(event.key==='Enter') confirmAndLockClassCode()">
+            <button type="button" onclick="generateRandomClassCode()" class="shrink-0 h-12 sm:h-16 px-4 bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-400 rounded-xl border border-slate-700 shadow flex items-center justify-center gap-2 font-black text-xs sm:text-sm transition" title="Rastgele Kod Üret">
+              <i class="fa-solid fa-dice text-lg sm:text-xl"></i>
+              <span class="hidden sm:inline">Yeni Kod</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-6 text-left space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-link text-indigo-400"></i> Katılımcı Doğrudan Katılım Linki:
+            </span>
+            <span class="text-[10px] text-emerald-400 font-bold bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">Otomatik Hazırlanır</span>
+          </div>
+          <div id="classCodeLinkPreview" class="text-xs font-mono text-indigo-300 break-all bg-slate-900 p-2.5 rounded-xl border border-slate-800 select-all">https://...#code=AFET-XXXX</div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-1.5 pt-1">
+            <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
+            <span>Şifreyi onayladığınızda WhatsApp paylaşımı katılımcı bağlantısıyla otomatik aktif olacaktır.</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
+          <button onclick="closeClassCodeModal()" class="w-full sm:flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-3 sm:py-3.5 px-4 rounded-xl text-xs sm:text-sm border border-slate-700 transition">Vazgeç &amp; Geri Dön</button>
+          <button onclick="confirmAndLockClassCode()" class="w-full sm:flex-[2] bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-slate-950 font-black py-3 sm:py-3.5 px-6 rounded-xl text-xs sm:text-sm shadow-xl shadow-amber-500/25 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check text-base"></i>
+            <span>Şifreyi Onayla ve Dersi Başlat</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 text-center text-xs text-[#75A7CA] border-t border-[#75A7CA]/20 bg-[#021329]/85 shrink-0">
+      TAGEP • Türkiye Afet Gönüllüleri Eğitim Platformu • Oturum Şifresi Güvenlik Protokolü
+    </div>
+  </div>
+
+  <!-- KİŞİSEL SIRALAMA MODALI -->
+  <div id="myRankModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl p-5 sm:p-8 max-w-sm w-full shadow-2xl text-center relative overflow-y-auto max-h-[92dvh]">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 text-white flex items-center justify-center text-2xl sm:text-3xl mx-auto mb-3 shadow-xl shadow-amber-500/30">
+        <i class="fa-solid fa-medal"></i>
+      </div>
+      <h3 class="text-lg sm:text-xl font-black text-white mb-0.5 truncate" id="myRankUserTitle">Katılımcı</h3>
+      <p class="text-xs text-amber-300 font-bold mb-4">Kişisel Başarı ve Sıralama Karneniz</p>
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 sm:p-4 mb-5 space-y-2.5 text-left text-xs">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+          <span class="text-slate-400 font-medium">Genel Sıralamanız:</span>
+          <span id="myRankPositionBadge" class="text-xs sm:text-sm font-black text-amber-400 bg-amber-500/20 px-2 sm:px-2.5 py-0.5 rounded-lg border border-amber-500/40 truncate">1. Sıradasınız</span>
+        </div>
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+          <span class="text-slate-400 font-medium">Toplam Puan:</span>
+          <span id="myRankScoreBadge" class="text-xs sm:text-sm font-black text-white">100 Puan</span>
+        </div>
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+          <span class="text-slate-400 font-medium">Doğru / Yanlış:</span>
+          <span id="myRankAnswersBadge" class="font-bold text-slate-200"><span class="text-emerald-400">3 D</span> / <span class="text-rose-400">0 Y</span></span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Başarı Yüzdesi:</span>
+          <span id="myRankPercentBadge" class="font-black text-emerald-400 text-xs sm:text-sm">%100</span>
+        </div>
+      </div>
+      <button onclick="closeMyRankModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs sm:text-sm shadow-lg shadow-amber-500/20">Tamam, Tabloya Dön</button>
+    </div>
+  </div>
+
+  <!-- TEST EKLEME / DÜZENLEME MODALI -->
+  <div id="quizEditorModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border-2 border-purple-500/70 rounded-3xl p-4 sm:p-7 max-w-2xl w-full shadow-2xl flex flex-col max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-file-circle-question text-purple-400 text-xl"></i>
+          <h3 class="font-black text-white text-base sm:text-lg">Canlı Test / Soru Formatı Editörü</h3>
+        </div>
+        <button onclick="toggleQuizEditorModal()" class="text-slate-400 hover:text-white p-1 text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 bg-slate-950 p-3 rounded-2xl border border-slate-800 shrink-0">
+        <div>
+          <label class="text-[11px] font-bold text-slate-300 block mb-1">
+            <i class="fa-solid fa-user-pen text-purple-400 mr-1"></i> Soruları Hazırlayan (Eğitmen / Kurum):
+          </label>
+          <input type="text" id="quizAuthorInput" placeholder="Adınız Soyadınız veya Kurum" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-xl text-xs font-bold focus:outline-none focus:border-purple-500">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-300 block mb-1">
+            <i class="fa-solid fa-stopwatch text-amber-400 mr-1"></i> Soru Başına Süre (Test Ayarları):
+          </label>
+          <select id="quizTimerSelect" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-xl text-xs font-bold focus:outline-none focus:border-purple-500">
+            <option value="20">20 Saniye</option>
+            <option value="25">25 Saniye</option>
+            <option value="30" selected>30 Saniye</option>
+            <option value="40">40 Saniye</option>
+            <option value="50">50 Saniye</option>
+            <option value="60">60 Saniye</option>
+            <option value="75">75 Saniye</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-2 shrink-0">Aşağıdaki formata göre sorularınızı yapıştırabilirsiniz. Sistem soruları ve koyu yazılacak soru kökünü otomatik tanır:</p>
+      <textarea id="quizRawTextInput" rows="8" class="w-full bg-slate-950 border border-slate-700 text-slate-200 font-mono text-xs p-3 rounded-xl focus:outline-none focus:border-purple-500 resize-none min-h-[140px] leading-relaxed shrink-0"></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800 mt-3 shrink-0">
+        <button onclick="loadSampleQuizQuestions()" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Örnek Afet Sorularını Doldur
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleQuizEditorModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 px-4 rounded-xl text-xs">Kapat</button>
+          <button onclick="saveAndParseQuestions()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-5 rounded-xl text-xs shadow-lg shadow-purple-950">Kaydet &amp; Sahneye Yükle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTİ GÖNDER MODALI -->
+  <div id="quizLaunchModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border-2 border-emerald-500/80 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl flex flex-col text-center relative overflow-y-auto max-h-[92dvh]">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-2xl sm:text-3xl mx-auto mb-3 shadow-lg shadow-emerald-950">
+        <i class="fa-solid fa-paper-plane"></i>
+      </div>
+      <h3 class="text-lg sm:text-xl font-black text-white mb-1">Değerlendirme Testini Gönder</h3>
+      <p class="text-xs text-slate-300 mb-4 leading-relaxed">Test katılımcıların ekranına canlı olarak aktarılacaktır. Her soru için tanınacak yanıt süresini seçiniz:</p>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 mb-4 flex items-center justify-between text-xs text-left">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-indigo-400 text-base"></i>
+          <div>
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Toplam Soru</div>
+            <div id="launchModalQuestionCount" class="font-black text-white text-sm">3 Soru Hazır</div>
+          </div>
+        </div>
+        <button onclick="closeQuizLaunchModal(); toggleQuizEditorModal();" class="text-indigo-400 hover:text-indigo-300 text-[11px] font-bold flex items-center gap-1 bg-slate-900 border border-slate-700 px-2.5 py-1.5 rounded-lg active:scale-95 transition">
+          <i class="fa-solid fa-pen-to-square"></i> Düzenle
+        </button>
+      </div>
+
+      <div class="mb-5 text-left">
+        <label class="text-xs font-black text-amber-400 flex items-center gap-1.5 mb-2">
+          <i class="fa-solid fa-stopwatch text-amber-400"></i> Soru Başına Yanıt Süresi:
+        </label>
+        <div class="grid grid-cols-4 gap-2 mb-2" id="quizDurationButtonsGroup">
+          <button type="button" onclick="selectLaunchDuration(20)" class="quiz-dur-btn py-2 px-1 rounded-xl text-xs font-black border transition border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500" data-duration="20">20 sn</button>
+          <button type="button" onclick="selectLaunchDuration(25)" class="quiz-dur-btn py-2 px-1 rounded-xl text-xs font-black border transition border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500" data-duration="25">25 sn</button>
+          <button type="button" onclick="selectLaunchDuration(30)" class="quiz-dur-btn py-2 px-1 rounded-xl text-xs font-black border transition border-emerald-500 bg-emerald-600 text-white shadow-lg shadow-emerald-950" data-duration="30">30 sn</button>
+          <button type="button" onclick="selectLaunchDuration(40)" class="quiz-dur-btn py-2 px-1 rounded-xl text-xs font-black border transition border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500" data-duration="40">40 sn</button>
+          <button type="button" onclick="selectLaunchDuration(50)" class="quiz-dur-btn py-2 px-1 rounded-xl text-xs font-black border transition border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500" data-duration="50">50 sn</button>
+          <button type="button" onclick="selectLaunchDuration(60)" class="quiz-dur-btn py-2 px-1 rounded-xl text-xs font-black border transition border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500" data-duration="60">60 sn</button>
+          <button type="button" onclick="selectLaunchDuration(75)" class="quiz-dur-btn py-2 px-1 rounded-xl text-xs font-black border transition border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500" data-duration="75">75 sn</button>
+        </div>
+        <p class="text-[11px] text-slate-400">Seçilen süre bitiminde doğru cevap ve açıklaması katılımcılara otomatik gösterilecektir.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="closeQuizLaunchModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl text-xs sm:text-sm">Vazgeç</button>
+        <button onclick="confirmAndLaunchQuiz()" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white font-black py-3 rounded-xl text-xs sm:text-sm shadow-xl shadow-emerald-950 flex items-center justify-center gap-2">
+          <span>Testi Başlat</span>
+          <i class="fa-solid fa-play text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="remoteAudioContainer" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;overflow:hidden;"></div>
+  <video id="localRelayCaptureVideo" autoplay playsinline muted style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-9999px;top:0;"></video>
+
+  <div id="toast" class="fixed top-14 sm:top-16 left-1/2 -translate-x-1/2 bg-slate-900 border-2 border-amber-500 text-white px-4 py-2.5 rounded-xl shadow-2xl font-bold text-xs sm:text-sm hidden z-50 flex items-center gap-2">
+    <i class="fa-solid fa-circle-info text-amber-400"></i>
+    <span id="toastMsg">Bildirim</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
