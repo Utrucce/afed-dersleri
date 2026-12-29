@@ -2043,7 +2043,8 @@ function renderClassroomPresenceUI() {
     if (stripName) {
       stripName.textContent = activeInstructor.name + (activeInstructor.isSelf ? " (Siz)" : "");
     }
-    const instHasVideo = activeInstructor.isCamOn || activeInstructor.isScreenSharing;
+    const instHideSelfShare = activeInstructor.isSelf && activeInstructor.isScreenSharing;
+    const instHasVideo = (activeInstructor.isCamOn || activeInstructor.isScreenSharing) && !instHideSelfShare;
     const instStream = activeInstructor.isSelf
       ? getLocalDisplayStream()
       : remoteVideoStreams.get(activeInstructor.peerId);
@@ -2168,16 +2169,16 @@ function renderClassroomPresenceUI() {
       const stEl = card.querySelector('.strip-peer-status');
 
       const pWantsVideo = p.isCamOn || p.isScreenSharing;
+      const hideSelfShareMedia = p.isSelf && p.isScreenSharing;
       if (mediaBox) {
-        const sizeCls = pWantsVideo ? 'w-12 h-9 sm:w-14 sm:h-10' : 'w-8 h-8 sm:w-10 sm:h-10';
-        mediaBox.className = `strip-peer-media relative ${sizeCls} rounded-lg border flex items-center justify-center font-black text-xs shrink-0 overflow-hidden transition-all ${p.isSelf ? 'bg-[#042852] border-[#0074C8]/80 text-[#A9CDE6]' : 'bg-[#073363] border-[#75A7CA]/40 text-slate-200'}`;
+        mediaBox.className = `strip-peer-media relative w-9 h-9 sm:w-10 sm:h-10 aspect-square rounded-lg border flex items-center justify-center font-black text-xs shrink-0 overflow-hidden transition-all ${p.isSelf ? 'bg-[#042852] border-[#0074C8]/80 text-[#A9CDE6]' : 'bg-[#073363] border-[#75A7CA]/40 text-slate-200'}`;
       }
       if (avEl) avEl.textContent = initial;
       if (nameEl) nameEl.textContent = p.name;
       if (selfEl) selfEl.classList.toggle('hidden', !p.isSelf);
       if (handEl) handEl.classList.toggle('hidden', !p.isHandRaised);
       const pStream = p.isSelf ? getLocalDisplayStream() : remoteVideoStreams.get(p.peerId);
-      const pHasTrack = pWantsVideo && pStream && hasLiveVideoTrack(pStream);
+      const pHasTrack = pWantsVideo && !hideSelfShareMedia && pStream && hasLiveVideoTrack(pStream);
       const pEntry = p.isSelf ? null : peerRtcMap.get(p.peerId);
       const pRtcReady = p.isSelf || Boolean(pEntry && pEntry.receivingRtcVideo) || Boolean(svEl && svEl.videoWidth > 0);
 
@@ -2234,6 +2235,33 @@ function renderClassroomPresenceUI() {
   }
 }
 
+function computeSquareTileSize(availW, availH, count) {
+  const w = Math.max(200, availW);
+  const h = Math.max(160, availH);
+  const gap = window.innerWidth >= 640 ? 14 : 10;
+  let bestSize = 0;
+  const maxCols = Math.min(4, Math.max(1, count));
+  for (let cols = 1; cols <= maxCols; cols++) {
+    const rows = Math.ceil(count / cols);
+    const cellW = Math.floor((w - gap * (cols - 1)) / cols);
+    const cellH = Math.floor((h - gap * (rows - 1)) / rows);
+    const fitSide = Math.min(cellW, cellH);
+    if (fitSide > bestSize) {
+      bestSize = fitSide;
+    }
+  }
+  const maxCap = count === 1 ? 440 : (count === 2 ? 390 : 340);
+  const minFloor = count <= 2 ? 150 : 132;
+  let overflow = false;
+  let side = bestSize;
+  if (side < minFloor) {
+    side = Math.min(minFloor, Math.max(115, w - 8));
+    overflow = true;
+  }
+  side = Math.min(maxCap, Math.max(115, Math.floor(side)));
+  return { side, overflow };
+}
+
 function renderMainVideoGrid(allPeople) {
   const grid = document.getElementById('liveParticipantsGrid');
   if (!grid) return;
@@ -2254,22 +2282,15 @@ function renderMainVideoGrid(allPeople) {
       ? allPeople.filter(p => p.isInstructor || p.isSelf || p.isSpeaking || p.isCamOn || p.isScreenSharing)
       : allPeople);
 
-  // Dinamik ızgara sütun sayısı (Ekran paylaşımında tek tam sahne, 1 kişiyse tek kart, 2+ kişiyse çoklu sütun)
   const count = visiblePeople.length;
-  const someoneSpotlit = screenSharer || visiblePeople.find(p =>
-    (spotlightPeerId && p.peerId === spotlightPeerId) ||
-    p.isScreenSharing ||
-    (p.isInstructor && p.isCamOn && count > 1)
-  );
+  const stageW = mainStage && mainStage.clientWidth > 0 ? mainStage.clientWidth - (window.innerWidth >= 640 ? 32 : 20) : (window.innerWidth - 32);
+  const stageH = mainStage && mainStage.clientHeight > 0 ? mainStage.clientHeight - (window.innerWidth >= 640 ? 32 : 20) : (window.innerHeight * 0.55);
+  const squareMetrics = screenSharer ? { side: 0, overflow: false } : computeSquareTileSize(stageW, stageH, Math.max(1, count));
 
   if (screenSharer) {
-    grid.className = "flex-1 grid grid-cols-1 gap-0 min-h-[210px] h-full";
-  } else if (count <= 1) {
-    grid.className = "flex-1 grid grid-cols-1 gap-3 min-h-[210px]";
-  } else if (count === 2 && !someoneSpotlit) {
-    grid.className = "flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 auto-rows-[minmax(185px,1fr)] min-h-[210px]";
+    grid.className = "flex-1 flex items-center justify-center min-h-[210px] h-full w-full";
   } else {
-    grid.className = "flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 auto-rows-[minmax(185px,1fr)] min-h-[210px]";
+    grid.className = `flex-1 w-full min-h-full flex flex-wrap items-center justify-center ${squareMetrics.overflow ? 'content-start' : 'content-center'} gap-2.5 sm:gap-3.5`;
   }
 
   const validTileIds = new Set(visiblePeople.map(p => `stage-tile-${p.peerId}`));
@@ -2284,8 +2305,8 @@ function renderMainVideoGrid(allPeople) {
       tile = document.createElement('div');
       tile.id = tileId;
       tile.innerHTML = `
-        <video autoplay playsinline muted class="tile-video hidden absolute inset-0 w-full h-full object-contain bg-black"></video>
-        <img class="tile-snapshot hidden absolute inset-0 w-full h-full object-contain bg-black" alt="Canlı Görüntü">
+        <video autoplay playsinline muted class="tile-video hidden absolute inset-0 w-full h-full object-cover bg-black"></video>
+        <img class="tile-snapshot hidden absolute inset-0 w-full h-full object-cover bg-black" alt="Canlı Görüntü">
         <div class="tile-avatar-wrap relative z-10 w-full max-w-full flex flex-col items-center justify-center text-center px-3 pt-8 pb-11 select-none min-w-0">
           <div class="tile-avatar-circle w-12 h-12 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl flex items-center justify-center text-xl sm:text-3xl font-black mb-1.5 shadow-xl border-2 shrink-0"></div>
           <div class="tile-subtitle text-[10.5px] sm:text-xs font-semibold truncate max-w-full px-2"></div>
@@ -2307,20 +2328,30 @@ function renderMainVideoGrid(allPeople) {
 
     const wantsVideo = p.isCamOn || p.isScreenSharing;
     const isScreenOnlyMode = Boolean(screenSharer && p.isScreenSharing);
-    const isSpotlit = someoneSpotlit && someoneSpotlit.peerId === p.peerId && count > 1;
-    // Kamera kapalıyken sanal arka plan kesinlikle gözükmez (yalnızca kamera açıkken uygulanır)
+    const isSelfScreenPreviewSuppressed = Boolean(isScreenOnlyMode && p.isSelf);
+    const isSpotlit = Boolean(spotlightPeerId && spotlightPeerId === p.peerId && count > 1);
     const bgThemeCls = isScreenOnlyMode ? 'bg-slate-950' : (wantsVideo ? `bg-theme-${p.virtualBg || 'original'}` : 'bg-theme-original');
     const ringCls = isScreenOnlyMode
       ? 'border-[#0074C8]/80'
-      : (p.isSpeaking && p.isMicOn
-        ? 'border-emerald-400 ring-2 ring-emerald-400/60'
-        : (p.isHandRaised ? 'border-amber-400 ring-2 ring-amber-400/50' : (p.isInstructor ? 'border-[#0074C8]/80' : 'border-slate-800')));
-    const spanCls = isScreenOnlyMode
-      ? 'h-full min-h-[240px]'
-      : (isSpotlit ? 'sm:col-span-2 lg:col-span-2 min-h-[225px] sm:min-h-[340px]' : 'min-h-[185px] sm:min-h-[210px]');
+      : (isSpotlit
+        ? 'border-amber-400 ring-2 ring-amber-400/70'
+        : (p.isSpeaking && p.isMicOn
+          ? 'border-emerald-400 ring-2 ring-emerald-400/60'
+          : (p.isHandRaised ? 'border-amber-400 ring-2 ring-amber-400/50' : (p.isInstructor ? 'border-[#0074C8]/80' : 'border-slate-800'))));
 
-    tile.className = `relative rounded-2xl border-2 ${ringCls} ${bgThemeCls} ${spanCls} overflow-hidden flex items-center justify-center shadow-xl ${isScreenOnlyMode ? '' : 'cursor-pointer'} transition-all duration-200`;
-    if (wantsVideo && p.isSelf && p.virtualBg === 'custom' && customVirtualBgDataUrl) {
+    if (isScreenOnlyMode) {
+      tile.style.width = '';
+      tile.style.height = '';
+      tile.style.flex = '';
+      tile.className = `relative rounded-2xl border-2 ${ringCls} ${bgThemeCls} w-full h-full min-h-[240px] overflow-hidden flex items-center justify-center shadow-xl transition-all duration-200`;
+    } else {
+      tile.style.width = `${squareMetrics.side}px`;
+      tile.style.height = `${squareMetrics.side}px`;
+      tile.style.flex = '0 0 auto';
+      tile.className = `participant-square-tile relative rounded-2xl border-2 ${ringCls} ${bgThemeCls} overflow-hidden flex items-center justify-center shadow-xl cursor-pointer transition-all duration-200`;
+    }
+
+    if (wantsVideo && !isScreenOnlyMode && p.isSelf && p.virtualBg === 'custom' && customVirtualBgDataUrl) {
       tile.style.backgroundImage = `url(${customVirtualBgDataUrl})`;
       tile.style.backgroundSize = 'cover';
       tile.style.backgroundPosition = 'center';
@@ -2337,11 +2368,17 @@ function renderMainVideoGrid(allPeople) {
     const bottomBar = tile.querySelector('.tile-bottom-bar');
 
     const stream = p.isSelf ? getLocalDisplayStream() : remoteVideoStreams.get(p.peerId);
-    const hasTrack = wantsVideo && stream && hasLiveVideoTrack(stream);
+    const hasTrack = wantsVideo && !isSelfScreenPreviewSuppressed && stream && hasLiveVideoTrack(stream);
     const peerEntry = p.isSelf ? null : peerRtcMap.get(p.peerId);
     const rtcDecoded = p.isSelf || Boolean(peerEntry && peerEntry.receivingRtcVideo) || (vidEl.videoWidth > 0 && vidEl.readyState >= 2);
 
-    if (hasTrack) {
+    if (isSelfScreenPreviewSuppressed) {
+      // İç içe sonsuz ayna penceresini önlemek için paylaşanın kendi ekranında yansımayı gizle
+      vidEl.classList.add('hidden');
+      if (vidEl.srcObject) vidEl.srcObject = null;
+      snapEl.classList.add('hidden');
+      avatarWrap.classList.remove('hidden');
+    } else if (hasTrack) {
       if (vidEl.srcObject !== stream) {
         vidEl.srcObject = stream;
         vidEl.play().catch(() => {});
@@ -2352,7 +2389,6 @@ function renderMainVideoGrid(allPeople) {
         snapEl.classList.add('hidden');
         avatarWrap.classList.add('hidden');
       } else if (!p.isSelf && p.snapshotDataUrl) {
-        // WebRTC ilk kareyi çözene veya CGNAT arkasındayken canlı röle karesini göster
         vidEl.classList.add('hidden');
         snapEl.src = p.snapshotDataUrl;
         snapEl.style.objectFit = p.isScreenSharing ? 'contain' : 'cover';
@@ -2377,14 +2413,21 @@ function renderMainVideoGrid(allPeople) {
     }
 
     const initial = String(p.name || 'K').trim().charAt(0).toUpperCase() || 'K';
-    avatarCircle.className = p.isInstructor
-      ? 'tile-avatar-circle w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-indigo-950/90 border-2 border-indigo-400 text-indigo-200 flex items-center justify-center text-xl sm:text-3xl font-black mb-1.5 shadow-xl shrink-0'
-      : 'tile-avatar-circle w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-slate-900/90 border-2 border-slate-700 text-slate-200 flex items-center justify-center text-lg sm:text-2xl font-black mb-1.5 shadow-xl shrink-0';
-    avatarCircle.textContent = initial;
-    subEl.className = `tile-subtitle text-[10.5px] sm:text-xs font-semibold truncate max-w-full px-2 ${p.isSpeaking && p.isMicOn ? 'text-emerald-400' : 'text-slate-400'}`;
-    subEl.textContent = p.isSpeaking && p.isMicOn
-      ? 'Şu an konuşuyor...'
-      : (p.isInstructor ? 'Eğitmen / Moderatör' : 'Katılımcı • Bağlı');
+    if (isSelfScreenPreviewSuppressed) {
+      avatarCircle.className = 'tile-avatar-circle w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-emerald-950/90 border-2 border-emerald-400 text-emerald-300 flex items-center justify-center text-3xl sm:text-4xl font-black mb-3 shadow-xl shrink-0 animate-pulse';
+      avatarCircle.innerHTML = '<i class="fa-solid fa-display"></i>';
+      subEl.className = 'tile-subtitle text-xs sm:text-base font-black text-emerald-300 max-w-md px-3 whitespace-normal leading-relaxed';
+      subEl.textContent = 'Ekranınız katılımcılara canlı paylaşılıyor. İç içe görüntü oluşmaması için kendi önizlemeniz gizlendi.';
+    } else {
+      avatarCircle.className = p.isInstructor
+        ? 'tile-avatar-circle w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-indigo-950/90 border-2 border-indigo-400 text-indigo-200 flex items-center justify-center text-xl sm:text-3xl font-black mb-1.5 shadow-xl shrink-0'
+        : 'tile-avatar-circle w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-slate-900/90 border-2 border-slate-700 text-slate-200 flex items-center justify-center text-lg sm:text-2xl font-black mb-1.5 shadow-xl shrink-0';
+      avatarCircle.textContent = initial;
+      subEl.className = `tile-subtitle text-[10.5px] sm:text-xs font-semibold truncate max-w-full px-2 ${p.isSpeaking && p.isMicOn ? 'text-emerald-400' : 'text-slate-400'}`;
+      subEl.textContent = p.isSpeaking && p.isMicOn
+        ? 'Şu an konuşuyor...'
+        : (p.isInstructor ? 'Eğitmen / Moderatör' : 'Katılımcı • Bağlı');
+    }
 
     topBadges.innerHTML = `
       <div class="flex items-center gap-1.5 min-w-0">
@@ -3762,6 +3805,14 @@ function syncDocActionButtonsState(hasDoc) {
   }
   if (uploadShort) {
     uploadShort.textContent = hasDoc ? 'Yeni' : 'Yükle';
+  }
+  if (!hasDoc) {
+    const floatNav = document.getElementById('docFloatingPageNav');
+    const tbPrev = document.getElementById('docToolbarPrevBtn');
+    const tbNext = document.getElementById('docToolbarNextBtn');
+    if (floatNav) floatNav.classList.add('hidden');
+    if (tbPrev) { tbPrev.classList.add('hidden'); tbPrev.classList.remove('flex'); }
+    if (tbNext) { tbNext.classList.add('hidden'); tbNext.classList.remove('flex'); }
   }
 }
 
@@ -5376,6 +5427,14 @@ async function handleFileUpload(event) {
     openPowerPointPresentation(file);
     event.target.value = "";
     return;
+  } else if (file.name.match(/\.docx$/i) || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+    await openDocxDocumentPresentation(file, presenter);
+    event.target.value = "";
+    return;
+  } else if (file.name.match(/\.(txt|md|csv|log|rtf)$/i) || file.type.startsWith('text/')) {
+    await openTextDocumentPresentation(file, presenter);
+    event.target.value = "";
+    return;
   } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
     await openPdfPresentation(file, fileUrl, presenter);
   } else if (file.type.startsWith('video/') || file.name.match(/\.(mp4|webm|ogg|mov)$/i)) {
@@ -5626,17 +5685,99 @@ function requestDocSlidesFromRoom(docId, preferredIndex = 0) {
   });
 }
 
+async function openDocxDocumentPresentation(file, presenter) {
+  const pptxWrapper = document.getElementById('docPptxWrapper');
+  const titleText = document.getElementById('pptxTitleText');
+  if (pptxWrapper) pptxWrapper.classList.remove('hidden');
+  if (titleText) titleText.innerText = file.name;
+  try {
+    if (!window.JSZip) throw new Error("JSZip yok");
+    const zip = await JSZip.loadAsync(file);
+    const docXml = zip.files['word/document.xml'];
+    if (!docXml) throw new Error("Word içeriği bulunamadı");
+    const xmlText = await docXml.async('string');
+    const xmlDoc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    const pNodes = Array.from(xmlDoc.getElementsByTagName('*')).filter(n => n.localName === 'p');
+    const allLines = [];
+    pNodes.forEach(pNode => {
+      const texts = Array.from(pNode.getElementsByTagName('*')).filter(n => n.localName === 't').map(t => t.textContent || '');
+      const joined = texts.join('').trim();
+      if (joined) allLines.push(joined);
+    });
+    buildPaginatedTextDocSlides(file.name, presenter, allLines);
+  } catch (err) {
+    const genericCard = document.getElementById('docGenericCard');
+    if (pptxWrapper) pptxWrapper.classList.add('hidden');
+    document.getElementById('genericDocName').innerText = file.name;
+    if (genericCard) genericCard.classList.remove('hidden');
+    showToast("Word belgesi çalışma masasına yerleştirildi.");
+  }
+}
+
+async function openTextDocumentPresentation(file, presenter) {
+  const pptxWrapper = document.getElementById('docPptxWrapper');
+  const titleText = document.getElementById('pptxTitleText');
+  if (pptxWrapper) pptxWrapper.classList.remove('hidden');
+  if (titleText) titleText.innerText = file.name;
+  const raw = await file.text();
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  buildPaginatedTextDocSlides(file.name, presenter, lines);
+}
+
+function buildPaginatedTextDocSlides(fileName, presenter, lines) {
+  const safeLines = (Array.isArray(lines) && lines.length > 0) ? lines : ["(Belgede görüntülenecek metin bulunamadı)"];
+  const linesPerPage = 7;
+  const slides = [];
+  for (let i = 0; i < safeLines.length; i += linesPerPage) {
+    const pageNo = Math.floor(i / linesPerPage) + 1;
+    slides.push({
+      slideNumber: pageNo,
+      title: `${fileName} • Sayfa ${pageNo}`,
+      paragraphs: safeLines.slice(i, i + linesPerPage),
+      images: []
+    });
+  }
+  pptxParsedSlides = slides;
+  currentPptxSlideIndex = 0;
+  docDrawHistory = [];
+  renderPptxSlide(0);
+  if (isInstructor) {
+    const docId = createDocId();
+    activeSyncedDocState = {
+      docId,
+      docType: 'pptx',
+      fileName,
+      presenterName: presenter || 'Eğitmen',
+      slides,
+      slideIndex: 0
+    };
+    saveDocStateCache(activeSyncedDocState);
+    publishRoomBroadcast({ action: 'DOC_META', docMeta: buildDocMetaFromState(activeSyncedDocState) });
+    sendDocContentToTarget(null, docId, 0);
+  }
+  switchMainView('doc');
+  resetDocView();
+  setTimeout(() => { fitDocToViewport(); resizeAnnotationCanvas(); }, 200);
+  showToast(`Belge sayfalara ayrıldı (${slides.length} Sayfa) ve sınıfa yansıtıldı.`);
+}
+
 async function openPdfPresentation(file, fileUrl, presenter) {
   const pdfFrame = document.getElementById('docPdfFrame');
   if (window.pdfjsLib) {
     try {
       showToast("PDF sayfaları hazırlanıyor ve sınıfa aktarılıyor...");
       const buf = await file.arrayBuffer();
+      const docOpts = {
+        data: buf,
+        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/'
+      };
       let pdf = null;
       try {
-        pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        pdf = await window.pdfjsLib.getDocument(docOpts).promise;
       } catch (workerErr) {
-        pdf = await window.pdfjsLib.getDocument({ data: buf, disableWorker: true, isEvalSupported: false }).promise;
+        pdf = await window.pdfjsLib.getDocument({ ...docOpts, disableWorker: true, isEvalSupported: false }).promise;
       }
       const totalPages = Math.min(pdf.numPages, 35);
       const parsedSlides = [];
@@ -5982,15 +6123,41 @@ function renderPptxSlide(index) {
   if (counter) counter.innerText = `${index + 1} / ${pptxParsedSlides.length}`;
   if (footerPage) footerPage.innerText = `Slayt ${index + 1}`;
 
-  // Yalnızca eğitmen sayfa değiştirebilir; katılımcılarda Önceki/Sonraki tuşları tamamen gizlenir
+  // Yalnızca eğitmen sayfa değiştirebilir; katılımcılarda Önceki/Sonraki tuşları gizlenir
+  const atStart = index <= 0;
+  const atEnd = index >= pptxParsedSlides.length - 1;
   if (prevBtn) {
     prevBtn.classList.toggle('hidden', !isInstructor);
-    prevBtn.disabled = !isInstructor || index === 0;
+    prevBtn.disabled = !isInstructor || atStart;
   }
   if (nextBtn) {
     nextBtn.classList.toggle('hidden', !isInstructor);
-    nextBtn.disabled = !isInstructor || index === pptxParsedSlides.length - 1;
+    nextBtn.disabled = !isInstructor || atEnd;
   }
+
+  const tbPrev = document.getElementById('docToolbarPrevBtn');
+  const tbNext = document.getElementById('docToolbarNextBtn');
+  const floatNav = document.getElementById('docFloatingPageNav');
+  const floatPrev = document.getElementById('docFloatPrevBtn');
+  const floatNext = document.getElementById('docFloatNextBtn');
+  const floatCounter = document.getElementById('docFloatPageCounter');
+
+  if (tbPrev) {
+    tbPrev.classList.toggle('hidden', !isInstructor);
+    tbPrev.classList.toggle('flex', Boolean(isInstructor));
+    tbPrev.disabled = !isInstructor || atStart;
+  }
+  if (tbNext) {
+    tbNext.classList.toggle('hidden', !isInstructor);
+    tbNext.classList.toggle('flex', Boolean(isInstructor));
+    tbNext.disabled = !isInstructor || atEnd;
+  }
+  if (floatNav) {
+    floatNav.classList.toggle('hidden', !isInstructor);
+  }
+  if (floatPrev) floatPrev.disabled = !isInstructor || atStart;
+  if (floatNext) floatNext.disabled = !isInstructor || atEnd;
+  if (floatCounter) floatCounter.innerText = `${index + 1} / ${pptxParsedSlides.length}`;
 
   const paras = Array.isArray(slide.paragraphs) ? slide.paragraphs : [];
   const imgs = Array.isArray(slide.images) ? slide.images : [];
@@ -6373,8 +6540,24 @@ function setDocTool(tool) {
   }
 }
 
+function clampDocPan() {
+  if (docScale <= 1.01) {
+    docScale = 1.0;
+    docPosX = 0;
+    docPosY = 0;
+    return;
+  }
+  const vp = document.getElementById('docViewport');
+  const vw = vp ? vp.clientWidth : window.innerWidth;
+  const vh = vp ? vp.clientHeight : window.innerHeight;
+  const maxPanX = Math.max(0, (vw * (docScale - 1)) / 2);
+  const maxPanY = Math.max(0, (vh * (docScale - 1)) / 2);
+  docPosX = Math.min(maxPanX, Math.max(-maxPanX, docPosX));
+  docPosY = Math.min(maxPanY, Math.max(-maxPanY, docPosY));
+}
+
 function zoomDoc(delta) {
-  docScale = Math.min(Math.max(0.3, docScale + delta), 3.0);
+  docScale = Math.min(Math.max(1.0, docScale + delta), 4.0);
   applyDocTransform();
 }
 
@@ -6421,7 +6604,6 @@ function fitDocToViewport() {
   }
 
   if (pptxWrap && !pptxWrap.classList.contains('hidden')) {
-    // İç çerçeve olmadan yan panellere kadar uzanan tam dış pencere alanı
     const targetW = availW;
     const targetH = availH;
     pptxWrap.style.width = targetW + 'px';
@@ -6429,7 +6611,6 @@ function fitDocToViewport() {
     pptxWrap.style.maxHeight = availH + 'px';
     pptxWrap.style.height = targetH + 'px';
 
-    // Slayt görseli varsa yalnızca üstteki mini şeridi düşüp tam genişlik ve yükseklikte göster
     const imgsBox = document.getElementById('pptxSlideImages');
     if (imgsBox && !imgsBox.classList.contains('hidden')) {
       const headerBar = document.getElementById('pptxHeaderBar');
@@ -6468,10 +6649,19 @@ function resetDocView() {
 }
 
 function applyDocTransform() {
+  clampDocPan();
   const layer = document.getElementById('docTransformLayer');
-  docPosX = 0;
-  docPosY = 0;
-  if (layer) layer.style.transform = `translate(0px, 0px) scale(${docScale})`;
+  if (layer) {
+    layer.style.transform = `translate(${docPosX.toFixed(1)}px, ${docPosY.toFixed(1)}px) scale(${docScale.toFixed(3)})`;
+  }
+  const zoomPill = document.getElementById('docZoomResetPill');
+  const zoomBadge = document.getElementById('docZoomLevelBadge');
+  if (zoomPill) {
+    zoomPill.classList.toggle('hidden', docScale <= 1.02);
+  }
+  if (zoomBadge) {
+    zoomBadge.innerText = `%${Math.round(docScale * 100)}`;
+  }
 }
 
 function getEventPoint(e) {
@@ -6484,17 +6674,139 @@ function getEventPoint(e) {
   return { x: e.clientX, y: e.clientY };
 }
 
-// Sunum sabitlenir; elle kaydırılıp taşınamaz
-function startPan() {
-  isPanning = false;
+// Yalnızca Kullanıcının Kendi Ekranında İki Parmak Yakınlaştırma (Pinch-to-Zoom) ve Yakınken Kaydırma
+let isPinchingDoc = false;
+let pinchStartDist = 0;
+let pinchStartScale = 1.0;
+let pinchStartPosX = 0;
+let pinchStartPosY = 0;
+let pinchStartMidX = 0;
+let pinchStartMidY = 0;
+let lastDocTapTime = 0;
+
+function getTouchPairMetrics(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return {
+    dist: Math.hypot(dx, dy),
+    midX: (touches[0].clientX + touches[1].clientX) / 2,
+    midY: (touches[0].clientY + touches[1].clientY) / 2
+  };
 }
 
-function doPan() {
-  isPanning = false;
-}
+function initDocPinchZoomGestures() {
+  const vp = document.getElementById('docViewport');
+  const layer = document.getElementById('docTransformLayer');
+  if (!vp || !layer || vp.dataset.pinchBound === '1') return;
+  vp.dataset.pinchBound = '1';
 
-function endPan() {
-  isPanning = false;
+  vp.addEventListener('touchstart', (e) => {
+    if (layer.classList.contains('hidden')) return;
+    if (e.touches.length === 2) {
+      isPinchingDoc = true;
+      isPanning = false;
+      layer.classList.add('is-gesturing');
+      const m = getTouchPairMetrics(e.touches);
+      pinchStartDist = Math.max(10, m.dist);
+      pinchStartScale = docScale;
+      pinchStartPosX = docPosX;
+      pinchStartPosY = docPosY;
+      pinchStartMidX = m.midX;
+      pinchStartMidY = m.midY;
+      if (e.cancelable) e.preventDefault();
+    } else if (e.touches.length === 1 && docTool === 'pan') {
+      const now = Date.now();
+      if (now - lastDocTapTime < 280) {
+        lastDocTapTime = 0;
+        if (docScale > 1.05) {
+          resetDocView();
+        } else {
+          docScale = 2.0;
+          applyDocTransform();
+        }
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      lastDocTapTime = now;
+      if (docScale > 1.02) {
+        isPanning = true;
+        layer.classList.add('is-gesturing');
+        panStartX = e.touches[0].clientX - docPosX;
+        panStartY = e.touches[0].clientY - docPosY;
+      }
+    }
+  }, { passive: false });
+
+  vp.addEventListener('touchmove', (e) => {
+    if (layer.classList.contains('hidden')) return;
+    if (isPinchingDoc && e.touches.length === 2) {
+      if (e.cancelable) e.preventDefault();
+      const m = getTouchPairMetrics(e.touches);
+      const nextScale = Math.min(4.0, Math.max(1.0, pinchStartScale * (m.dist / pinchStartDist)));
+      const rect = vp.getBoundingClientRect();
+      const vpCenterX = rect.left + rect.width / 2;
+      const vpCenterY = rect.top + rect.height / 2;
+      const offsetX = pinchStartMidX - vpCenterX;
+      const offsetY = pinchStartMidY - vpCenterY;
+      const ratio = nextScale / pinchStartScale;
+      docScale = nextScale;
+      docPosX = (m.midX - vpCenterX) - (offsetX - pinchStartPosX) * ratio;
+      docPosY = (m.midY - vpCenterY) - (offsetY - pinchStartPosY) * ratio;
+      applyDocTransform();
+    } else if (isPanning && e.touches.length === 1 && docScale > 1.02 && docTool === 'pan') {
+      if (e.cancelable) e.preventDefault();
+      docPosX = e.touches[0].clientX - panStartX;
+      docPosY = e.touches[0].clientY - panStartY;
+      applyDocTransform();
+    }
+  }, { passive: false });
+
+  const endTouchGesture = (e) => {
+    if (e.touches && e.touches.length === 1 && isPinchingDoc) {
+      isPinchingDoc = false;
+      if (docScale > 1.02 && docTool === 'pan') {
+        isPanning = true;
+        panStartX = e.touches[0].clientX - docPosX;
+        panStartY = e.touches[0].clientY - docPosY;
+      }
+      return;
+    }
+    isPinchingDoc = false;
+    isPanning = false;
+    layer.classList.remove('is-gesturing');
+  };
+  vp.addEventListener('touchend', endTouchGesture);
+  vp.addEventListener('touchcancel', endTouchGesture);
+
+  // Masaüstü fare ile sürükleme (yalnızca yakınlaştırılmışken kendi ekranında)
+  vp.addEventListener('mousedown', (e) => {
+    if (layer.classList.contains('hidden') || docTool !== 'pan' || docScale <= 1.02) return;
+    if (e.target && e.target.closest('button')) return;
+    isPanning = true;
+    layer.classList.add('is-gesturing');
+    panStartX = e.clientX - docPosX;
+    panStartY = e.clientY - docPosY;
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning || docTool !== 'pan' || docScale <= 1.02) return;
+    docPosX = e.clientX - panStartX;
+    docPosY = e.clientY - panStartY;
+    applyDocTransform();
+  });
+  window.addEventListener('mouseup', () => {
+    if (isPanning) {
+      isPanning = false;
+      layer.classList.remove('is-gesturing');
+    }
+  });
+
+  // Trackpad / Fare tekerleği ile kendi ekranında yakınlaştır-uzaklaştır
+  vp.addEventListener('wheel', (e) => {
+    if (layer.classList.contains('hidden') || currentMainView !== 'doc') return;
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.14 : -0.14;
+    zoomDoc(step);
+  }, { passive: false });
 }
 
 // Çizim & İşaretleme (Canvas - Fare ve Dokunmatik Ekran Uyumlu)
@@ -6557,23 +6869,27 @@ function drawSegmentOnCanvas(nx1, ny1, nx2, ny2, tool, color) {
 }
 
 function beginCanvasDraw(e) {
-  if (docTool === 'pan') return;
+  if (docTool === 'pan' || (e.touches && e.touches.length >= 2)) return;
   if (e.cancelable && e.touches) e.preventDefault();
   resizeAnnotationCanvas();
   isDrawing = true;
   const pt = getEventPoint(e);
   const rect = canvas.getBoundingClientRect();
-  lastX = (pt.x - rect.left) / docScale;
-  lastY = (pt.y - rect.top) / docScale;
+  const scaleX = rect.width > 0 ? (canvas.width / rect.width) : (1 / docScale);
+  const scaleY = rect.height > 0 ? (canvas.height / rect.height) : (1 / docScale);
+  lastX = (pt.x - rect.left) * scaleX;
+  lastY = (pt.y - rect.top) * scaleY;
 }
 
 function moveCanvasDraw(e) {
-  if (!isDrawing || docTool === 'pan') return;
+  if (!isDrawing || docTool === 'pan' || (e.touches && e.touches.length >= 2)) return;
   if (e.cancelable && e.touches) e.preventDefault();
   const pt = getEventPoint(e);
   const rect = canvas.getBoundingClientRect();
-  const currentX = (pt.x - rect.left) / docScale;
-  const currentY = (pt.y - rect.top) / docScale;
+  const scaleX = rect.width > 0 ? (canvas.width / rect.width) : (1 / docScale);
+  const scaleY = rect.height > 0 ? (canvas.height / rect.height) : (1 / docScale);
+  const currentX = (pt.x - rect.left) * scaleX;
+  const currentY = (pt.y - rect.top) * scaleY;
   const strokeColor = document.getElementById('drawColor').value;
 
   ctx.beginPath();
@@ -7214,10 +7530,20 @@ async function toggleScreenShare() {
   }
 
   try {
-    localScreenStream = await navigator.mediaDevices.getDisplayMedia({
-      video: true,
-      audio: true
-    });
+    try {
+      localScreenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: { cursor: 'always' },
+        audio: true,
+        selfBrowserSurface: 'exclude',
+        surfaceSwitching: 'include',
+        monitorTypeSurfaces: 'include'
+      });
+    } catch (constraintErr) {
+      localScreenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: true
+      });
+    }
     isScreenSharing = true;
 
     const vTrack = localScreenStream.getVideoTracks()[0];
@@ -7475,6 +7801,7 @@ window.addEventListener('load', () => {
   }
   quizQuestions = parseQuestionsFromRawText(defaultQuizRawTemplate);
   resizeAnnotationCanvas();
+  initDocPinchZoomGestures();
   initClassCodeFromUrlOrStorage();
   updateDocToolbarPermissions();
   preloadPresetBackgrounds();
@@ -7489,10 +7816,18 @@ window.addEventListener('load', () => {
       });
       ro.observe(vpEl);
     }
+    const stageEl = document.getElementById('mainCameraStage');
+    if (stageEl) {
+      const stageRo = new ResizeObserver(() => {
+        if (hasJoinedMeeting && currentMainView === 'video') renderClassroomPresenceUI();
+      });
+      stageRo.observe(stageEl);
+    }
   }
 });
 
 window.addEventListener('resize', () => {
   if (currentMainView === 'doc') fitDocToViewport();
+  if (hasJoinedMeeting && currentMainView === 'video') renderClassroomPresenceUI();
   resizeAnnotationCanvas();
 });

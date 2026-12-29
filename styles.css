@@ -601,3 +601,35 @@ body.presentation-focus-mode #docPdfFrame {
   pointer-events: none;
   animation: confettiDrift 2.6s ease-out forwards;
 }
+
+.participant-square-tile {
+  aspect-ratio: 1 / 1;
+}
+
+#docViewport {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+#docTransformLayer.is-gesturing {
+  transition: none !important;
+}
+
+body.presentation-focus-mode #docToolbarPrevBtn,
+body.presentation-focus-mode #docToolbarNextBtn {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  padding: 0 !important;
+  justify-content: center !important;
+}
+body.presentation-focus-mode #docToolbarPrevBtn span,
+body.presentation-focus-mode #docToolbarNextBtn span {
+  display: none !important;
+}
+@media (max-width: 767px) and (orientation: portrait), (max-width: 639px) {
+  body.presentation-focus-mode #docToolbarPrevBtn,
+  body.presentation-focus-mode #docToolbarNextBtn {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+}

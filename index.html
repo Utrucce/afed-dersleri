@@ -99,7 +99,7 @@
   </div>
 
   <!-- AKTİF KAMERALAR VE KONUŞMACI ŞERİDİ -->
-  <div id="cameraStripBar" class="bg-slate-900/90 border-b border-slate-800 px-2.5 sm:px-3 py-1.5 flex items-center justify-between shrink-0 z-20 gap-2 overflow-hidden">
+  <div id="cameraStripBar" class="bg-slate-900/90 border-b border-slate-800 px-2.5 sm:px-3 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 z-20 gap-1.5 sm:gap-2 overflow-hidden">
     <div class="flex-1 min-w-0 flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 no-scrollbar" id="cameraStripList">
       <div id="instructorCameraCard" class="hidden relative bg-slate-950 border-2 border-indigo-500 rounded-xl px-2 sm:px-2.5 py-1 flex items-center gap-2 shadow-md shrink-0 max-w-[185px] sm:max-w-[240px]">
         <div class="relative w-8 h-8 sm:w-11 sm:h-11 rounded-lg bg-indigo-950 border border-indigo-400 flex items-center justify-center text-indigo-300 font-black text-xs shrink-0 overflow-hidden">
@@ -144,10 +144,9 @@
         <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
         <span class="hidden sm:inline">Arka Plan</span>
       </button>
-      <button id="filterSpeakerOnlyBtn" onclick="toggleSpeakerOnlyFilter()" class="min-h-[34px] flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Görünümü eğitmen ve konuşanla sınırla">
-        <i class="fa-solid fa-bullseye text-amber-400 text-xs"></i>
-        <span id="filterSpeakerLabel" class="hidden sm:inline">Sadece Eğitmen / Konuşan</span>
-        <span class="sm:hidden font-bold">Filtre</span>
+      <button id="filterSpeakerOnlyBtn" onclick="toggleSpeakerOnlyFilter()" class="min-h-[34px] flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition shrink-0 whitespace-nowrap" title="Görünümü eğitmen ve konuşanla sınırla">
+        <i class="fa-solid fa-bullseye text-amber-400 text-xs shrink-0"></i>
+        <span id="filterSpeakerLabel" class="whitespace-nowrap">Sadece Eğitmen / Konuşan</span>
       </button>
     </div>
   </div>
@@ -224,7 +223,13 @@
           </div>
         </div>
 
-        <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-0" style="touch-action: manipulation;">
+        <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-0" style="touch-action: none;">
+          <!-- Yalnızca Kendi Ekranında Yakınlaştırma Göstergesi & Sıfırlama -->
+          <button type="button" id="docZoomResetPill" onclick="resetDocView()" class="hidden absolute top-2.5 right-2.5 z-30 bg-slate-900/90 hover:bg-slate-800 border border-[#75A7CA]/50 text-white text-[11px] font-black px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-md transition active:scale-95" title="Yakınlaştırmayı Sıfırla">
+            <i class="fa-solid fa-magnifying-glass-minus text-amber-300"></i>
+            <span id="docZoomLevelBadge">%100</span>
+            <span class="text-[#75A7CA]">• Sıfırla</span>
+          </button>
           <div id="emptyUploadPrompt" class="flex flex-col items-center justify-center p-6 text-center max-w-md bg-slate-900/90 border border-slate-700 rounded-3xl shadow-2xl m-3 z-10">
             <div class="w-16 h-16 rounded-3xl bg-slate-800 border border-slate-700 flex items-center justify-center text-3xl text-[#75A7CA] mb-3 shadow-lg">
               <i class="fa-solid fa-chalkboard-user"></i>
