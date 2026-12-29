@@ -183,7 +183,7 @@
         padding-right: 0.65rem !important;
       }
       header h1 {
-        font-size: 0.82rem !important;
+        font-size: 0.72rem !important;
       }
       #mainFooterBar.footer-quiz-mode {
         flex-direction: column !important;
@@ -620,82 +620,97 @@
     </div>
   </div>
 
-  <!-- Üst Bilgi Barı: En Sol Köşede TAGEP Logosu, Canlı Katılımcı Sayısı, Ders Şifresi Al, WhatsApp ve Eğitmen / Moderatör Masası -->
+  <!-- Üst Bilgi Barı: En Sol Köşede TAGEP Logosu & Tek Satır Açılımı, Canlı Katılımcı Sayısı, WhatsApp ve Eğitmen / Moderatör Masası -->
   <header class="bg-[#03254A] border-b border-[#75A7CA]/25 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 shrink-0 shadow-md z-30 select-none">
-    <div class="flex items-center gap-2 min-w-0">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
       <!-- En Sol Köşe TAGEP Logosu -->
       <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white p-0.5 flex items-center justify-center shadow-lg ring-2 ring-[#75A7CA]/60 shrink-0 overflow-hidden">
         <img src="tagep-logo.png" alt="TAGEP" class="w-full h-full object-contain rounded-full">
       </div>
+      <div class="min-w-0 flex-1">
+        <h1 class="text-xs sm:text-sm md:text-base 2xl:text-xl font-black tracking-tight text-white whitespace-nowrap truncate leading-none">
+          <span class="text-[#75A7CA]">TAGEP</span>
+          <span class="text-[#75A7CA]/60 mx-1">•</span>
+          <span>Türkiye Afet Gönüllüleri Eğitim Platformu</span>
+        </h1>
+      </div>
     </div>
 
     <!-- Üst Menü Sağ Taraf (Ferah Buton Aralığı) -->
-    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <!-- Görünüm Değiştirici (MASAÜSTÜ & TABLETTE ÜST BARDA, MOBİLDE ALT ŞERİTTE) -->
-      <div id="viewSwitcherContainer" class="hidden items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700 shrink-0">
+      <div id="viewSwitcherContainer" class="hidden items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700 shrink-0">
         <button id="viewVideoBtn" onclick="switchMainView('video')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow" title="Kamera Görünümü">
           <i class="fa-solid fa-video text-xs"></i>
           <span>Kamera</span>
         </button>
         <button id="viewDocBtn" onclick="switchMainView('doc')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" title="Sunum & Belge Görünümü">
           <i class="fa-solid fa-file-powerpoint text-amber-400 text-xs"></i>
-          <span>Sunum & Belge</span>
+          <span>Sunum</span>
         </button>
         <button id="viewQuizBtn" onclick="switchMainView('quiz')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" title="Değerlendirme Testi Görünümü">
           <i class="fa-solid fa-file-circle-question text-purple-400 text-xs"></i>
           <span>Test</span>
         </button>
+        <button id="headerScreenShareBtn" onclick="toggleScreenShare()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-200 hover:text-white bg-[#0074C8]/30 hover:bg-[#0074C8] border border-[#75A7CA]/35" title="Ekranımı Paylaş (Yalnızca Eğitmen)">
+          <i class="fa-solid fa-desktop text-[#75A7CA] text-xs"></i>
+          <span id="headerScreenShareText">Ekran Paylaş</span>
+        </button>
       </div>
 
       <!-- HERKESE AÇIK CANLI BAĞLANTI & KATILIMCI LİSTESİ BUTONU -->
-      <button id="onlineParticipantsHeaderBtn" onclick="openAllParticipantsModal()" class="shrink-0 min-h-[36px] flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-700 transition shadow" title="Odadaki Katılımcıları Gör">
+      <button id="onlineParticipantsHeaderBtn" onclick="openAllParticipantsModal()" class="shrink-0 min-h-[36px] flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition shadow" title="Odadaki Katılımcıları Gör">
         <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
         <i class="fa-solid fa-users text-emerald-400 text-xs"></i>
         <span id="headerOnlineCountText" class="font-black text-xs">1</span>
-        <span class="hidden sm:inline text-slate-300 text-xs">Kişi</span>
+        <span class="hidden xl:inline text-slate-300 text-xs">Kişi</span>
       </button>
 
       <!-- DERS ŞİFRESİ OLUŞTUR BUTONU -->
       <button id="getClassCodeBtn" onclick="openClassCodeSetupModal()" class="shrink-0 min-h-[36px] whitespace-nowrap flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-2.5 sm:px-3 py-1.5 rounded-xl transition border border-amber-300 shadow-lg shadow-amber-500/20 active:scale-95 animate-pulse" title="Ders Şifresi Oluştur">
         <i class="fa-solid fa-key shrink-0 text-xs"></i>
-        <span class="hidden sm:inline">Ders Şifresi Oluştur</span>
-        <span class="sm:hidden">Şifre</span>
+        <span class="hidden xl:inline">Ders Şifresi Oluştur</span>
+        <span class="xl:hidden">Şifre</span>
       </button>
 
       <!-- WhatsApp Davet Butonu -->
-      <button id="whatsappShareBtn" onclick="shareWhatsApp()" class="shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-xl transition shadow-md shadow-emerald-950" title="WhatsApp ile Davet Et">
+      <button id="whatsappShareBtn" onclick="shareWhatsApp()" class="shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl transition shadow-md shadow-emerald-950" title="WhatsApp ile Davet Et">
         <i class="fa-brands fa-whatsapp text-sm sm:text-base"></i>
-        <span class="hidden sm:inline">Davet Et</span>
+        <span class="hidden xl:inline">Davet Et</span>
       </button>
 
       <!-- Dersi Bitir Butonu (MASAÜSTÜ/TABLETTE GÖRÜNÜR, MOBİLDE EĞİTMEN MASASINDADIR) -->
-      <button id="headerEndLessonBtn" onclick="requestEndLessonModal()" class="hidden shrink-0 min-h-[36px] items-center gap-1.5 bg-red-700 hover:bg-red-600 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-xl transition border border-red-500/50 shadow-md" title="Canlı Dersi Tamamen Bitir">
+      <button id="headerEndLessonBtn" onclick="requestEndLessonModal()" class="hidden shrink-0 min-w-[36px] min-h-[36px] items-center justify-center gap-1.5 bg-red-700 hover:bg-red-600 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl transition border border-red-500/50 shadow-md" title="Canlı Dersi Tamamen Bitir">
         <i class="fa-solid fa-power-off text-xs sm:text-sm text-red-200"></i>
-        <span class="hidden lg:inline">Dersi Bitir</span>
+        <span class="hidden 2xl:inline">Dersi Bitir</span>
       </button>
 
       <!-- Eğitmen / Moderatör Masası Geçişi -->
       <button id="roleToggleBtn" onclick="requestInstructorAccess()" class="shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-xl transition border border-indigo-500/50 shadow-md" title="Eğitmen / Moderatör Masası">
         <i class="fa-solid fa-chalkboard-user text-xs sm:text-sm"></i>
-        <span id="roleLabel" class="hidden md:inline">Eğitmen / Moderatör Masası</span>
+        <span id="roleLabel" class="hidden md:inline">Eğitmen Masası</span>
         <span class="hidden sm:inline md:hidden">Eğitmen</span>
       </button>
     </div>
   </header>
 
   <!-- MOBİL EĞİTMEN GÖRÜNÜM SEÇİCİ ŞERİDİ (SADECE MOBİLDE EĞİTMEN MODUNDA GÖRÜNÜR, TUŞLAR BİRBİRİNE DEĞMEZ) -->
-  <div id="mobileInstructorViewBar" class="hidden bg-slate-900 border-b border-slate-800 px-3 py-1.5 grid grid-cols-3 gap-2 shrink-0 z-25 md:hidden">
-    <button id="mobViewVideoBtn" onclick="switchMainView('video')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow flex items-center justify-center gap-1.5">
+  <div id="mobileInstructorViewBar" class="hidden bg-slate-900 border-b border-slate-800 px-3 py-1.5 grid grid-cols-4 gap-1.5 shrink-0 z-25 md:hidden">
+    <button id="mobViewVideoBtn" onclick="switchMainView('video')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow flex items-center justify-center gap-1">
       <i class="fa-solid fa-video text-xs"></i>
       <span>Kamera</span>
     </button>
-    <button id="mobViewDocBtn" onclick="switchMainView('doc')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-1.5">
+    <button id="mobViewDocBtn" onclick="switchMainView('doc')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-1">
       <i class="fa-solid fa-file-powerpoint text-amber-400 text-xs"></i>
       <span>Sunum</span>
     </button>
-    <button id="mobViewQuizBtn" onclick="switchMainView('quiz')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-1.5">
+    <button id="mobViewQuizBtn" onclick="switchMainView('quiz')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-1">
       <i class="fa-solid fa-file-circle-question text-purple-400 text-xs"></i>
       <span>Test</span>
+    </button>
+    <button id="mobScreenShareBtn" onclick="toggleScreenShare()" class="py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-200 border border-[#0074C8]/60 flex items-center justify-center gap-1">
+      <i class="fa-solid fa-desktop text-[#75A7CA] text-xs"></i>
+      <span id="mobScreenShareText">Ekran</span>
     </button>
   </div>
 
@@ -8793,9 +8808,36 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       showToast("Tüm katılımcıların sesi kapatıldı.");
     }
 
-    async function toggleScreenShare() {
+    function syncScreenShareButtonsUI(active) {
       const shareBtn = document.getElementById('screenShareBtn');
       const shareText = document.getElementById('screenShareText');
+      const hdrBtn = document.getElementById('headerScreenShareBtn');
+      const hdrText = document.getElementById('headerScreenShareText');
+      const mobBtn = document.getElementById('mobScreenShareBtn');
+      const mobText = document.getElementById('mobScreenShareText');
+
+      if (active) {
+        if (shareBtn) { shareBtn.classList.remove('bg-[#0074C8]', 'bg-indigo-700'); shareBtn.classList.add('bg-amber-600'); }
+        if (shareText) shareText.innerText = "Paylaşımı Durdur";
+        if (hdrBtn) hdrBtn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-black transition text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-200 shadow";
+        if (hdrText) hdrText.innerText = "Durdur";
+        if (mobBtn) mobBtn.className = "py-1.5 px-2 rounded-xl text-xs font-black transition bg-amber-400 text-slate-950 border border-amber-200 flex items-center justify-center gap-1";
+        if (mobText) mobText.innerText = "Durdur";
+      } else {
+        if (shareBtn) { shareBtn.classList.remove('bg-amber-600'); shareBtn.classList.add('bg-[#0074C8]'); }
+        if (shareText) shareText.innerText = "Ekranımı Paylaş";
+        if (hdrBtn) hdrBtn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-200 hover:text-white bg-[#0074C8]/30 hover:bg-[#0074C8] border border-[#75A7CA]/35";
+        if (hdrText) hdrText.innerText = "Ekran Paylaş";
+        if (mobBtn) mobBtn.className = "py-1.5 px-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-200 border border-[#0074C8]/60 flex items-center justify-center gap-1";
+        if (mobText) mobText.innerText = "Ekran";
+      }
+    }
+
+    async function toggleScreenShare() {
+      if (!isInstructor) {
+        showToast("Ekran paylaşımı yalnızca eğitmenler içindir.");
+        return;
+      }
 
       if (isScreenSharing) {
         stopScreenSharing();
@@ -8822,9 +8864,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           };
         }
 
-        if (shareBtn) shareBtn.classList.replace('bg-[#0074C8]', 'bg-amber-600');
-        if (shareBtn) shareBtn.classList.replace('bg-indigo-700', 'bg-amber-600');
-        if (shareText) shareText.innerText = "Paylaşımı Durdur";
+        syncScreenShareButtonsUI(true);
 
         if (typeof closeInstructorPanel === 'function') closeInstructorPanel();
         switchMainView('video');
@@ -8844,10 +8884,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
       isScreenSharing = false;
 
-      const shareBtn = document.getElementById('screenShareBtn');
-      const shareText = document.getElementById('screenShareText');
-      if (shareBtn) shareBtn.classList.replace('bg-amber-600', 'bg-[#0074C8]');
-      if (shareText) shareText.innerText = "Ekranımı Paylaş";
+      syncScreenShareButtonsUI(false);
 
       publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() });
       renderClassroomPresenceUI();
