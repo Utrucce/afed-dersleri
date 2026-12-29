@@ -562,13 +562,13 @@
   </div>
 
   <!-- ANA ALAN: Video / Belge / Canlı Test + Sohbet Çekmecesi + Eğitmen Masası -->
-  <main class="flex-1 relative flex flex-row overflow-hidden p-2 sm:p-3 gap-2 sm:gap-3 bg-slate-950">
+  <main class="flex-1 min-h-0 relative flex flex-row overflow-hidden p-2 sm:p-3 gap-2 sm:gap-3 bg-slate-950">
 
     <!-- SOL/ORTA ANA ÇALIŞMA ALANI -->
-    <div class="flex-1 flex flex-col bg-slate-900 rounded-2xl border-2 border-slate-800/80 overflow-hidden shadow-2xl relative min-h-[300px]">
+    <div class="flex-1 min-h-0 min-w-0 flex flex-col bg-slate-900 rounded-2xl border-2 border-slate-800/80 overflow-hidden shadow-2xl relative">
       
       <!-- 1. GÖRÜNÜM: CANLI SINIF VİDEO SAHNESİ & KATILIMCI IZGARASI -->
-      <div id="videoView" class="w-full h-full flex-1 bg-slate-950 relative flex flex-col overflow-hidden">
+      <div id="videoView" class="w-full h-full flex-1 min-h-0 bg-slate-950 relative flex flex-col overflow-hidden">
         
         <!-- Bağlantı Yükleniyor Katmanı -->
         <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/95 z-30 flex flex-col items-center justify-center gap-3 p-4 text-center">
@@ -602,14 +602,10 @@
             <div id="stageVoiceVisualizer" class="hidden"></div>
           </div>
         </div>
-
-        <!-- Uzak Katılımcıların Ses Çıkışı & Arka Plan Yayın Yakalayıcı (iOS/Android Autoplay Uyumluluğu İçin display:none Kullanılmaz) -->
-        <div id="remoteAudioContainer" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;overflow:hidden;"></div>
-        <video id="localRelayCaptureVideo" autoplay playsinline muted style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-9999px;top:0;"></video>
       </div>
 
-      <!-- 2. GÖRÜNÜM: SUNUM / BELGE / VİDEO ÇALIŞMA ALANI -->
-      <div id="docView" class="hidden w-full h-full flex-1 bg-slate-950 flex flex-col relative overflow-hidden">
+      <!-- 2. GÖRÜNÜM: SUNUM / BELGE / VİDEO ÇALIŞMA ALANI (TÜM CİHAZLARA TAM SIĞAN YAPI) -->
+      <div id="docView" class="hidden w-full h-full flex-1 min-h-0 bg-slate-950 flex flex-col relative overflow-hidden">
         <div class="bg-slate-900 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex items-center justify-between gap-2 z-20 overflow-x-auto no-scrollbar">
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <label id="docUploadLabelBtn" class="cursor-pointer bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow transition shrink-0" title="Sunum veya Dosya Yükle / Değiştir">
@@ -665,8 +661,8 @@
           </div>
         </div>
 
-        <div id="docViewport" class="flex-1 relative overflow-hidden bg-slate-950 flex items-center justify-center cursor-grab-custom" style="touch-action: none;" onmousedown="startPan(event)" onmousemove="doPan(event)" onmouseup="endPan(event)" onmouseleave="endPan(event)" ontouchstart="startPan(event)" ontouchmove="doPan(event)" ontouchend="endPan(event)" ontouchcancel="endPan(event)">
-          <div id="emptyUploadPrompt" class="flex flex-col items-center justify-center p-5 sm:p-12 text-center max-w-lg bg-slate-900/90 border-2 border-dashed border-slate-700 rounded-3xl shadow-2xl pointer-events-auto m-3 sm:m-4 z-10 max-h-[90vh] overflow-y-auto">
+        <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-1.5 sm:p-3 cursor-grab-custom" style="touch-action: none;" onmousedown="startPan(event)" onmousemove="doPan(event)" onmouseup="endPan(event)" onmouseleave="endPan(event)" ontouchstart="startPan(event)" ontouchmove="doPan(event)" ontouchend="endPan(event)" ontouchcancel="endPan(event)">
+          <div id="emptyUploadPrompt" class="flex flex-col items-center justify-center p-4 sm:p-10 text-center max-w-lg bg-slate-900/90 border-2 border-dashed border-slate-700 rounded-3xl shadow-2xl pointer-events-auto m-2 sm:m-4 z-10 max-h-full overflow-y-auto">
             <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-3xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl sm:text-4xl text-amber-400 mb-3 sm:mb-4 shadow-lg shrink-0">
               <i class="fa-solid fa-file-arrow-up"></i>
             </div>
@@ -688,63 +684,63 @@
             <span class="text-[10px] sm:text-[11px] text-slate-500 mt-3 font-semibold">Desteklenen: PDF, MP4, WEBM, PNG, JPG, GIF, PPTX ve tüm belgeler</span>
           </div>
 
-          <div id="docTransformLayer" class="w-full h-full flex items-center justify-center origin-center transition-transform duration-75 select-none hidden p-2 sm:p-3" style="transform: translate(0px, 0px) scale(1);">
-            <div id="docContentWrapper" class="relative rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center bg-black/40 max-w-full max-h-full">
-              <iframe id="docPdfFrame" class="hidden w-[820px] max-w-full h-[70vh] max-h-full border-0 rounded-2xl bg-white shadow-2xl"></iframe>
-              <video id="docVideo" controls class="hidden max-w-full max-h-[calc(100dvh-210px)] rounded-2xl bg-black shadow-2xl"></video>
-              <img id="docImage" class="hidden max-w-full max-h-[calc(100dvh-210px)] rounded-2xl object-contain shadow-2xl" alt="Yüklenen Görsel">
+          <div id="docTransformLayer" class="w-full h-full min-h-0 min-w-0 flex items-center justify-center origin-center transition-transform duration-75 select-none hidden" style="transform: translate(0px, 0px) scale(1);">
+            <div id="docContentWrapper" class="relative rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center bg-black/40 max-w-full max-h-full min-h-0">
+              <iframe id="docPdfFrame" class="hidden border-0 rounded-2xl bg-white shadow-2xl"></iframe>
+              <video id="docVideo" controls class="hidden max-w-full max-h-full rounded-2xl bg-black shadow-2xl object-contain"></video>
+              <img id="docImage" class="hidden max-w-full max-h-full rounded-2xl object-contain shadow-2xl" alt="Yüklenen Görsel" onload="fitDocToViewport()">
               <div id="docGenericCard" class="hidden bg-slate-900 border-2 border-slate-700 p-5 sm:p-7 rounded-2xl text-center max-w-md text-white shadow-2xl">
                 <i class="fa-solid fa-file-lines text-4xl sm:text-5xl text-indigo-400 mb-3"></i>
                 <h4 id="genericDocName" class="font-black text-base sm:text-lg mb-1 truncate">Belge</h4>
                 <p class="text-xs text-slate-400">Belge yüklendi. Kalem araçlarıyla sahne üzerinde işaretleme yapabilirsiniz.</p>
               </div>
-              <!-- 5. POWERPOINT / PDF SUNUM GÖRÜNTÜLEYİCİ (EKRANA TAM SIĞAN DÜZEN) -->
-              <div id="docPptxWrapper" class="hidden flex flex-col bg-slate-900 border-2 border-orange-500/70 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl w-[min(860px,calc(100vw-2rem))] max-h-[calc(100dvh-205px)] overflow-hidden">
+              <!-- 5. POWERPOINT / PDF SUNUM GÖRÜNTÜLEYİCİ (HER EKRANA AKILLI SIĞAN DÜZEN) -->
+              <div id="docPptxWrapper" class="hidden flex flex-col bg-slate-900 border-2 border-orange-500/70 rounded-2xl p-2 sm:p-3 shadow-2xl overflow-hidden">
                 <!-- Slayt Başlığı ve Kontrol Çubuğu -->
-                <div class="flex items-center justify-between bg-slate-950 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl mb-2 border border-slate-800 text-xs shrink-0">
+                <div id="pptxHeaderBar" class="flex items-center justify-between bg-slate-950 px-2.5 sm:px-3 py-1.5 rounded-xl mb-1.5 sm:mb-2 border border-slate-800 text-xs shrink-0">
                   <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
-                    <span class="w-7 h-7 rounded-lg bg-orange-600/20 text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0">
-                      <i class="fa-solid fa-file-powerpoint text-sm"></i>
+                    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-orange-600/20 text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-file-powerpoint text-xs sm:text-sm"></i>
                     </span>
                     <span id="pptxTitleText" class="font-bold text-white truncate text-xs sm:text-sm">PowerPoint Sunumu</span>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="prevPptxSlide()" id="pptxPrevBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Önceki Slayt (Sol Ok)">
+                    <button type="button" onclick="prevPptxSlide()" id="pptxPrevBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-2 sm:px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Önceki Slayt (Sol Ok)">
                       <i class="fa-solid fa-chevron-left text-xs"></i>
                       <span class="hidden sm:inline">Önceki</span>
                     </button>
                     <span id="pptxSlideCounter" class="font-mono font-black text-amber-300 bg-slate-900 border border-slate-700 px-2 sm:px-2.5 py-1 rounded-lg text-xs shrink-0">1 / 1</span>
-                    <button type="button" onclick="nextPptxSlide()" id="pptxNextBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Sonraki Slayt (Sağ Ok)">
+                    <button type="button" onclick="nextPptxSlide()" id="pptxNextBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-2 sm:px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Sonraki Slayt (Sağ Ok)">
                       <span class="hidden sm:inline">Sonraki</span>
                       <i class="fa-solid fa-chevron-right text-xs"></i>
                     </button>
                   </div>
                 </div>
 
-                <!-- Slayt İçerik Sahnesi (Ekrana Tam Sığar, Aşağı Taşmaz) -->
-                <div id="pptxSlideCard" class="relative w-full flex-1 min-h-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 rounded-xl p-3 sm:p-5 flex flex-col justify-between overflow-hidden shadow-2xl">
+                <!-- Slayt İçerik Sahnesi (Ekrana Tam Sığar, Asla Yarım Kalmaz) -->
+                <div id="pptxSlideCard" class="relative w-full flex-1 min-h-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 rounded-xl p-2.5 sm:p-4 flex flex-col justify-between overflow-hidden shadow-2xl">
                   
-                  <div class="w-full flex-1 min-h-0 flex flex-col justify-start overflow-y-auto pr-1">
+                  <div id="pptxSlideScrollBody" class="w-full flex-1 min-h-0 flex flex-col justify-start overflow-y-auto pr-1">
                     <!-- Slayt Başlığı -->
-                    <div class="border-b-2 border-orange-500/40 pb-1.5 sm:pb-2.5 mb-2 sm:mb-3 shrink-0">
-                      <h3 id="pptxSlideTitle" class="text-sm sm:text-xl font-black text-white tracking-tight flex items-center gap-2 break-words">
+                    <div id="pptxSlideHeadingRow" class="border-b-2 border-orange-500/40 pb-1.5 mb-2 shrink-0">
+                      <h3 id="pptxSlideTitle" class="text-xs sm:text-lg font-black text-white tracking-tight flex items-center gap-2 break-words">
                         <i class="fa-solid fa-chalkboard text-orange-400 text-xs sm:text-base shrink-0"></i>
                         <span id="pptxSlideTitleText">Slayt Başlığı</span>
                       </h3>
                     </div>
 
                     <!-- Slayt Maddeleri ve İçeriği -->
-                    <div id="pptxSlideBody" class="space-y-2 text-slate-200 text-xs sm:text-sm leading-relaxed">
+                    <div id="pptxSlideBody" class="space-y-1.5 sm:space-y-2 text-slate-200 text-xs sm:text-sm leading-relaxed">
                       <!-- Dinamik doldurulur -->
                     </div>
 
                     <!-- Slayt Görselleri Alanı (Varsa) -->
-                    <div id="pptxSlideImages" class="hidden flex flex-wrap gap-2 mt-2 pt-2 border-t border-slate-800/60 justify-center">
+                    <div id="pptxSlideImages" class="hidden flex flex-wrap gap-2 mt-1.5 pt-1.5 border-t border-slate-800/60 justify-center items-center">
                     </div>
                   </div>
 
                   <!-- Slayt Alt Bilgisi -->
-                  <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-800 shrink-0 mt-1">
+                  <div id="pptxSlideFooterBar" class="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500 pt-1.5 border-t border-slate-800 shrink-0 mt-1">
                     <span class="flex items-center gap-1">
                       <i class="fa-solid fa-person-chalkboard text-orange-400"></i>
                       <span>Afet & İlk Yardım Canlı Eğitimi</span>
@@ -760,7 +756,7 @@
       </div>
 
       <!-- 3. GÖRÜNÜM: CANLI DEĞERLENDİRME TESTİ MODU -->
-      <div id="quizView" class="hidden w-full h-full flex-1 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 flex flex-col p-3 sm:p-6 relative overflow-y-auto">
+      <div id="quizView" class="hidden w-full h-full flex-1 min-h-0 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 flex flex-col p-3 sm:p-6 relative overflow-y-auto">
         
         <div id="quizHeaderBar" class="flex flex-wrap items-center justify-between bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-indigo-500/40 mb-3 shadow-xl gap-2">
           <div class="flex items-center gap-2">
@@ -1733,6 +1729,10 @@
       </div>
     </div>
   </div>
+
+  <!-- Uzak Katılımcıların Ses Çıkışı & Arka Plan Yayın Yakalayıcı (Görünüm Değişse Bile Asla Durmaz) -->
+  <div id="remoteAudioContainer" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;overflow:hidden;"></div>
+  <video id="localRelayCaptureVideo" autoplay playsinline muted style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-9999px;top:0;"></video>
 
   <!-- Bildirim Toast Kutusu -->
   <div id="toast" class="fixed top-14 sm:top-16 left-1/2 -translate-x-1/2 bg-slate-900 border-2 border-amber-500 text-white px-4 py-2.5 rounded-xl shadow-2xl font-bold text-xs sm:text-sm hidden z-50 flex items-center gap-2">
@@ -3039,7 +3039,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         renderClassroomPresenceUI();
       }
 
-      // 2. Gönderen eğitmense üst şerit küçük kamera ekranını da anında güncelle
+      // 2. Üst şerit küçük kamera ekranını (hem eğitmen hem katılımcılar için) anında güncelle
       if (p.isInstructor) {
         const stripVideo = document.getElementById('stripInstructorLiveVideo');
         const stripSnap = document.getElementById('stripInstructorSnapshot');
@@ -3051,6 +3051,20 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           stripSnap.classList.remove('hidden');
           if (stripAvatar) stripAvatar.classList.add('hidden');
           if (stripDot) stripDot.classList.remove('hidden');
+        }
+      } else {
+        const stripCard = document.getElementById(`strip-cam-${senderPeerId}`);
+        if (stripCard) {
+          const sv = stripCard.querySelector('.strip-peer-video');
+          const ss = stripCard.querySelector('.strip-peer-snapshot');
+          const sa = stripCard.querySelector('.strip-peer-avatar');
+          const svPlaying = rtcVideoFlowing && sv && sv.videoWidth > 0 && !sv.classList.contains('hidden');
+          if (!svPlaying && ss) {
+            ss.src = dataUrl;
+            ss.classList.remove('hidden');
+            if (sv) sv.classList.add('hidden');
+            if (sa) sa.classList.add('hidden');
+          }
         }
       }
     }
@@ -3270,7 +3284,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         if (stripDot) stripDot.classList.add('hidden');
       }
 
-      // 4. Üst Şerit #3: Odadaki Tüm Katılımcıların Mini Kartları
+      // 4. Üst Şerit #3: Odadaki Tüm Katılımcıların Canlı Kamera & Durum Mini Kartları (Sunum/Testte Bile Canlı Akar)
       const extraContainer = document.getElementById('extraCamerasContainer');
       if (extraContainer) {
         const nonInstructorPeople = allPeople.filter(p => !p.isInstructor);
@@ -3286,28 +3300,93 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           if (!card) {
             card = document.createElement('div');
             card.id = cid;
+            card.innerHTML = `
+              <div class="strip-peer-media relative w-8 h-8 sm:w-10 sm:h-10 rounded-lg border flex items-center justify-center font-black text-xs shrink-0 overflow-hidden">
+                <span class="strip-peer-avatar"></span>
+                <img class="strip-peer-snapshot hidden absolute inset-0 w-full h-full object-cover" alt="Katılımcı Yayını">
+                <video autoplay playsinline muted class="strip-peer-video hidden absolute inset-0 w-full h-full object-cover"></video>
+                <span class="strip-peer-live-dot hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950 animate-pulse"></span>
+              </div>
+              <div class="text-left min-w-0 flex-1">
+                <div class="text-[11px] font-bold text-white flex items-center gap-1 min-w-0">
+                  <span class="strip-peer-name truncate"></span>
+                  <span class="strip-peer-self-badge hidden text-[8px] bg-slate-800 text-amber-300 px-1 rounded font-black shrink-0">SİZ</span>
+                  <span class="strip-peer-hand-badge hidden shrink-0" title="Söz İstiyor">✋</span>
+                </div>
+                <div class="strip-peer-status text-[9px] font-semibold flex items-center gap-1 truncate"></div>
+              </div>
+            `;
+            const svCreated = card.querySelector('.strip-peer-video');
+            if (svCreated) svCreated.onloadeddata = () => renderClassroomPresenceUI();
             extraContainer.appendChild(card);
           }
+
           const borderCls = p.isHandRaised
             ? 'border-amber-400 ring-1 ring-amber-400/50'
-            : (p.isSpeaking && p.isMicOn ? 'border-emerald-400' : 'border-slate-700');
-          card.className = `relative bg-slate-950 border ${borderCls} rounded-xl px-2 py-1.5 flex items-center gap-1.5 shadow shrink-0 max-w-[148px] sm:max-w-[195px]`;
-          card.innerHTML = `
-            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${p.isSelf ? 'bg-red-950 border-red-500/60 text-red-200' : 'bg-slate-800 border-slate-600 text-slate-200'} border flex items-center justify-center font-black text-xs shrink-0">
-              ${escapeHtml(initial)}
-            </div>
-            <div class="text-left min-w-0 flex-1">
-              <div class="text-[11px] font-bold text-white flex items-center gap-1 min-w-0">
-                <span class="truncate">${escapeHtml(p.name)}</span>
-                ${p.isSelf ? '<span class="text-[8px] bg-slate-800 text-amber-300 px-1 rounded font-black shrink-0">SİZ</span>' : ''}
-                ${p.isHandRaised ? '<span class="shrink-0" title="Söz İstiyor">✋</span>' : ''}
-              </div>
-              <div class="text-[9px] ${p.isMicOn ? 'text-emerald-400' : 'text-slate-400'} font-semibold flex items-center gap-1 truncate">
-                <i class="fa-solid ${p.isMicOn ? 'fa-microphone' : 'fa-microphone-slash'} text-[8px] shrink-0"></i>
-                <span class="truncate">${p.isCamOn ? 'Kamera Açık' : (p.isMicOn ? 'Ses Açık' : 'Katılımcı')}</span>
-              </div>
-            </div>
-          `;
+            : (p.isSpeaking && p.isMicOn ? 'border-emerald-400' : (p.isCamOn || p.isScreenSharing ? 'border-emerald-500/80' : 'border-slate-700'));
+          card.className = `relative bg-slate-950 border ${borderCls} rounded-xl px-2 py-1.5 flex items-center gap-1.5 shadow shrink-0 max-w-[160px] sm:max-w-[210px]`;
+
+          const mediaBox = card.querySelector('.strip-peer-media');
+          const avEl = card.querySelector('.strip-peer-avatar');
+          const svEl = card.querySelector('.strip-peer-video');
+          const ssEl = card.querySelector('.strip-peer-snapshot');
+          const dotEl = card.querySelector('.strip-peer-live-dot');
+          const nameEl = card.querySelector('.strip-peer-name');
+          const selfEl = card.querySelector('.strip-peer-self-badge');
+          const handEl = card.querySelector('.strip-peer-hand-badge');
+          const stEl = card.querySelector('.strip-peer-status');
+
+          const pWantsVideo = p.isCamOn || p.isScreenSharing;
+          if (mediaBox) {
+            const sizeCls = pWantsVideo ? 'w-12 h-9 sm:w-14 sm:h-10' : 'w-8 h-8 sm:w-10 sm:h-10';
+            mediaBox.className = `strip-peer-media relative ${sizeCls} rounded-lg border flex items-center justify-center font-black text-xs shrink-0 overflow-hidden transition-all ${p.isSelf ? 'bg-red-950 border-red-500/60 text-red-200' : 'bg-slate-800 border-slate-600 text-slate-200'}`;
+          }
+          if (avEl) avEl.textContent = initial;
+          if (nameEl) nameEl.textContent = p.name;
+          if (selfEl) selfEl.classList.toggle('hidden', !p.isSelf);
+          if (handEl) handEl.classList.toggle('hidden', !p.isHandRaised);
+          const pStream = p.isSelf ? getLocalDisplayStream() : remoteVideoStreams.get(p.peerId);
+          const pHasTrack = pWantsVideo && pStream && hasLiveVideoTrack(pStream);
+          const pEntry = p.isSelf ? null : peerRtcMap.get(p.peerId);
+          const pRtcReady = p.isSelf || Boolean(pEntry && pEntry.receivingRtcVideo) || Boolean(svEl && svEl.videoWidth > 0);
+
+          if (pHasTrack && svEl) {
+            if (svEl.srcObject !== pStream) {
+              svEl.srcObject = pStream;
+              svEl.play().catch(() => {});
+            }
+            if (pRtcReady) {
+              svEl.classList.remove('hidden');
+              if (ssEl) ssEl.classList.add('hidden');
+            } else if (p.snapshotDataUrl && ssEl) {
+              ssEl.src = p.snapshotDataUrl;
+              ssEl.classList.remove('hidden');
+              svEl.classList.add('hidden');
+            } else {
+              svEl.classList.remove('hidden');
+            }
+            if (avEl) avEl.classList.add('hidden');
+            if (dotEl) dotEl.classList.remove('hidden');
+          } else if (pWantsVideo && !p.isSelf && p.snapshotDataUrl && ssEl) {
+            if (svEl) svEl.classList.add('hidden');
+            ssEl.src = p.snapshotDataUrl;
+            ssEl.classList.remove('hidden');
+            if (avEl) avEl.classList.add('hidden');
+            if (dotEl) dotEl.classList.remove('hidden');
+          } else {
+            if (svEl) {
+              svEl.classList.add('hidden');
+              if (svEl.srcObject) svEl.srcObject = null;
+            }
+            if (ssEl) ssEl.classList.add('hidden');
+            if (avEl) avEl.classList.remove('hidden');
+            if (dotEl) dotEl.classList.toggle('hidden', !p.isMicOn);
+          }
+
+          if (stEl) {
+            stEl.className = `strip-peer-status text-[9px] font-semibold flex items-center gap-1 truncate ${p.isCamOn || p.isMicOn ? 'text-emerald-400' : 'text-slate-400'}`;
+            stEl.innerHTML = `<i class="fa-solid ${p.isCamOn ? 'fa-video' : (p.isMicOn ? 'fa-microphone' : 'fa-microphone-slash')} text-[8px] shrink-0"></i><span class="truncate">${p.isScreenSharing ? 'Ekran Paylaşıyor' : (p.isCamOn ? 'Kamera Açık' : (p.isMicOn ? 'Ses Açık' : 'Katılımcı'))}</span>`;
+          }
         });
       }
 
@@ -4847,7 +4926,13 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         if (docView) docView.classList.remove('hidden');
         if (btnDoc) btnDoc.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow";
         if (mobDoc) mobDoc.className = "py-1.5 px-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow flex items-center justify-center gap-1.5";
-        setTimeout(resizeAnnotationCanvas, 80);
+        requestAnimationFrame(() => {
+          fitDocToViewport();
+          setTimeout(() => {
+            fitDocToViewport();
+            resizeAnnotationCanvas();
+          }, 90);
+        });
       } else if (mode === 'quiz') {
         if (quizView) quizView.classList.remove('hidden');
         if (btnQuiz) btnQuiz.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-purple-600 text-white shadow";
@@ -6576,7 +6661,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         if (slide.images && slide.images.length > 0) {
           slideImages.classList.remove('hidden');
           slideImages.innerHTML = slide.images.map(imgUrl => `
-            <img src="${imgUrl}" class="max-h-[40vh] w-auto max-w-full rounded-xl border border-slate-700 shadow-lg object-contain bg-black/40" alt="Slayt Görseli">
+            <img src="${imgUrl}" onload="fitDocToViewport()" class="max-h-[40vh] w-auto max-w-full rounded-xl border border-slate-700 shadow-lg object-contain bg-black/40" alt="Slayt Görseli">
           `).join('');
         } else {
           slideImages.classList.add('hidden');
@@ -6584,7 +6669,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         }
       }
 
-      setTimeout(resizeAnnotationCanvas, 150);
+      setTimeout(() => {
+        fitDocToViewport();
+        resizeAnnotationCanvas();
+      }, 120);
     }
 
     function prevPptxSlide() {
@@ -6709,7 +6797,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
       switchMainView('doc', true);
       resetDocView();
-      setTimeout(resizeAnnotationCanvas, 200);
+      setTimeout(() => {
+        fitDocToViewport();
+        resizeAnnotationCanvas();
+      }, 160);
     }
 
     // PowerPoint Slaytları İçin Klavye Sol/Sağ Ok Tuşları Dinleyicisi
@@ -6756,11 +6847,85 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       applyDocTransform();
     }
 
+    // Telefon, Tablet ve Bilgisayar İçin Akıllı Sunum / Belge Ekrana Sığdırma Motoru
+    function fitDocToViewport() {
+      const vp = document.getElementById('docViewport');
+      const content = document.getElementById('docContentWrapper');
+      const pptxWrap = document.getElementById('docPptxWrapper');
+      const pdfFrame = document.getElementById('docPdfFrame');
+      const imgEl = document.getElementById('docImage');
+      const videoEl = document.getElementById('docVideo');
+      if (!vp || vp.clientWidth <= 0 || vp.clientHeight <= 0) return;
+
+      const vpStyle = window.getComputedStyle(vp);
+      const padX = (parseFloat(vpStyle.paddingLeft) || 0) + (parseFloat(vpStyle.paddingRight) || 0);
+      const padY = (parseFloat(vpStyle.paddingTop) || 0) + (parseFloat(vpStyle.paddingBottom) || 0);
+      const availW = Math.max(180, vp.clientWidth - padX - 4);
+      const availH = Math.max(140, vp.clientHeight - padY - 4);
+
+      if (content) {
+        content.style.maxWidth = availW + 'px';
+        content.style.maxHeight = availH + 'px';
+      }
+
+      if (imgEl && !imgEl.classList.contains('hidden')) {
+        imgEl.style.maxWidth = availW + 'px';
+        imgEl.style.maxHeight = availH + 'px';
+        imgEl.style.width = 'auto';
+        imgEl.style.height = 'auto';
+      }
+
+      if (videoEl && !videoEl.classList.contains('hidden')) {
+        videoEl.style.maxWidth = availW + 'px';
+        videoEl.style.maxHeight = availH + 'px';
+        videoEl.style.width = 'auto';
+        videoEl.style.height = 'auto';
+      }
+
+      if (pdfFrame && !pdfFrame.classList.contains('hidden')) {
+        pdfFrame.style.width = Math.min(availW, 920) + 'px';
+        pdfFrame.style.height = availH + 'px';
+      }
+
+      if (pptxWrap && !pptxWrap.classList.contains('hidden')) {
+        const targetW = Math.min(availW, 900);
+        pptxWrap.style.width = targetW + 'px';
+        pptxWrap.style.maxWidth = availW + 'px';
+        pptxWrap.style.maxHeight = availH + 'px';
+        pptxWrap.style.height = availH + 'px';
+
+        // Slayt görseli varsa kart yüksekliğinden başlık ve alt satırı düşüp görseli kaydırmasız sığdır
+        const imgsBox = document.getElementById('pptxSlideImages');
+        if (imgsBox && !imgsBox.classList.contains('hidden')) {
+          const headerBar = document.getElementById('pptxHeaderBar');
+          const headingRow = document.getElementById('pptxSlideHeadingRow');
+          const bodyEl = document.getElementById('pptxSlideBody');
+          const footerBar = document.getElementById('pptxSlideFooterBar');
+          const usedH =
+            (headerBar ? headerBar.offsetHeight + 12 : 44) +
+            (headingRow ? headingRow.offsetHeight + 12 : 34) +
+            (bodyEl ? bodyEl.offsetHeight + 10 : 0) +
+            (footerBar ? footerBar.offsetHeight + 12 : 26) +
+            44;
+          const imgAvailH = Math.max(90, availH - usedH);
+          imgsBox.querySelectorAll('img').forEach(im => {
+            im.style.maxHeight = imgAvailH + 'px';
+            im.style.maxWidth = Math.max(120, targetW - 44) + 'px';
+            im.style.width = 'auto';
+            im.style.height = 'auto';
+          });
+        }
+      }
+
+      resizeAnnotationCanvas();
+    }
+
     function resetDocView() {
       docScale = 1.0;
       docPosX = 0;
       docPosY = 0;
       applyDocTransform();
+      fitDocToViewport();
     }
 
     function applyDocTransform() {
@@ -7689,9 +7854,20 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       preloadPresetBackgrounds();
       refreshCustomVirtualBgAsset();
       applyVirtualBackgroundToStage(currentVirtualBg);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const vpEl = document.getElementById('docViewport');
+        if (vpEl) {
+          const ro = new ResizeObserver(() => {
+            if (currentMainView === 'doc') fitDocToViewport();
+          });
+          ro.observe(vpEl);
+        }
+      }
     });
 
     window.addEventListener('resize', () => {
+      if (currentMainView === 'doc') fitDocToViewport();
       resizeAnnotationCanvas();
     });
   </script>
