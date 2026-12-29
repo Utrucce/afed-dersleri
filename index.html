@@ -370,8 +370,13 @@
       border-radius: 9999px;
     }
 
-    /* SUNUM ODAK MODU: Tüm butonlar ve alt panel dikine yana kayar, sunum büyük kare sahne olur */
+    /* SUNUM ODAK MODU: Tüm butonlar ve alt panel dikine yana kayar, sunum dış pencereyi tamamen kaplar, üstte sadece kamerası açık olanlar tek satırda kayar */
     body.presentation-focus-mode #cameraStripBar {
+      padding: 0.25rem 0.5rem !important;
+      gap: 0.35rem !important;
+    }
+    body.presentation-focus-mode #activeSpeakerCard,
+    body.presentation-focus-mode #cameraStripActions {
       display: none !important;
     }
     body.presentation-focus-mode header {
@@ -386,8 +391,8 @@
       flex-direction: row !important;
     }
     body.presentation-focus-mode main {
-      padding: 0.35rem !important;
-      gap: 0.35rem !important;
+      padding: 0.2rem !important;
+      gap: 0.25rem !important;
     }
     body.presentation-focus-mode #mainFooterBar {
       width: 66px !important;
@@ -509,7 +514,44 @@
       display: none !important;
     }
     body.presentation-focus-mode #docViewport {
-      padding: 0.35rem !important;
+      padding: 0 !important;
+    }
+    body.presentation-focus-mode #docTransformLayer,
+    body.presentation-focus-mode #docContentWrapper,
+    body.presentation-focus-mode #docPptxWrapper {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    body.presentation-focus-mode #pptxHeaderBar {
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-top: 0 !important;
+      margin-bottom: 0 !important;
+      padding: 0.3rem 0.65rem !important;
+    }
+    body.presentation-focus-mode #pptxSlideCard {
+      border: 0 !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    body.presentation-focus-mode #docImage,
+    body.presentation-focus-mode #docVideo,
+    body.presentation-focus-mode #docPdfFrame {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      border-radius: 0 !important;
     }
 
     /* ÖDÜL KÜRSÜSÜ (İLK 3) HAREKETLİ ANİMASYONLARI */
@@ -723,9 +765,9 @@
 
   <!-- AKTİF KAMERALAR VE KONUŞMACI ŞERİDİ (EĞİTMEN SABİT + KONUŞAN + KATILIMCILAR - MOBİL TAŞMA KORUMALI) -->
   <div id="cameraStripBar" class="bg-slate-900/90 border-b border-slate-800 px-2.5 sm:px-3 py-1.5 flex items-center justify-between shrink-0 z-20 gap-2 overflow-hidden">
-    <div class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto py-0.5 no-scrollbar" id="cameraStripList">
-      <!-- 1. Eğitmen Masası Kamerası / Kartı (HER ZAMAN GÖSTERİLİR - CANLI VİDEO YANSITMA DESTEKLİ) -->
-      <div id="instructorCameraCard" class="relative bg-slate-950 border-2 border-indigo-500 rounded-xl px-2 sm:px-2.5 py-1.5 flex items-center gap-2 shadow-md shrink-0 max-w-[185px] sm:max-w-[260px]">
+    <div class="flex-1 min-w-0 flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 no-scrollbar" id="cameraStripList">
+      <!-- 1. Eğitmen Masası Kamerası / Kartı (YALNIZCA KAMERA AÇIKKEN ÜST ŞERİTTE GÖSTERİLİR) -->
+      <div id="instructorCameraCard" class="hidden relative bg-slate-950 border-2 border-indigo-500 rounded-xl px-2 sm:px-2.5 py-1 flex items-center gap-2 shadow-md shrink-0 max-w-[185px] sm:max-w-[240px]">
         <div class="relative w-8 h-8 sm:w-11 sm:h-11 rounded-lg bg-indigo-950 border border-indigo-400 flex items-center justify-center text-indigo-300 font-black text-xs shrink-0 overflow-hidden">
           <i id="stripInstructorAvatarIcon" class="fa-solid fa-chalkboard-user text-xs sm:text-base"></i>
           <img id="stripInstructorSnapshot" class="hidden absolute inset-0 w-full h-full object-cover" alt="Eğitmen Yayını">
@@ -765,7 +807,7 @@
     </div>
 
     <!-- Sağ Filtre & Cihaz / Arka Plan Ayarları (Ferah Boşluklu - Katılımcılar Dahil Herkese Açık) -->
-    <div class="flex items-center gap-2 shrink-0 pl-2 border-l border-slate-800">
+    <div id="cameraStripActions" class="flex items-center gap-2 shrink-0 pl-2 border-l border-slate-800">
       <button onclick="openMediaDeviceSettingsModal()" class="md:hidden min-w-[34px] min-h-[34px] flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-indigo-300 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition" title="Kamera ve Mikrofon Ayarları">
         <i class="fa-solid fa-sliders text-xs"></i>
       </button>
@@ -3668,11 +3710,14 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const allPeople = getAllClassroomParticipantsOrdered();
       const totalOnline = allPeople.length;
       const activeScreenSharer = allPeople.find(p => p.isScreenSharing) || null;
+      const anyCamActive = allPeople.some(p => p.isCamOn || p.isScreenSharing);
+      const focusModeActive = document.body.classList.contains('presentation-focus-mode');
 
-      // Ekran paylaşımı aktifken katılımcı şeridini gizle (sadece ekran görünsün)
+      // Ekran paylaşımında şeridi gizle; sunum modunda yalnızca kamerası açık olan varsa göster
       const stripBar = document.getElementById('cameraStripBar');
       if (stripBar) {
-        stripBar.classList.toggle('hidden', Boolean(activeScreenSharer));
+        const shouldHideStrip = Boolean(activeScreenSharer) || (focusModeActive && !anyCamActive);
+        stripBar.classList.toggle('hidden', shouldHideStrip);
       }
       const stopShareFloating = document.getElementById('floatingStopShareBtn');
       if (stopShareFloating) {
@@ -3683,8 +3728,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const countEl = document.getElementById('headerOnlineCountText');
       if (countEl) countEl.textContent = String(totalOnline);
 
-      // 2. Üst Şerit #1: Eğitmen Kartı (Gerçek Eğitmen Adı + Canlı Kamerası)
+      // 2. Üst Şerit #1: Eğitmen Kartı (YALNIZCA KAMERASI AÇIKSA ÜST SATIRDA GÖRÜNÜR)
       const activeInstructor = allPeople.find(p => p.isInstructor) || null;
+      const instCard = document.getElementById('instructorCameraCard');
+      const instCamOn = Boolean(activeInstructor && (activeInstructor.isCamOn || activeInstructor.isScreenSharing));
+      if (instCard) instCard.classList.toggle('hidden', !instCamOn);
       const stripName = document.getElementById('stripInstructorName');
       const stripStatus = document.getElementById('stripInstructorCamStatus');
       const stripVideo = document.getElementById('stripInstructorLiveVideo');
@@ -3768,10 +3816,10 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         if (stripDot) stripDot.classList.add('hidden');
       }
 
-      // 4. Üst Şerit #3: Odadaki Tüm Katılımcıların Canlı Kamera & Durum Mini Kartları (Sunum/Testte Bile Canlı Akar)
+      // 4. Üst Şerit #3: Yalnızca Kamerası Açık Olan Katılımcılar Tek Satırda (Yan Kaydırmalı)
       const extraContainer = document.getElementById('extraCamerasContainer');
       if (extraContainer) {
-        const nonInstructorPeople = allPeople.filter(p => !p.isInstructor);
+        const nonInstructorPeople = allPeople.filter(p => !p.isInstructor && (p.isCamOn || p.isScreenSharing));
         const validStripIds = new Set(nonInstructorPeople.map(p => `strip-cam-${p.peerId}`));
         Array.from(extraContainer.children).forEach(ch => {
           if (!validStripIds.has(ch.id)) ch.remove();
@@ -5381,6 +5429,9 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const focusActive = Boolean(currentMainView === 'doc' && hasActiveLoadedPresentation());
       const wasActive = document.body.classList.contains('presentation-focus-mode');
       document.body.classList.toggle('presentation-focus-mode', focusActive);
+      if (typeof renderClassroomPresenceUI === 'function') {
+        renderClassroomPresenceUI();
+      }
       if (focusActive !== wasActive || focusActive) {
         requestAnimationFrame(() => {
           fitDocToViewport();
@@ -7270,15 +7321,15 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           for (let p = 1; p <= totalPages; p++) {
             const page = await pdf.getPage(p);
             const vp = page.getViewport({ scale: 1.0 });
-            const targetW = Math.min(960, Math.max(640, vp.width));
+            const targetW = Math.min(1360, Math.max(880, vp.width * 1.5));
             const scaledVp = page.getViewport({ scale: targetW / vp.width });
             const c = document.createElement('canvas');
             c.width = Math.round(scaledVp.width);
             c.height = Math.round(scaledVp.height);
             await page.render({ canvasContext: c.getContext('2d'), viewport: scaledVp }).promise;
 
-            const localUrl = c.toDataURL('image/jpeg', 0.82);
-            const syncUrl = compressCanvasToBudget(c, 42000);
+            const localUrl = c.toDataURL('image/jpeg', 0.86);
+            const syncUrl = compressCanvasToBudget(c, 58000);
             parsedSlides.push({
               slideNumber: p,
               title: `${file.name} • Sayfa ${p}`,
@@ -7670,7 +7721,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
             ? "flex-1 w-full h-full min-h-0 flex items-center justify-center overflow-hidden"
             : "flex flex-wrap gap-2 mt-1.5 pt-1.5 border-t border-slate-800/60 justify-center items-center";
           slideImages.innerHTML = slide.images.map(imgUrl => `
-            <img src="${imgUrl}" onload="fitDocToViewport()" class="w-auto h-auto max-w-full max-h-full rounded-xl border border-[#75A7CA]/30 shadow-lg object-contain bg-black/30" alt="Slayt Görseli">
+            <img src="${imgUrl}" onload="fitDocToViewport()" class="${imageOnlySlide ? 'w-full h-full object-contain' : 'w-auto h-auto max-w-full max-h-full rounded-xl border border-[#75A7CA]/30 shadow-lg object-contain bg-black/30'}" alt="Slayt Görseli">
           `).join('');
         } else {
           slideImages.classList.add('hidden');
@@ -8023,23 +8074,24 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       const availH = Math.max(140, vp.clientHeight - padY - 4);
 
       if (content) {
+        content.style.width = availW + 'px';
+        content.style.height = availH + 'px';
         content.style.maxWidth = availW + 'px';
         content.style.maxHeight = availH + 'px';
       }
 
       if (imgEl && !imgEl.classList.contains('hidden')) {
-        const imgBoxSize = availW >= availH ? Math.min(availW, Math.max(availH, Math.round(availH * 1.15))) : availW;
-        imgEl.style.maxWidth = imgBoxSize + 'px';
+        imgEl.style.maxWidth = availW + 'px';
         imgEl.style.maxHeight = availH + 'px';
         imgEl.style.width = '100%';
-        imgEl.style.height = 'auto';
+        imgEl.style.height = '100%';
       }
 
       if (videoEl && !videoEl.classList.contains('hidden')) {
         videoEl.style.maxWidth = availW + 'px';
         videoEl.style.maxHeight = availH + 'px';
-        videoEl.style.width = 'auto';
-        videoEl.style.height = 'auto';
+        videoEl.style.width = '100%';
+        videoEl.style.height = '100%';
       }
 
       if (pdfFrame && !pdfFrame.classList.contains('hidden')) {
@@ -8048,19 +8100,15 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
 
       if (pptxWrap && !pptxWrap.classList.contains('hidden')) {
-        // Geniş ve kareye yakın büyük sunum sahnesi (mobilde dikey boşluğu engeller, masaüstünde maksimum kare alan)
-        const targetW = availW >= availH
-          ? Math.min(availW, Math.max(availH, Math.round(availH * 1.25)))
-          : availW;
-        const targetH = availW >= availH
-          ? availH
-          : Math.min(availH, Math.max(Math.round(availW * 1.25), 320));
+        // İç çerçeve olmadan yan panellere kadar uzanan tam dış pencere alanı
+        const targetW = availW;
+        const targetH = availH;
         pptxWrap.style.width = targetW + 'px';
         pptxWrap.style.maxWidth = availW + 'px';
         pptxWrap.style.maxHeight = availH + 'px';
         pptxWrap.style.height = targetH + 'px';
 
-        // Slayt görseli varsa kart yüksekliğinden yalnızca görünür başlık/alt satırları düşüp görseli maksimum kare alana büyüt
+        // Slayt görseli varsa yalnızca üstteki mini şeridi düşüp tam genişlik ve yükseklikte göster
         const imgsBox = document.getElementById('pptxSlideImages');
         if (imgsBox && !imgsBox.classList.contains('hidden')) {
           const headerBar = document.getElementById('pptxHeaderBar');
@@ -8071,13 +8119,13 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
           const bVisible = bodyEl && !bodyEl.classList.contains('hidden');
           const fVisible = footerBar && !footerBar.classList.contains('hidden');
           const usedH =
-            (headerBar ? headerBar.offsetHeight + 10 : 40) +
-            (hRowVisible ? headingRow.offsetHeight + 10 : 0) +
-            (bVisible ? bodyEl.offsetHeight + 10 : 0) +
-            (fVisible ? footerBar.offsetHeight + 10 : 0) +
-            26;
+            (headerBar ? headerBar.offsetHeight + 4 : 36) +
+            (hRowVisible ? headingRow.offsetHeight + 8 : 0) +
+            (bVisible ? bodyEl.offsetHeight + 8 : 0) +
+            (fVisible ? footerBar.offsetHeight + 8 : 0) +
+            8;
           const imgAvailH = Math.max(160, targetH - usedH);
-          const imgAvailW = Math.max(160, targetW - 24);
+          const imgAvailW = Math.max(160, targetW - 8);
           imgsBox.querySelectorAll('img').forEach(im => {
             im.style.maxHeight = imgAvailH + 'px';
             im.style.maxWidth = imgAvailW + 'px';
