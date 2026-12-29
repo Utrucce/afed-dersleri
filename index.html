@@ -554,6 +554,52 @@
       border-radius: 0 !important;
     }
 
+    /* TELEFON / DİK POZİSYON: Sağ yan panel en altta yatay, sol yan panel solda dikine kalır; sunum tüm alanı doldurur */
+    @media (max-width: 767px) and (orientation: portrait), (max-width: 639px) {
+      body.presentation-focus-mode #appBodyShell {
+        flex-direction: column !important;
+      }
+      body.presentation-focus-mode #mainFooterBar {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        flex-direction: row !important;
+        justify-content: center !important;
+        align-items: center !important;
+        border-left: 0 !important;
+        border-top: 2px solid rgba(117, 167, 202, 0.28) !important;
+        padding: 0.35rem 0.45rem calc(0.4rem + env(safe-area-inset-bottom, 0px)) 0.45rem !important;
+        overflow-x: hidden !important;
+        overflow-y: hidden !important;
+      }
+      body.presentation-focus-mode #participantControls {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 0.35rem !important;
+      }
+      body.presentation-focus-mode #participantControls .footer-ctrl-btn {
+        min-height: 2.9rem !important;
+        padding: 0.28rem 0.12rem !important;
+      }
+      body.presentation-focus-mode #docToolbar {
+        width: 42px !important;
+        min-width: 42px !important;
+        padding: 0.35rem 0.15rem !important;
+      }
+      body.presentation-focus-mode #docUploadLabelBtn,
+      body.presentation-focus-mode #docRemoveFileBtn,
+      body.presentation-focus-mode #docCloseAreaBtn {
+        width: 2rem !important;
+        height: 2rem !important;
+      }
+      body.presentation-focus-mode #docViewport {
+        padding: 0 !important;
+      }
+    }
+
     /* ÖDÜL KÜRSÜSÜ (İLK 3) HAREKETLİ ANİMASYONLARI */
     @keyframes podiumPopUp {
       0% { opacity: 0; transform: translateY(42px) scale(0.68); }
@@ -903,8 +949,8 @@
 
           <div id="docToolbarBottomGroup" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <div id="docToolBtnGroup" class="flex items-center gap-1 sm:gap-1.5 bg-slate-800/90 p-1 rounded-xl border border-slate-700 text-xs shrink-0">
-              <button id="toolPanBtn" onclick="setDocTool('pan')" class="p-1.5 px-2 rounded-lg font-bold bg-indigo-600 text-white shrink-0" title="Taşı ve Gezin">
-                <i class="fa-solid fa-hand text-xs sm:text-sm"></i>
+              <button id="toolPanBtn" onclick="setDocTool('pan')" class="p-1.5 px-2 rounded-lg font-bold bg-indigo-600 text-white shrink-0" title="Sabit Görünüm (Çizim Kapalı)">
+                <i class="fa-solid fa-arrow-pointer text-xs sm:text-sm"></i>
               </button>
               <button id="toolDrawBtn" onclick="setDocTool('draw')" class="p-1.5 px-2 rounded-lg font-bold text-slate-300 hover:text-white shrink-0" title="Üzerine Çiz / İşaretle">
                 <i class="fa-solid fa-pencil text-xs sm:text-sm"></i>
@@ -933,7 +979,7 @@
           </div>
         </div>
 
-        <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-1.5 sm:p-3 cursor-grab-custom" style="touch-action: none;" onmousedown="startPan(event)" onmousemove="doPan(event)" onmouseup="endPan(event)" onmouseleave="endPan(event)" ontouchstart="startPan(event)" ontouchmove="doPan(event)" ontouchend="endPan(event)" ontouchcancel="endPan(event)">
+        <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-0" style="touch-action: manipulation;">
           <div id="emptyUploadPrompt" class="flex flex-col items-center justify-center p-4 sm:p-10 text-center max-w-lg bg-slate-900/90 border-2 border-dashed border-slate-700 rounded-3xl shadow-2xl pointer-events-auto m-2 sm:m-4 z-10 max-h-full overflow-y-auto">
             <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-3xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl sm:text-4xl text-amber-400 mb-3 sm:mb-4 shadow-lg shrink-0">
               <i class="fa-solid fa-file-arrow-up"></i>
@@ -5545,6 +5591,7 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         sessionStorage.setItem('afet_instructor_authed', 'true');
         const cb = modalActionCallback;
         closePasswordModal();
+        showToast("Şifre doğrulandı! Eğitmen yetkisi aktif edildi.");
         if (cb) cb();
       } else {
         showToast("Hatalı güvenlik şifresi!");
@@ -5568,15 +5615,15 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (isInstructor) {
         toggleInstructorPanel();
       } else if (isInstructorSessionAuthenticated) {
-        enterInstructorMode();
+        enterInstructorMode(true);
       } else {
         openPasswordModal("Eğitmen / Moderatör Masası Girişi", "Yönetici paneline erişmek için şifrenizi giriniz:", () => {
-          enterInstructorMode();
+          enterInstructorMode(true);
         });
       }
     }
 
-    function enterInstructorMode() {
+    function enterInstructorMode(fromPasswordVerification = false) {
       isInstructor = true;
       document.getElementById('roleLabel').innerText = "Eğitmen Masası";
       const btn = document.getElementById('roleToggleBtn');
@@ -5606,7 +5653,9 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       updateDocToolbarPermissions();
       publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() });
       renderClassroomPresenceUI();
-      showToast("Eğitmen / Moderatör Masası açıldı. Tüm yetkiler aktif.");
+      showToast(fromPasswordVerification
+        ? "Şifre doğrulandı! Katılımcı modundan Eğitmen Masası'na geçildi."
+        : "Eğitmen / Moderatör Masası açıldı. Tüm yetkiler aktif.");
     }
 
     function exitInstructorMode() {
@@ -8040,10 +8089,8 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (tool === 'pan') {
         panBtn.className = "p-1.5 px-2.5 rounded-lg font-bold bg-indigo-600 text-white";
         canvas.style.pointerEvents = "none";
-        document.getElementById('docViewport').classList.add('cursor-grab-custom');
       } else {
         canvas.style.pointerEvents = "auto";
-        document.getElementById('docViewport').classList.remove('cursor-grab-custom');
         if (tool === 'draw') {
           drawBtn.className = "p-1.5 px-2.5 rounded-lg font-bold bg-indigo-600 text-white";
         } else {
@@ -8148,7 +8195,9 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
 
     function applyDocTransform() {
       const layer = document.getElementById('docTransformLayer');
-      layer.style.transform = `translate(${docPosX}px, ${docPosY}px) scale(${docScale})`;
+      docPosX = 0;
+      docPosY = 0;
+      if (layer) layer.style.transform = `translate(0px, 0px) scale(${docScale})`;
     }
 
     function getEventPoint(e) {
@@ -8161,21 +8210,13 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       return { x: e.clientX, y: e.clientY };
     }
 
-    function startPan(e) {
-      if (docTool !== 'pan') return;
-      const pt = getEventPoint(e);
-      isPanning = true;
-      panStartX = pt.x - docPosX;
-      panStartY = pt.y - docPosY;
+    // Sunum sabitlenir; elle kaydırılıp taşınamaz
+    function startPan() {
+      isPanning = false;
     }
 
-    function doPan(e) {
-      if (!isPanning || docTool !== 'pan') return;
-      if (e.cancelable && e.touches) e.preventDefault();
-      const pt = getEventPoint(e);
-      docPosX = pt.x - panStartX;
-      docPosY = pt.y - panStartY;
-      applyDocTransform();
+    function doPan() {
+      isPanning = false;
     }
 
     function endPan() {
