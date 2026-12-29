@@ -610,47 +610,57 @@
 
       <!-- 2. GÖRÜNÜM: SUNUM / BELGE / VİDEO ÇALIŞMA ALANI -->
       <div id="docView" class="hidden w-full h-full flex-1 bg-slate-950 flex flex-col relative overflow-hidden">
-        <div class="bg-slate-900 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex items-center justify-between gap-2.5 z-20 overflow-x-auto no-scrollbar">
-          <div class="flex items-center gap-2 shrink-0">
-            <label id="docUploadLabelBtn" class="cursor-pointer bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow transition shrink-0">
+        <div class="bg-slate-900 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex items-center justify-between gap-2 z-20 overflow-x-auto no-scrollbar">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <label id="docUploadLabelBtn" class="cursor-pointer bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow transition shrink-0" title="Sunum veya Dosya Yükle / Değiştir">
               <i class="fa-solid fa-cloud-arrow-up text-xs sm:text-sm"></i>
-              <span class="hidden sm:inline">Dosya / Video Yükle</span>
-              <span class="sm:hidden">Yükle</span>
+              <span id="docUploadBtnText" class="hidden sm:inline">Dosya / Sunum Yükle</span>
+              <span id="docUploadBtnShortText" class="sm:hidden">Yükle</span>
               <input type="file" id="fileUploader" class="hidden" accept="*" onchange="handleFileUpload(event)">
             </label>
-            <span id="currentFileName" class="text-xs text-slate-400 font-semibold truncate max-w-[90px] sm:max-w-xs shrink-0">
+            <button type="button" id="docRemoveFileBtn" onclick="removeLoadedPresentation()" class="hidden bg-amber-600/90 hover:bg-amber-500 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow transition shrink-0" title="Yüklü Sunumu / Dosyayı Kaldır">
+              <i class="fa-solid fa-eraser text-xs"></i>
+              <span class="hidden sm:inline">Kaldır</span>
+            </button>
+            <span id="currentFileName" class="text-xs text-slate-400 font-semibold truncate max-w-[85px] sm:max-w-[180px] shrink-0">
               Dosya seçilmedi
             </span>
             <!-- Sunum Yapan Kişi Rozeti -->
-            <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 px-2.5 py-1 rounded-xl text-xs shrink-0">
+            <div class="hidden sm:flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 px-2.5 py-1 rounded-xl text-xs shrink-0">
               <i class="fa-solid fa-chalkboard-user text-indigo-400 text-xs"></i>
-              <span class="text-slate-400 hidden md:inline">Sunum Yapan:</span>
-              <span id="docPresenterName" class="font-bold text-amber-300 truncate max-w-[90px] sm:max-w-none">Eğitmen</span>
+              <span class="text-slate-400 hidden lg:inline">Sunum Yapan:</span>
+              <span id="docPresenterName" class="font-bold text-amber-300 truncate max-w-[110px] sm:max-w-none">Eğitmen</span>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-800/90 p-1.5 rounded-xl border border-slate-700 text-xs shrink-0">
-            <button id="toolPanBtn" onclick="setDocTool('pan')" class="p-1.5 px-2.5 rounded-lg font-bold bg-indigo-600 text-white shrink-0" title="Taşı ve Gezin (Sağa / Sola)">
-              <i class="fa-solid fa-hand text-xs sm:text-sm"></i>
-            </button>
-            <button id="toolDrawBtn" onclick="setDocTool('draw')" class="p-1.5 px-2.5 rounded-lg font-bold text-slate-300 hover:text-white shrink-0" title="Üzerine Çiz / İşaretle">
-              <i class="fa-solid fa-pencil text-xs sm:text-sm"></i>
-            </button>
-            <button id="toolHighlightBtn" onclick="setDocTool('highlight')" class="p-1.5 px-2.5 rounded-lg font-bold text-slate-300 hover:text-white shrink-0" title="Fosforlu Vurgu">
-              <i class="fa-solid fa-highlighter text-amber-400 text-xs sm:text-sm"></i>
-            </button>
-            <input type="color" id="drawColor" value="#ef4444" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 shrink-0" title="Renk Değiştir">
-            <button onclick="zoomDoc(0.15)" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Büyüt">
-              <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
-            </button>
-            <button onclick="zoomDoc(-0.15)" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Küçült">
-              <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
-            </button>
-            <button onclick="resetDocView()" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Merkeze Sıfırla">
-              <i class="fa-solid fa-arrows-to-dot text-xs"></i>
-            </button>
-            <button onclick="clearDrawings()" class="p-1.5 px-2 rounded-lg text-rose-400 hover:text-rose-300 font-bold shrink-0" title="Çizimleri Temizle">
-              <i class="fa-solid fa-trash-can text-xs"></i>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div class="flex items-center gap-1 sm:gap-1.5 bg-slate-800/90 p-1 rounded-xl border border-slate-700 text-xs shrink-0">
+              <button id="toolPanBtn" onclick="setDocTool('pan')" class="p-1.5 px-2 rounded-lg font-bold bg-indigo-600 text-white shrink-0" title="Taşı ve Gezin">
+                <i class="fa-solid fa-hand text-xs sm:text-sm"></i>
+              </button>
+              <button id="toolDrawBtn" onclick="setDocTool('draw')" class="p-1.5 px-2 rounded-lg font-bold text-slate-300 hover:text-white shrink-0" title="Üzerine Çiz / İşaretle">
+                <i class="fa-solid fa-pencil text-xs sm:text-sm"></i>
+              </button>
+              <button id="toolHighlightBtn" onclick="setDocTool('highlight')" class="p-1.5 px-2 rounded-lg font-bold text-slate-300 hover:text-white shrink-0" title="Fosforlu Vurgu">
+                <i class="fa-solid fa-highlighter text-amber-400 text-xs sm:text-sm"></i>
+              </button>
+              <input type="color" id="drawColor" value="#ef4444" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 shrink-0" title="Renk Değiştir">
+              <button onclick="zoomDoc(0.15)" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Büyüt">
+                <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+              </button>
+              <button onclick="zoomDoc(-0.15)" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Küçült">
+                <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+              </button>
+              <button onclick="resetDocView()" class="p-1.5 px-2 rounded-lg text-slate-300 hover:text-white font-bold shrink-0" title="Merkeze Sıfırla">
+                <i class="fa-solid fa-arrows-to-dot text-xs"></i>
+              </button>
+              <button onclick="clearDrawings()" class="p-1.5 px-2 rounded-lg text-rose-400 hover:text-rose-300 font-bold shrink-0" title="Çizimleri Temizle">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+            <button type="button" id="docCloseAreaBtn" onclick="closePresentationArea()" class="bg-rose-700 hover:bg-rose-600 active:scale-95 text-white text-xs font-black px-2.5 sm:px-3 py-1.5 rounded-xl border border-rose-500/60 flex items-center gap-1.5 shadow transition shrink-0" title="Sunum Alanını Kapat ve Kameraya Dön">
+              <i class="fa-solid fa-xmark text-xs sm:text-sm"></i>
+              <span class="hidden sm:inline">Kapat</span>
             </button>
           </div>
         </div>
@@ -664,11 +674,17 @@
             <p class="text-xs sm:text-sm text-slate-400 font-medium mb-5 sm:mb-6 leading-relaxed">
               Eğitimde kullanacağınız <strong>PDF slaytları, görseller veya eğitim videolarını</strong> seçin. Yüklediğiniz dosya bu alanda açılacak, sağa sola kaydırılabilecek ve üzerine canlı not alabileceksiniz.
             </p>
-            <label class="cursor-pointer bg-red-600 hover:bg-red-500 active:scale-95 text-white font-black px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl flex items-center gap-2 text-xs sm:text-base shadow-xl shadow-red-900/40 transition">
-              <i class="fa-solid fa-folder-open"></i>
-              <span>Cihazdan Dosya Seç</span>
-              <input type="file" id="fileUploaderHero" class="hidden" accept="*" onchange="handleFileUpload(event)">
-            </label>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <label class="cursor-pointer bg-red-600 hover:bg-red-500 active:scale-95 text-white font-black px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl flex items-center gap-2 text-xs sm:text-base shadow-xl shadow-red-900/40 transition">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>Cihazdan Dosya Seç</span>
+                <input type="file" id="fileUploaderHero" class="hidden" accept="*" onchange="handleFileUpload(event)">
+              </label>
+              <button type="button" onclick="closePresentationArea()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl flex items-center gap-2 text-xs sm:text-sm border border-slate-700 transition">
+                <i class="fa-solid fa-xmark"></i>
+                <span>Orayı Kapat</span>
+              </button>
+            </div>
             <span class="text-[10px] sm:text-[11px] text-slate-500 mt-3 font-semibold">Desteklenen: PDF, MP4, WEBM, PNG, JPG, GIF, PPTX ve tüm belgeler</span>
           </div>
 
@@ -4759,15 +4775,39 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
     // 6. GÖRÜNÜM DEĞİŞTİR (MASAÜSTÜ + MOBİL SEKME SENKRONLU)
     function updateDocToolbarPermissions() {
       const uploadBtn = document.getElementById('docUploadLabelBtn');
+      const removeBtn = document.getElementById('docRemoveFileBtn');
+      const closeBtn = document.getElementById('docCloseAreaBtn');
       const drawBtn = document.getElementById('toolDrawBtn');
       const highBtn = document.getElementById('toolHighlightBtn');
       const colorInp = document.getElementById('drawColor');
       if (uploadBtn) uploadBtn.classList.toggle('hidden', !isInstructor);
+      if (removeBtn) removeBtn.classList.toggle('hidden', !isInstructor || !hasActiveLoadedPresentation());
+      if (closeBtn) closeBtn.classList.toggle('hidden', !isInstructor);
       if (drawBtn) drawBtn.classList.toggle('hidden', !isInstructor);
       if (highBtn) highBtn.classList.toggle('hidden', !isInstructor);
       if (colorInp) colorInp.classList.toggle('hidden', !isInstructor);
       if (!isInstructor && docTool !== 'pan') {
         setDocTool('pan');
+      }
+    }
+
+    function hasActiveLoadedPresentation() {
+      const tl = document.getElementById('docTransformLayer');
+      return Boolean(activeSyncedDocState || (tl && !tl.classList.contains('hidden')));
+    }
+
+    function syncDocActionButtonsState(hasDoc) {
+      const removeBtn = document.getElementById('docRemoveFileBtn');
+      const uploadText = document.getElementById('docUploadBtnText');
+      const uploadShort = document.getElementById('docUploadBtnShortText');
+      if (removeBtn) {
+        removeBtn.classList.toggle('hidden', !isInstructor || !hasDoc);
+      }
+      if (uploadText) {
+        uploadText.textContent = hasDoc ? 'Yenisini Yükle' : 'Dosya / Sunum Yükle';
+      }
+      if (uploadShort) {
+        uploadShort.textContent = hasDoc ? 'Yeni' : 'Yükle';
       }
     }
 
@@ -6184,10 +6224,11 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       if (pptxWrapper) pptxWrapper.classList.add('hidden');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Sunum / belge yüklenince eğitmen masası yan paneli kendiliğinden kapansın
+      // Sunum / belge yüklenince eğitmen masası yan paneli kendiliğinden kapansın ve kaldırma/yenileme butonları aktifleşsin
       if (isInstructor) {
         closeInstructorPanel();
       }
+      syncDocActionButtonsState(true);
 
       if (file.name.match(/\.(pptx|ppt)$/i) || file.type.includes('presentation') || file.type.includes('powerpoint')) {
         openPowerPointPresentation(file);
@@ -6572,9 +6613,65 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
       }
     }
 
+    function resetDocStageContentUI() {
+      revokeCurrentDocUrls();
+      activeSyncedDocState = null;
+      pptxParsedSlides = [];
+      currentPptxSlideIndex = 0;
+
+      const fileNameEl = document.getElementById('currentFileName');
+      if (fileNameEl) fileNameEl.innerText = "Dosya seçilmedi";
+      const emptyPrompt = document.getElementById('emptyUploadPrompt');
+      if (emptyPrompt) emptyPrompt.classList.remove('hidden');
+      const transformLayer = document.getElementById('docTransformLayer');
+      if (transformLayer) transformLayer.classList.add('hidden');
+
+      const pdfFrame = document.getElementById('docPdfFrame');
+      const videoEl = document.getElementById('docVideo');
+      const imgEl = document.getElementById('docImage');
+      const genericCard = document.getElementById('docGenericCard');
+      const pptxWrapper = document.getElementById('docPptxWrapper');
+
+      if (videoEl) {
+        try { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); } catch (e) {}
+        videoEl.classList.add('hidden');
+      }
+      if (pdfFrame) {
+        pdfFrame.removeAttribute('src');
+        pdfFrame.classList.add('hidden');
+      }
+      if (imgEl) {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('hidden');
+      }
+      if (genericCard) genericCard.classList.add('hidden');
+      if (pptxWrapper) pptxWrapper.classList.add('hidden');
+
+      if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      syncDocActionButtonsState(false);
+    }
+
+    function removeLoadedPresentation(skipBroadcast = false) {
+      resetDocStageContentUI();
+      if (!skipBroadcast && isInstructor) {
+        publishRoomBroadcast({ action: 'DOC_REMOVE' });
+        showToast("Yüklü sunum / dosya kaldırıldı. Yenisini yükleyebilirsiniz.");
+      }
+    }
+
+    function closePresentationArea(skipBroadcast = false) {
+      resetDocStageContentUI();
+      switchMainView('video', true);
+      if (!skipBroadcast && isInstructor) {
+        publishRoomBroadcast({ action: 'DOC_CLOSE' });
+        showToast("Sunum alanı kapatıldı, kamera ekranına dönüldü.");
+      }
+    }
+
     function applyRemoteDocState(docState) {
       if (!docState) return;
       activeSyncedDocState = docState;
+      syncDocActionButtonsState(true);
       document.getElementById('currentFileName').innerText = docState.fileName || 'Sunum';
       const docPres = document.getElementById('docPresenterName');
       if (docPres) docPres.innerText = docState.presenterName || 'Eğitmen';
@@ -7114,6 +7211,20 @@ Açıklama: Yetişkin CPR protokolünde dakikada 100-120 bası temposunda göğ�
         case 'DOC_CLEAR':
           if (!isInstructor) {
             clearDrawings(true);
+          }
+          break;
+
+        case 'DOC_REMOVE':
+          if (!isInstructor) {
+            removeLoadedPresentation(true);
+            showToast("Eğitmen sunumu / dosyayı kaldırdı.");
+          }
+          break;
+
+        case 'DOC_CLOSE':
+          if (!isInstructor) {
+            closePresentationArea(true);
+            showToast("Eğitmen sunum ekranını kapattı.");
           }
           break;
 
