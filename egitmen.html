@@ -357,9 +357,9 @@
 
         <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-0" style="touch-action: none;">
           <!-- Sunum Sahibi Bilgi Rozeti (Odak Modunda da Görünür) -->
-          <div id="docFloatingOwnerPill" class="hidden absolute top-2.5 left-2.5 z-30 bg-slate-900/90 border border-[#75A7CA]/45 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-md pointer-events-none">
-            <i class="fa-solid fa-lock text-amber-300 text-[10px]"></i>
-            <span id="docFloatingOwnerText">Sunum: Eğitmen</span>
+          <div id="docFloatingOwnerPill" class="hidden absolute bottom-2 left-2.5 z-30 bg-slate-900/90 border border-[#75A7CA]/45 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-md pointer-events-none max-w-[48vw] truncate opacity-90">
+            <i class="fa-solid fa-lock text-amber-300 text-[10px] shrink-0"></i>
+            <span id="docFloatingOwnerText" class="truncate">Sunum: Eğitmen</span>
           </div>
           <!-- Yalnızca Kendi Ekranında Yakınlaştırma Göstergesi & Sıfırlama -->
           <button type="button" id="docZoomResetPill" onclick="resetDocView()" class="hidden absolute top-2.5 right-2.5 z-30 bg-slate-900/90 hover:bg-slate-800 border border-[#75A7CA]/50 text-white text-[11px] font-black px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-md transition active:scale-95" title="Yakınlaştırmayı Sıfırla">
@@ -367,8 +367,8 @@
             <span id="docZoomLevelBadge">%100</span>
             <span class="text-[#75A7CA]">• Sıfırla</span>
           </button>
-          <!-- Eğitmen İçin Alt Orta Yüzen Sayfa İlerletme / Geriletme Kontrolü -->
-          <div id="docFloatingPageNav" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 border border-[#75A7CA]/45 backdrop-blur-md rounded-2xl px-2 py-1.5 flex items-center gap-2 shadow-2xl">
+          <!-- Eğitmen İçin Alt Sağ/Orta Yüzen Sayfa İlerletme / Geriletme Kontrolü -->
+          <div id="docFloatingPageNav" class="hidden absolute bottom-2 right-2.5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-30 bg-slate-900/90 border border-[#75A7CA]/45 backdrop-blur-md rounded-2xl px-2 py-1.5 flex items-center gap-2 shadow-2xl">
             <button type="button" id="docFloatPrevBtn" onclick="prevPptxSlide()" class="bg-[#0074C8] hover:bg-[#0B86DF] disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-white font-black text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow transition" title="Önceki Sayfa">
               <i class="fa-solid fa-chevron-left"></i>
               <span>Önceki</span>
@@ -1086,6 +1086,10 @@
       </div>
       <h3 class="text-base sm:text-lg font-black text-white mb-1" id="modalTitle">Güvenlik Doğrulaması</h3>
       <p class="text-xs text-slate-400 mb-4" id="modalDesc">Devam etmek için yetkili şifresini giriniz:</p>
+      <div id="modalNameInputWrap" class="hidden text-left mb-3">
+        <label class="text-xs text-slate-300 font-bold block mb-1">Adınız ve Soyadınız:</label>
+        <input type="text" id="modalNameInput" placeholder="Adınız ve Soyadınız..." class="w-full bg-slate-950 border-2 border-slate-700 text-white px-4 py-3 rounded-xl text-center text-sm font-bold focus:outline-none focus:border-indigo-500 shadow-inner" onkeydown="if(event.key==='Enter'){ const pw=document.getElementById('modalPasswordInput'); if(pw && !pw.classList.contains('hidden')) pw.focus(); else confirmPasswordModal(); }">
+      </div>
       <input type="password" id="modalPasswordInput" placeholder="Şifrenizi giriniz..." class="w-full bg-slate-950 border-2 border-slate-700 text-white px-4 py-3 rounded-xl text-center text-sm font-bold tracking-wider mb-4 focus:outline-none focus:border-indigo-500 shadow-inner" onkeydown="if(event.key==='Enter') confirmPasswordModal()">
       <div class="flex items-center gap-2">
         <button onclick="closePasswordModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold py-2.5 rounded-xl text-xs sm:text-sm">Vazgeç</button>

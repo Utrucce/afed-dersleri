@@ -799,25 +799,34 @@ function joinExistingSessionAsInstructor(targetCode, bypassPasswordPrompt = fals
 
   const nameInput = document.getElementById('instructorFullNameInput');
   const passInput = document.getElementById('instructorJoinPassInput');
-  const name = (nameInput && nameInput.value.trim()) || "Eğitmen";
+  const name = nameInput ? nameInput.value.trim() : "";
   const pass = passInput ? passInput.value.trim() : "";
+  const needsPassword = !bypassPasswordPrompt && !isInstructorSessionAuthenticated && pass !== MASTER_KEY;
+  const needsName = !name;
 
-  if (!bypassPasswordPrompt && !isInstructorSessionAuthenticated && pass !== MASTER_KEY) {
-    if (!pass) {
-      openPasswordModal(
-        "Aktif Canlı Yayına Gir",
-        `${cleanCode} kodlu yayına katılmak için Moderatör Şifresini giriniz:`,
-        () => {
-          joinExistingSessionAsInstructor(cleanCode, true);
-        }
-      );
+  if (needsName || needsPassword) {
+    if (bypassPasswordPrompt && !needsPassword && needsName) {
+      showToast("Lütfen Ad Soyad bilginizi giriniz!");
+      if (nameInput) nameInput.focus();
       return;
     }
-    showToast("Hatalı eğitmen / moderatör şifresi!");
-    if (passInput) {
-      passInput.value = "";
-      passInput.focus();
-    }
+    const promptDesc = needsName && needsPassword
+      ? `${cleanCode} kodlu canlı yayına katılmak için adınızı soyadınızı ve moderatör şifresini giriniz:`
+      : (needsName
+        ? `${cleanCode} kodlu canlı yayına katılmak için adınızı ve soyadınızı giriniz:`
+        : `${cleanCode} kodlu yayına katılmak için Moderatör Şifresini giriniz:`);
+    openPasswordModal(
+      "Aktif Canlı Yayına Gir",
+      promptDesc,
+      () => {
+        joinExistingSessionAsInstructor(cleanCode, true);
+      },
+      {
+        requireName: true,
+        initialName: name,
+        requirePassword: needsPassword
+      }
+    );
     return;
   }
 
@@ -876,8 +885,14 @@ async function proceedToMeetingAsInstructor(forceCreateNew = false, skipConfirmD
   if (getPortalRole() !== 'instructor') return;
   const nameInput = document.getElementById('instructorFullNameInput');
   const passInput = document.getElementById('instructorJoinPassInput');
-  const name = (nameInput && nameInput.value.trim()) || "Eğitmen";
+  const name = nameInput ? nameInput.value.trim() : "";
   const pass = passInput ? passInput.value.trim() : "";
+
+  if (!name) {
+    showToast("Lütfen Ad Soyad bilginizi giriniz!");
+    if (nameInput) nameInput.focus();
+    return;
+  }
 
   if (!isInstructorSessionAuthenticated && pass !== MASTER_KEY) {
     showToast("Hatalı eğitmen / moderatör şifresi!");
@@ -1241,6 +1256,7 @@ function connectToLiveRoom() {
   const topicBase = `afet-portal-v3/${roomKey}`;
   const broadcastTopic = `${topicBase}/broadcast`;
   const myDirectTopic = `${topicBase}/peer/${myPeerId}`;
+  const docStateTopic = `${topicBase}/doc-state`;
 
   // 1. Aynı tarayıcıdaki sekmeler arası 0ms senkronizasyon kanalı
   if (typeof BroadcastChannel !== 'undefined') {
@@ -1302,7 +1318,7 @@ function connectToLiveRoom() {
         });
 
         client.on('connect', () => {
-          client.subscribe([broadcastTopic, myDirectTopic], { qos: 1 }, (err) => {
+          client.subscribe([broadcastTopic, myDirectTopic, docStateTopic], { qos: 1 }, (err) => {
             if (!err) {
               markConnectedOnce();
             }
@@ -1314,7 +1330,14 @@ function connectToLiveRoom() {
             const raw = typeof messageBuffer === 'string'
               ? messageBuffer
               : new TextDecoder().decode(messageBuffer);
+            if (!raw || !raw.trim()) return;
             const env = JSON.parse(raw);
+            if (topic === docStateTopic) {
+              if (!env || !env.ts || (Date.now() - env.ts > 4 * 3600 * 1000)) return;
+              if (env.from === myPeerId) return;
+              processIncomingEnvelope(env);
+              return;
+            }
             processIncomingEnvelope(env);
           } catch (e) {}
         });
@@ -1418,6 +1441,28 @@ function createSyncEnvelope(payload, targetPeerId = null) {
   };
 }
 
+function publishRetainedRoomDocState(docMeta) {
+  if (!connectedRoomKey || !docMeta) return;
+  const topic = `afet-portal-v3/${connectedRoomKey}/doc-state`;
+  const env = createSyncEnvelope({ action: 'DOC_META', docMeta }, null);
+  const serialized = JSON.stringify(env);
+  mqttClients.forEach(c => {
+    try {
+      if (c && c.connected) c.publish(topic, serialized, { qos: 1, retain: true });
+    } catch (e) {}
+  });
+}
+
+function clearRetainedRoomDocState() {
+  if (!connectedRoomKey) return;
+  const topic = `afet-portal-v3/${connectedRoomKey}/doc-state`;
+  mqttClients.forEach(c => {
+    try {
+      if (c && c.connected) c.publish(topic, '', { qos: 1, retain: true });
+    } catch (e) {}
+  });
+}
+
 function publishRoomBroadcast(payload, qos = 0) {
   if (!connectedRoomKey) return;
   const env = createSyncEnvelope(payload, null);
@@ -1433,6 +1478,16 @@ function publishRoomBroadcast(payload, qos = 0) {
   });
   if (localBroadcastChannel) {
     try { localBroadcastChannel.postMessage(env); } catch (e) {}
+  }
+
+  if (payload && isCurrentDocOwner() && activeSyncedDocState) {
+    if (payload.action === 'DOC_META' && payload.docMeta) {
+      publishRetainedRoomDocState(payload.docMeta);
+    } else if (payload.action === 'DOC_SLIDE') {
+      publishRetainedRoomDocState(buildDocMetaFromState(activeSyncedDocState));
+    }
+  } else if (payload && (payload.action === 'DOC_REMOVE' || payload.action === 'DOC_CLOSE' || payload.action === 'LESSON_ENDED')) {
+    clearRetainedRoomDocState();
   }
 }
 
@@ -4364,45 +4419,87 @@ function switchMainView(mode, skipBroadcast = false) {
   }
 }
 
+let modalRequireName = false;
+let modalRequirePassword = true;
+
 // 7. GÜVENLİK MODALI VE OTURUM KONTROLÜ (ŞİFRE 1 KEZ İSTENİR: @Fruwruci9)
-function openPasswordModal(title, desc, callback) {
+function openPasswordModal(title, desc, callback, options = {}) {
   if (getPortalRole() !== 'instructor') return;
   const pModal = document.getElementById('passwordModal');
   if (!pModal) return;
   const tEl = document.getElementById('modalTitle');
   const dEl = document.getElementById('modalDesc');
+  const nameWrap = document.getElementById('modalNameInputWrap');
+  const nameInp = document.getElementById('modalNameInput');
   const inp = document.getElementById('modalPasswordInput');
+
+  modalRequireName = Boolean(options && options.requireName);
+  modalRequirePassword = !(options && options.requirePassword === false);
+
   if (tEl) tEl.innerText = title;
   if (dEl) dEl.innerText = desc;
-  if (inp) inp.value = "";
+  if (nameWrap) nameWrap.classList.toggle('hidden', !modalRequireName);
+  if (nameInp) {
+    nameInp.value = (options && typeof options.initialName === 'string') ? options.initialName : '';
+  }
+  if (inp) {
+    inp.value = "";
+    inp.classList.toggle('hidden', !modalRequirePassword);
+  }
   modalActionCallback = callback;
   pModal.classList.remove('hidden');
-  if (inp) inp.focus();
+  if (modalRequireName && nameInp && !nameInp.value.trim()) {
+    nameInp.focus();
+  } else if (modalRequirePassword && inp) {
+    inp.focus();
+  } else if (nameInp && modalRequireName) {
+    nameInp.focus();
+  }
 }
 
 function closePasswordModal() {
   const pModal = document.getElementById('passwordModal');
   if (pModal) pModal.classList.add('hidden');
   modalActionCallback = null;
+  modalRequireName = false;
+  modalRequirePassword = true;
 }
 
 function confirmPasswordModal() {
   if (getPortalRole() !== 'instructor') return;
+  const nameInp = document.getElementById('modalNameInput');
   const inp = document.getElementById('modalPasswordInput');
-  if (!inp) return;
-  const pass = inp.value.trim();
-  if (pass === MASTER_KEY) {
+
+  if (modalRequireName) {
+    const typedName = nameInp ? nameInp.value.trim() : "";
+    if (!typedName) {
+      showToast("Lütfen Ad Soyad bilginizi giriniz!");
+      if (nameInp) nameInp.focus();
+      return;
+    }
+    const mainNameInp = document.getElementById('instructorFullNameInput');
+    if (mainNameInp) mainNameInp.value = typedName;
+  }
+
+  if (modalRequirePassword) {
+    if (!inp) return;
+    const pass = inp.value.trim();
+    if (pass !== MASTER_KEY) {
+      showToast("Hatalı güvenlik şifresi!");
+      inp.value = "";
+      inp.focus();
+      return;
+    }
     isInstructorSessionAuthenticated = true;
     sessionStorage.setItem('afet_instructor_authed', 'true');
-    const cb = modalActionCallback;
-    closePasswordModal();
-    showToast("Şifre doğrulandı! Eğitmen yetkisi aktif edildi.");
-    if (cb) cb();
-  } else {
-    showToast("Hatalı güvenlik şifresi!");
-    inp.value = "";
-    inp.focus();
   }
+
+  const cb = modalActionCallback;
+  closePasswordModal();
+  if (modalRequirePassword || isInstructorSessionAuthenticated) {
+    showToast(modalRequirePassword ? "Şifre doğrulandı! Eğitmen yetkisi aktif edildi." : "Bilgiler doğrulandı! Yayına bağlanılıyor...");
+  }
+  if (cb) cb();
 }
 
 function closeInstructorPanel() {
@@ -4421,15 +4518,15 @@ function requestInstructorAccess() {
   if (isInstructor) {
     toggleInstructorPanel();
   } else if (isInstructorSessionAuthenticated) {
-    enterInstructorMode(true);
+    enterInstructorMode(true, true);
   } else {
     openPasswordModal("Eğitmen / Moderatör Masası Girişi", "Yönetici paneline erişmek için şifrenizi giriniz:", () => {
-      enterInstructorMode(true);
+      enterInstructorMode(true, true);
     });
   }
 }
 
-function enterInstructorMode(fromPasswordVerification = false) {
+function enterInstructorMode(fromPasswordVerification = false, openPanelExplicitly = null) {
   if (getPortalRole() !== 'instructor') return;
   isInstructor = true;
   const roleLabel = document.getElementById('roleLabel');
@@ -4437,7 +4534,10 @@ function enterInstructorMode(fromPasswordVerification = false) {
   const btn = document.getElementById('roleToggleBtn');
   if (btn) btn.classList.replace('bg-indigo-700', 'bg-amber-600');
   const panel = document.getElementById('instructorPanel');
-  if (panel) panel.classList.remove('hidden');
+  const shouldOpenPanel = (openPanelExplicitly === true) || (openPanelExplicitly !== false && window.innerWidth >= 768);
+  if (panel) {
+    panel.classList.toggle('hidden', !shouldOpenPanel);
+  }
 
   const vSwitch = document.getElementById('viewSwitcherContainer');
   if (vSwitch) {
@@ -4456,13 +4556,18 @@ function enterInstructorMode(fromPasswordVerification = false) {
     hEndBtn.classList.add('hidden', 'md:flex');
   }
 
+  if (!activeSyncedDocState && activeQuizLiveStatus === 'idle' && currentMainView !== 'video') {
+    switchMainView('video', true);
+  }
   updateQuizOwnerControlsUI();
   updateDocToolbarPermissions();
   publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() }, 1);
   renderClassroomPresenceUI();
   showToast(fromPasswordVerification
-    ? "Şifre doğrulandı! Katılımcı modundan Eğitmen Masası'na geçildi."
-    : "Eğitmen / Moderatör Masası açıldı. Tüm yetkiler aktif.");
+    ? "Şifre doğrulandı! Eğitmen yetkisi aktif edildi."
+    : (shouldOpenPanel
+      ? "Eğitmen / Moderatör Masası açıldı. Tüm yetkiler aktif."
+      : "Eğitmen yetkisi aktif. Kameralar gösteriliyor."));
 }
 
 function exitInstructorMode() {
@@ -5728,11 +5833,16 @@ function restartQuiz() {
   }
 }
 
-// 13. BELGE & VİDEO YÜKLEME VE ÇALIŞTIRMA (POWERPOINT .PPTX, PDF, VIDEO, GÖRSEL)
+// 13. BELGE & VİDEO YÜKLEME VE ÇALIŞTIRMA (POWERPOINT .PPTX, PDF, WORD .DOCX, EXCEL .XLSX, GÖRSEL)
 let pptxParsedSlides = [];
 let currentPptxSlideIndex = 0;
 let currentDocObjectUrl = null;
 let currentPptxBlobUrls = [];
+let activePdfContext = null;
+const activePdfRenderPromises = new Map();
+const earlySlideChunkBuffer = new Map(); // docId -> Array<payload>
+const earlySlideDataBuffer = new Map(); // docId -> Array<payload>
+const earlyImageChunkBuffer = new Map(); // docId -> Array<payload>
 
 function revokeCurrentDocUrls() {
   if (currentDocObjectUrl) {
@@ -5747,7 +5857,7 @@ function revokeCurrentDocUrls() {
   }
 }
 
-function compressImageUrlToDataUrl(srcUrl, maxDim = 900, quality = 0.65) {
+function compressImageUrlToDataUrl(srcUrl, maxDim = 920, quality = 0.72, maxChars = 38000) {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
@@ -5756,14 +5866,21 @@ function compressImageUrlToDataUrl(srcUrl, maxDim = 900, quality = 0.65) {
         let h = img.naturalHeight || img.height || 480;
         if (w > maxDim || h > maxDim) {
           const ratio = Math.min(maxDim / w, maxDim / h);
-          w = Math.round(w * ratio);
-          h = Math.round(h * ratio);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
         }
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(c.toDataURL('image/jpeg', quality));
+        const cCtx = c.getContext('2d');
+        cCtx.fillStyle = '#ffffff';
+        cCtx.fillRect(0, 0, w, h);
+        cCtx.drawImage(img, 0, 0, w, h);
+        let dataUrl = c.toDataURL('image/jpeg', quality);
+        if (maxChars && dataUrl.length > maxChars) {
+          dataUrl = compressCanvasToBudget(c, maxChars);
+        }
+        resolve(dataUrl);
       } catch (e) {
         resolve(null);
       }
@@ -5797,6 +5914,8 @@ async function handleFileUpload(event) {
 
   clearDocSlideStreamTimers();
   revokeCurrentDocUrls();
+  activePdfContext = null;
+  activePdfRenderPromises.clear();
   document.getElementById('currentFileName').innerText = file.name;
   const presenter = currentUserName || "Eğitmen";
   const docPres = document.getElementById('docPresenterName');
@@ -5822,7 +5941,7 @@ async function handleFileUpload(event) {
   if (imgEl) imgEl.classList.add('hidden');
   if (genericCard) genericCard.classList.add('hidden');
   if (pptxWrapper) pptxWrapper.classList.add('hidden');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Sunum / belge yüklenince eğitmen masası yan paneli kendiliğinden kapansın
   if (isInstructor) {
@@ -5837,7 +5956,11 @@ async function handleFileUpload(event) {
     await openDocxDocumentPresentation(file, presenter);
     event.target.value = "";
     return;
-  } else if (file.name.match(/\.(txt|md|csv|log|rtf)$/i) || file.type.startsWith('text/')) {
+  } else if (file.name.match(/\.(xlsx|xlsm)$/i) || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+    await openExcelDocumentPresentation(file, presenter);
+    event.target.value = "";
+    return;
+  } else if (file.name.match(/\.(txt|md|csv|log|rtf|json|xml|html|htm)$/i) || file.type.startsWith('text/')) {
     await openTextDocumentPresentation(file, presenter);
     event.target.value = "";
     return;
@@ -5864,11 +5987,11 @@ async function handleFileUpload(event) {
     publishRoomBroadcast({ action: 'DOC_META', docMeta: buildDocMetaFromState(activeSyncedDocState) }, 1);
     publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() }, 1);
     showToast("Video oynatılıyor.");
-  } else if (file.type.startsWith('image/') || file.name.match(/\.(png|jpg|jpeg|gif|webp|svg)$/i)) {
+  } else if (file.type.startsWith('image/') || file.name.match(/\.(png|jpg|jpeg|gif|webp|svg|bmp)$/i)) {
     imgEl.src = fileUrl;
     imgEl.classList.remove('hidden');
     showToast("Görsel yüklendi ve sınıfa aktarılıyor...");
-    const compressed = await compressImageUrlToDataUrl(fileUrl, 980, 0.74);
+    const compressed = await compressImageUrlToDataUrl(fileUrl, 960, 0.72, 38000);
     const docId = createDocId();
     docDrawHistory = [];
     activeSyncedDocState = {
@@ -5942,7 +6065,7 @@ function clearDocStateCache() {
 }
 
 function compressCanvasToBudget(sourceCanvas, maxChars = 22000) {
-  let quality = 0.72;
+  let quality = 0.74;
   let dataUrl = sourceCanvas.toDataURL('image/jpeg', quality);
   while (dataUrl.length > maxChars && quality > 0.28) {
     quality -= 0.12;
@@ -5953,7 +6076,10 @@ function compressCanvasToBudget(sourceCanvas, maxChars = 22000) {
     const tmp = document.createElement('canvas');
     tmp.width = Math.max(240, Math.round(sourceCanvas.width * scale));
     tmp.height = Math.max(160, Math.round(sourceCanvas.height * scale));
-    tmp.getContext('2d').drawImage(sourceCanvas, 0, 0, tmp.width, tmp.height);
+    const tmpCtx = tmp.getContext('2d');
+    tmpCtx.fillStyle = '#ffffff';
+    tmpCtx.fillRect(0, 0, tmp.width, tmp.height);
+    tmpCtx.drawImage(sourceCanvas, 0, 0, tmp.width, tmp.height);
     dataUrl = tmp.toDataURL('image/jpeg', 0.56);
   }
   return dataUrl;
@@ -5968,13 +6094,16 @@ function compressImageDataToBudget(srcUrl, maxDim = 540, maxChars = 22000) {
         let h = img.naturalHeight || img.height || 480;
         if (w > maxDim || h > maxDim) {
           const ratio = Math.min(maxDim / w, maxDim / h);
-          w = Math.round(w * ratio);
-          h = Math.round(h * ratio);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
         }
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const cCtx = c.getContext('2d');
+        cCtx.fillStyle = '#ffffff';
+        cCtx.fillRect(0, 0, w, h);
+        cCtx.drawImage(img, 0, 0, w, h);
         resolve(compressCanvasToBudget(c, maxChars));
       } catch (e) {
         resolve(null);
@@ -5996,12 +6125,12 @@ function buildDocMetaFromState(docState) {
     const candidate = docState.slides[idx];
     if (candidate && !candidate._renderingLocalPdf) {
       const sLen = JSON.stringify(candidate).length;
-      if (sLen <= 14000) firstSlide = { index: idx, slide: candidate };
+      if (sLen <= 20000) firstSlide = { index: idx, slide: candidate };
     }
-    slideOutlines = docState.slides.map((s, i) => ({
+    slideOutlines = docState.slides.slice(0, 60).map((s, i) => ({
       slideNumber: (s && s.slideNumber) || (i + 1),
-      title: String((s && s.title) || `Slayt ${i + 1}`).slice(0, 150),
-      paragraphs: (s && Array.isArray(s.paragraphs)) ? s.paragraphs.slice(0, 10).map(p => String(p).slice(0, 320)) : [],
+      title: String((s && s.title) || `Slayt ${i + 1}`).slice(0, 80),
+      paragraphs: (s && Array.isArray(s.paragraphs)) ? s.paragraphs.slice(0, 4).map(p => String(p).slice(0, 120)) : [],
       hasImages: Boolean(s && (s._renderingLocalPdf || (Array.isArray(s.images) && s.images.length > 0)))
     }));
   }
@@ -6017,7 +6146,7 @@ function buildDocMetaFromState(docState) {
     slideOutlines,
     hasImage: Boolean(docState.docType === 'image' && docState.imageDataUrl),
     firstSlide,
-    drawHistory: Array.isArray(docDrawHistory) ? docDrawHistory.slice(-180) : []
+    drawHistory: Array.isArray(docDrawHistory) ? docDrawHistory.slice(-140) : []
   };
 }
 
@@ -6175,13 +6304,75 @@ async function openDocxDocumentPresentation(file, presenter) {
       const joined = texts.join('').trim();
       if (joined) allLines.push(joined);
     });
+    if (allLines.length === 0) {
+      const tNodes = Array.from(xmlDoc.getElementsByTagName('*')).filter(n => n.localName === 't').map(t => (t.textContent || '').trim()).filter(Boolean);
+      if (tNodes.length > 0) allLines.push(tNodes.join(' '));
+    }
     buildPaginatedTextDocSlides(file.name, presenter, allLines);
   } catch (err) {
-    const genericCard = document.getElementById('docGenericCard');
-    if (pptxWrapper) pptxWrapper.classList.add('hidden');
-    document.getElementById('genericDocName').innerText = file.name;
-    if (genericCard) genericCard.classList.remove('hidden');
-    showToast("Word belgesi çalışma masasına yerleştirildi.");
+    console.warn("DOCX ayrıştırma yedeğine geçiliyor:", err);
+    buildPaginatedTextDocSlides(file.name, presenter, [
+      `Word Belgesi: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`,
+      "Bu Word belgesi doğrudan düzenlenebilir metin içermiyor veya korumalı biçimde.",
+      "Üzerinde canlı çizim araçlarını kullanabilir ya da PDF olarak dışa aktarıp yükleyebilirsiniz."
+    ]);
+  }
+}
+
+async function openExcelDocumentPresentation(file, presenter) {
+  const pptxWrapper = document.getElementById('docPptxWrapper');
+  const titleText = document.getElementById('pptxTitleText');
+  if (pptxWrapper) pptxWrapper.classList.remove('hidden');
+  if (titleText) titleText.innerText = file.name;
+  try {
+    if (!window.JSZip) throw new Error("JSZip yok");
+    const zip = await JSZip.loadAsync(file);
+    const sharedStrings = [];
+    if (zip.files['xl/sharedStrings.xml']) {
+      const ssXml = await zip.files['xl/sharedStrings.xml'].async('string');
+      const ssDoc = new DOMParser().parseFromString(ssXml, 'text/xml');
+      const siNodes = Array.from(ssDoc.getElementsByTagName('*')).filter(n => n.localName === 'si');
+      siNodes.forEach(si => {
+        const txt = Array.from(si.getElementsByTagName('*')).filter(n => n.localName === 't').map(t => t.textContent || '').join('');
+        sharedStrings.push(txt);
+      });
+    }
+    const sheetPaths = Object.keys(zip.files)
+      .filter(p => /^xl\/worksheets\/sheet\d+\.xml$/i.test(p))
+      .sort();
+    const lines = [];
+    for (let sIdx = 0; sIdx < Math.min(sheetPaths.length, 5); sIdx++) {
+      const shXml = await zip.files[sheetPaths[sIdx]].async('string');
+      const shDoc = new DOMParser().parseFromString(shXml, 'text/xml');
+      if (sheetPaths.length > 1) lines.push(`[Sayfa ${sIdx + 1}]`);
+      const rows = Array.from(shDoc.getElementsByTagName('*')).filter(n => n.localName === 'row');
+      rows.slice(0, 120).forEach(row => {
+        const cells = Array.from(row.childNodes).filter(n => n.localName === 'c');
+        const rowVals = [];
+        cells.forEach(c => {
+          const tAttr = c.getAttribute('t');
+          const vNode = Array.from(c.childNodes).find(n => n.localName === 'v');
+          const isNode = Array.from(c.childNodes).find(n => n.localName === 'is');
+          let val = '';
+          if (tAttr === 's' && vNode) {
+            val = sharedStrings[parseInt(vNode.textContent || '0', 10)] || '';
+          } else if (tAttr === 'inlineStr' && isNode) {
+            val = isNode.textContent || '';
+          } else if (vNode) {
+            val = vNode.textContent || '';
+          }
+          if (String(val).trim()) rowVals.push(String(val).trim());
+        });
+        if (rowVals.length > 0) lines.push(rowVals.join('  |  '));
+      });
+    }
+    buildPaginatedTextDocSlides(file.name, presenter, lines);
+  } catch (err) {
+    console.warn("Excel ayrıştırma hatası:", err);
+    buildPaginatedTextDocSlides(file.name, presenter, [
+      `Tablo Belgesi: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`,
+      "Bu tablo dosyası çalışma masasına alındı."
+    ]);
   }
 }
 
@@ -6191,12 +6382,38 @@ async function openTextDocumentPresentation(file, presenter) {
   if (pptxWrapper) pptxWrapper.classList.remove('hidden');
   if (titleText) titleText.innerText = file.name;
   const raw = await file.text();
-  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const cleanRaw = raw.replace(/^\uFEFF/, '');
+  const lines = cleanRaw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   buildPaginatedTextDocSlides(file.name, presenter, lines);
 }
 
+function wrapLongDocLines(lines, maxLineChars = 180) {
+  const out = [];
+  (Array.isArray(lines) ? lines : []).forEach((line) => {
+    const clean = String(line || '').trim();
+    if (!clean) return;
+    if (clean.length <= maxLineChars) {
+      out.push(clean);
+      return;
+    }
+    const words = clean.split(/\s+/);
+    let buf = '';
+    words.forEach((w) => {
+      if ((buf + ' ' + w).trim().length > maxLineChars && buf) {
+        out.push(buf);
+        buf = w;
+      } else {
+        buf = buf ? (buf + ' ' + w) : w;
+      }
+    });
+    if (buf) out.push(buf);
+  });
+  return out;
+}
+
 function buildPaginatedTextDocSlides(fileName, presenter, lines) {
-  const safeLines = (Array.isArray(lines) && lines.length > 0) ? lines : ["(Belgede görüntülenecek metin bulunamadı)"];
+  const wrappedLines = wrapLongDocLines(lines, 165);
+  const safeLines = wrappedLines.length > 0 ? wrappedLines : ["(Belgede görüntülenecek metin bulunamadı)"];
   const linesPerPage = 7;
   const slides = [];
   for (let i = 0; i < safeLines.length; i += linesPerPage) {
@@ -6208,6 +6425,11 @@ function buildPaginatedTextDocSlides(fileName, presenter, lines) {
       images: []
     });
   }
+  const pptxWrapper = document.getElementById('docPptxWrapper');
+  const titleText = document.getElementById('pptxTitleText');
+  if (pptxWrapper) pptxWrapper.classList.remove('hidden');
+  if (titleText) titleText.innerText = fileName;
+
   pptxParsedSlides = slides;
   currentPptxSlideIndex = 0;
   docDrawHistory = [];
@@ -6236,6 +6458,58 @@ function buildPaginatedTextDocSlides(fileName, presenter, lines) {
   resetDocView();
   setTimeout(() => { fitDocToViewport(); resizeAnnotationCanvas(); }, 200);
   showToast(`Belge sayfalara ayrıldı (${slides.length} Sayfa) ve sınıfa yansıtıldı.`);
+}
+
+async function ensurePdfPageReady(docId, slideIdx, targetPeerId = null) {
+  if (!activePdfContext || activePdfContext.docId !== docId) return false;
+  if (!activeSyncedDocState || activeSyncedDocState.docId !== docId || !isCurrentDocOwner()) return false;
+  const idx = Number(slideIdx);
+  if (Number.isNaN(idx) || idx < 0 || idx >= activePdfContext.totalPages) return false;
+
+  const syncSlide = activeSyncedDocState.slides && activeSyncedDocState.slides[idx];
+  if (syncSlide && !syncSlide._renderingLocalPdf) {
+    return true;
+  }
+
+  const key = `${docId}_${idx}`;
+  if (activePdfRenderPromises.has(key)) {
+    await activePdfRenderPromises.get(key);
+    return true;
+  }
+
+  const pTask = (async () => {
+    try {
+      const rendered = await activePdfContext.renderOnePdfPage(idx + 1);
+      if (!activeSyncedDocState || activeSyncedDocState.docId !== docId) return false;
+      pptxParsedSlides[idx] = {
+        slideNumber: idx + 1,
+        title: `${activePdfContext.fileName} • Sayfa ${idx + 1}`,
+        paragraphs: [],
+        images: [rendered.localUrl],
+        _pendingSync: false,
+        _renderingLocalPdf: false
+      };
+      activeSyncedDocState.slides[idx] = {
+        slideNumber: idx + 1,
+        title: `${activePdfContext.fileName} • Sayfa ${idx + 1}`,
+        paragraphs: [],
+        images: rendered.syncUrl ? [rendered.syncUrl] : [],
+        _renderingLocalPdf: false
+      };
+      if (currentPptxSlideIndex === idx) {
+        renderPptxSlide(idx);
+      }
+      sendSingleSlideToTarget(targetPeerId, docId, idx, 0);
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      activePdfRenderPromises.delete(key);
+    }
+  })();
+
+  activePdfRenderPromises.set(key, pTask);
+  return await pTask;
 }
 
 async function openPdfPresentation(file, fileUrl, presenter) {
@@ -6281,15 +6555,21 @@ async function openPdfPresentation(file, fileUrl, presenter) {
           const targetW = Math.min(1280, Math.max(840, vp.width * 1.45));
           const scaledVp = page.getViewport({ scale: targetW / vp.width });
           const c = document.createElement('canvas');
-          c.width = Math.round(scaledVp.width);
-          c.height = Math.round(scaledVp.height);
-          await page.render({ canvasContext: c.getContext('2d'), viewport: scaledVp }).promise;
-          const localUrl = c.toDataURL('image/jpeg', 0.85);
-          const syncUrl = compressCanvasToBudget(c, 36000);
+          c.width = Math.max(1, Math.round(scaledVp.width));
+          c.height = Math.max(1, Math.round(scaledVp.height));
+          const rCtx = c.getContext('2d');
+          // Şeffaf arka planlı PDF'lerde JPEG siyaha dönüp siyah yazıyı yutmasın diye beyaz zemin boya
+          rCtx.fillStyle = '#ffffff';
+          rCtx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: rCtx, viewport: scaledVp, background: 'rgb(255,255,255)' }).promise;
+          const localUrl = c.toDataURL('image/jpeg', 0.86);
+          const syncUrl = compressCanvasToBudget(c, 32000);
           return { localUrl, syncUrl };
         };
 
-        // 1. Sayfayı hemen üret ve anında tüm sınıfa gönder (< 400ms senkron başlangıç!)
+        activePdfContext = { docId, pdf, fileName: file.name, totalPages, renderOnePdfPage };
+
+        // 1. Sayfayı hemen üret ve anında tüm sınıfa gönder
         const firstRendered = await renderOnePdfPage(1);
         localSlides[0] = {
           slideNumber: 1,
@@ -6338,35 +6618,10 @@ async function openPdfPresentation(file, fileUrl, presenter) {
 
         // Kalan sayfaları arka planda arayüzü dondurmadan sırayla hazırla
         (async () => {
-          for (let p = 2; p <= totalPages; p++) {
+          for (let idx = 1; idx < totalPages; idx++) {
             if (!activeSyncedDocState || activeSyncedDocState.docId !== docId || !isCurrentDocOwner()) return;
-            try {
-              const rendered = await renderOnePdfPage(p);
-              if (!activeSyncedDocState || activeSyncedDocState.docId !== docId) return;
-              const idx = p - 1;
-              pptxParsedSlides[idx] = {
-                slideNumber: p,
-                title: `${file.name} • Sayfa ${p}`,
-                paragraphs: [],
-                images: [rendered.localUrl],
-                _pendingSync: false,
-                _renderingLocalPdf: false
-              };
-              activeSyncedDocState.slides[idx] = {
-                slideNumber: p,
-                title: `${file.name} • Sayfa ${p}`,
-                paragraphs: [],
-                images: rendered.syncUrl ? [rendered.syncUrl] : [],
-                _renderingLocalPdf: false
-              };
-              if (currentPptxSlideIndex === idx) {
-                renderPptxSlide(idx);
-                sendSingleSlideToTarget(null, docId, idx, 0);
-              } else if (idx === currentPptxSlideIndex + 1) {
-                sendSingleSlideToTarget(null, docId, idx, 80);
-              }
-              await new Promise(r => setTimeout(r, 15));
-            } catch (pageErr) {}
+            await ensurePdfPageReady(docId, idx);
+            await new Promise(r => setTimeout(r, 15));
           }
         })();
         return;
@@ -6441,8 +6696,9 @@ async function openPowerPointPresentation(file) {
 
     const zip = await JSZip.loadAsync(file);
     
-    // 1. ppt/media içerisindeki görselleri çıkar ve eşle
+    // 1. ppt/media içerisindeki görselleri çıkar ve küçük/büyük harf duyarsız eşle
     const mediaMap = {};
+    const mediaMapLower = {};
     const mediaFiles = Object.keys(zip.files).filter(path => path.match(/^ppt\/media\//i) && !zip.files[path].dir);
     for (const mPath of mediaFiles) {
       try {
@@ -6450,6 +6706,7 @@ async function openPowerPointPresentation(file) {
         const blobUrl = URL.createObjectURL(blob);
         currentPptxBlobUrls.push(blobUrl);
         mediaMap[mPath] = blobUrl;
+        mediaMapLower[mPath.toLowerCase()] = blobUrl;
       } catch(e) {}
     }
 
@@ -6480,20 +6737,22 @@ async function openPowerPointPresentation(file) {
           const relText = await zip.files[relPath].async('string');
           const relMatches = relText.match(/<Relationship[^>]+>/gi) || [];
           for (const r of relMatches) {
+            if (/TargetMode=["']External["']/i.test(r)) continue;
             const targetMatch = r.match(/Target=["']([^"']+)["']/i);
             if (targetMatch) {
-              let target = targetMatch[1].replace(/\\/g, '/').replace(/^\/+/, '');
-              if (target.startsWith('../')) target = 'ppt/' + target.replace(/^\.\.\//, '');
+              let target = targetMatch[1].replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+/, '');
+              if (target.startsWith('../')) target = 'ppt/' + target.replace(/^(\.\.\/)+/, '');
               else if (!target.startsWith('ppt/')) target = 'ppt/slides/' + target;
-              if (mediaMap[target]) {
-                slideImagesList.push(mediaMap[target]);
+              const imgMatched = mediaMap[target] || mediaMapLower[target.toLowerCase()];
+              if (imgMatched && !slideImagesList.includes(imgMatched)) {
+                slideImagesList.push(imgMatched);
               }
             }
           }
         } catch(e) {}
       }
 
-      // Başlık ve metin paragraflarını DOMParser ile tam ayrıştır (şekiller, gruplar ve tablolar dahil)
+      // Başlık ve metin paragraflarını DOMParser ile tam ayrıştır (mc:Fallback tekrarlarını hariç tut)
       let slideTitleStr = "";
       const paragraphs = [];
       try {
@@ -6502,6 +6761,7 @@ async function openPowerPointPresentation(file) {
           const out = [];
           const walk = (node) => {
             if (!node) return;
+            if (node.localName === 'Fallback') return;
             if (node.localName === local) out.push(node);
             const children = node.childNodes;
             for (let k = 0; k < children.length; k++) walk(children[k]);
@@ -6592,8 +6852,12 @@ async function openPowerPointPresentation(file) {
       for (const sl of parsedSlides) {
         const imgs = [];
         if (sl.images && sl.images.length > 0) {
-          const comp = await compressImageDataToBudget(sl.images[0], 860, 34000);
-          if (comp) imgs.push(comp);
+          const rawImgs = sl.images.slice(0, 3);
+          const perBudget = rawImgs.length > 1 ? 18000 : 32000;
+          for (const imgSrc of rawImgs) {
+            const comp = await compressImageDataToBudget(imgSrc, 860, perBudget);
+            if (comp) imgs.push(comp);
+          }
         }
         syncSlides.push({
           slideNumber: sl.slideNumber,
@@ -6625,24 +6889,13 @@ async function openPowerPointPresentation(file) {
     showToast(`PowerPoint sunumu başarıyla açıldı (${parsedSlides.length} Slayt) ve sınıfa yansıtıldı!`);
 
   } catch (err) {
-    console.error("PPTX açma hatası:", err);
-    setPptxSlideHeadingText(file.name);
-    if (slideBody) {
-      slideBody.innerHTML = `
-        <div class="bg-amber-500/10 border-2 border-amber-500/40 rounded-2xl p-6 text-center text-amber-300">
-          <i class="fa-solid fa-triangle-exclamation text-4xl mb-3 text-amber-400"></i>
-          <h4 class="font-black text-lg text-white mb-2">PowerPoint Sunumu Algılandı</h4>
-          <p class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
-            Dosyanız çalışma masasına alındı. Tüm slaytları canlı çizimle kullanabilirsiniz. Dilerseniz PowerPoint dosyasını <strong>Farklı Kaydet &rarr; PDF</strong> formatında da yükleyebilirsiniz.
-          </p>
-          <p class="text-xs text-slate-400 font-mono">Dosya: ${escapeHtml(file.name)} (${Math.round(file.size / 1024)} KB)</p>
-        </div>
-      `;
-    }
-    if (slideImages) slideImages.classList.add('hidden');
-    if (counter) counter.innerText = "1 / 1";
-    if (footerPage) footerPage.innerText = "Sunum Hazır";
-    showToast("PowerPoint dosyası çalışma masasına yerleştirildi.");
+    console.warn("PPTX açma yedeğine geçiliyor:", err);
+    buildPaginatedTextDocSlides(file.name, currentUserName || "Eğitmen", [
+      `Sunum Dosyası: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`,
+      "Bu PowerPoint dosyası eski ikili biçimde (.ppt) veya korumalı yapıda olabilir.",
+      "Daha yüksek görüntü kalitesi için sunumu PDF olarak dışa aktarıp yükleyebilirsiniz."
+    ]);
+    return;
   }
 
   switchMainView('doc', true);
@@ -6791,7 +7044,11 @@ function prevPptxSlide() {
         presenterPeerId: myPeerId,
         slideIndex: nextIdx
       }, 1);
-      sendDocContentToTarget(null, activeSyncedDocState.docId, nextIdx);
+      if (activePdfContext && activePdfContext.docId === activeSyncedDocState.docId) {
+        ensurePdfPageReady(activeSyncedDocState.docId, nextIdx);
+      } else {
+        sendDocContentToTarget(null, activeSyncedDocState.docId, nextIdx);
+      }
       publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() }, 1);
     }
   }
@@ -6814,7 +7071,11 @@ function nextPptxSlide() {
         presenterPeerId: myPeerId,
         slideIndex: nextIdx
       }, 1);
-      sendDocContentToTarget(null, activeSyncedDocState.docId, nextIdx);
+      if (activePdfContext && activePdfContext.docId === activeSyncedDocState.docId) {
+        ensurePdfPageReady(activeSyncedDocState.docId, nextIdx);
+      } else {
+        sendDocContentToTarget(null, activeSyncedDocState.docId, nextIdx);
+      }
       publishRoomBroadcast({ action: 'PRESENCE_UPDATE', peer: getMyPeerProfile() }, 1);
     }
   }
@@ -6824,6 +7085,8 @@ function resetDocStageContentUI() {
   clearDocSlideStreamTimers();
   clearDocStateCache();
   revokeCurrentDocUrls();
+  activePdfContext = null;
+  activePdfRenderPromises.clear();
   activeSyncedDocState = null;
   docDrawHistory = [];
   incomingImageChunks.clear();
@@ -6996,14 +7259,48 @@ function applyRemoteDocMeta(docMeta) {
     });
   }
   const activeIdx = Number(docMeta.slideIndex) || 0;
-  if ((docMeta.docType === 'pptx' && placeholderSlides[activeIdx] && placeholderSlides[activeIdx]._pendingSync) || docMeta.docType === 'image') {
+  // Erken gelen slayt/görsel parçacıkları DOC_META'dan önce ulaştıysa anında birleştir
+  const bufferedSlideDatas = earlySlideDataBuffer.get(docMeta.docId);
+  if (bufferedSlideDatas && bufferedSlideDatas.length > 0) {
+    earlySlideDataBuffer.delete(docMeta.docId);
+    bufferedSlideDatas.forEach(p => applyIncomingSlideData(p));
+  }
+  const bufferedSlideChunks = earlySlideChunkBuffer.get(docMeta.docId);
+  if (bufferedSlideChunks && bufferedSlideChunks.length > 0) {
+    earlySlideChunkBuffer.delete(docMeta.docId);
+    bufferedSlideChunks.forEach(p => applyIncomingSlideChunk(p));
+  }
+  const bufferedImageChunks = earlyImageChunkBuffer.get(docMeta.docId);
+  if (bufferedImageChunks && bufferedImageChunks.length > 0) {
+    earlyImageChunkBuffer.delete(docMeta.docId);
+    bufferedImageChunks.forEach(p => applyIncomingImageChunk(p));
+  }
+
+  if ((docMeta.docType === 'pptx' && pptxParsedSlides[activeIdx] && pptxParsedSlides[activeIdx]._pendingSync) ||
+      (docMeta.docType === 'image' && !(activeSyncedDocState && activeSyncedDocState.imageDataUrl))) {
     requestDocSlidesFromRoom(docMeta.docId, activeIdx);
+  }
+}
+
+function pushToEarlyBuffer(map, docId, payload) {
+  if (!docId || !payload) return;
+  if (map.size > 6 && !map.has(docId)) {
+    const firstKey = map.keys().next().value;
+    map.delete(firstKey);
+  }
+  const arr = map.get(docId) || [];
+  if (arr.length < 180) {
+    arr.push(payload);
+    map.set(docId, arr);
   }
 }
 
 function applyIncomingSlideChunk(payload) {
   if (!payload || !payload.docId || typeof payload.slideIndex !== 'number' || typeof payload.chunkIndex !== 'number') return;
-  if (!activeSyncedDocState || activeSyncedDocState.docId !== payload.docId) return;
+  if (!activeSyncedDocState || activeSyncedDocState.docId !== payload.docId) {
+    pushToEarlyBuffer(earlySlideChunkBuffer, payload.docId, payload);
+    return;
+  }
 
   const key = `${payload.docId}_${payload.slideIndex}`;
   let entry = incomingSlideChunks.get(key);
@@ -7029,7 +7326,10 @@ function applyIncomingSlideChunk(payload) {
 
 function applyIncomingSlideData(payload) {
   if (!payload || !payload.docId || !payload.slide) return;
-  if (!activeSyncedDocState || activeSyncedDocState.docId !== payload.docId) return;
+  if (!activeSyncedDocState || activeSyncedDocState.docId !== payload.docId) {
+    pushToEarlyBuffer(earlySlideDataBuffer, payload.docId, payload);
+    return;
+  }
 
   const idx = Number(payload.slideIndex);
   if (Number.isNaN(idx) || idx < 0) return;
@@ -7053,7 +7353,10 @@ function applyIncomingSlideData(payload) {
 
 function applyIncomingImageChunk(payload) {
   if (!payload || !payload.docId || typeof payload.chunkIndex !== 'number') return;
-  if (!activeSyncedDocState || activeSyncedDocState.docId !== payload.docId) return;
+  if (!activeSyncedDocState || activeSyncedDocState.docId !== payload.docId) {
+    pushToEarlyBuffer(earlyImageChunkBuffer, payload.docId, payload);
+    return;
+  }
 
   let entry = incomingImageChunks.get(payload.docId);
   if (!entry || entry.totalChunks !== payload.totalChunks) {
@@ -7251,13 +7554,18 @@ function fitDocToViewport() {
         (bVisible ? bodyEl.offsetHeight + 8 : 0) +
         (fVisible ? footerBar.offsetHeight + 8 : 0) +
         8;
-      const imgAvailH = Math.max(160, targetH - usedH);
+      const imgAvailH = bVisible ? Math.max(96, targetH - usedH) : Math.max(150, targetH - usedH);
       const imgAvailW = Math.max(160, targetW - 8);
       imgsBox.querySelectorAll('img').forEach(im => {
         im.style.maxHeight = imgAvailH + 'px';
         im.style.maxWidth = imgAvailW + 'px';
-        im.style.width = '100%';
-        im.style.height = '100%';
+        if (bVisible) {
+          im.style.width = 'auto';
+          im.style.height = 'auto';
+        } else {
+          im.style.width = '100%';
+          im.style.height = '100%';
+        }
       });
     }
   }
@@ -7941,7 +8249,12 @@ function handleIncomingAfetSync(sender, payload, senderPeerId = null) {
       if (isCurrentDocOwner() && activeSyncedDocState && senderPeerId) {
         const reqIdx = (typeof payload.preferredIndex === 'number') ? payload.preferredIndex : (activeSyncedDocState.slideIndex || 0);
         if (activeSyncedDocState.docType === 'pptx') {
-          sendSingleSlideToTarget(senderPeerId, activeSyncedDocState.docId, reqIdx, 0);
+          const reqSlide = activeSyncedDocState.slides && activeSyncedDocState.slides[reqIdx];
+          if (reqSlide && reqSlide._renderingLocalPdf && activePdfContext && activePdfContext.docId === activeSyncedDocState.docId) {
+            ensurePdfPageReady(activeSyncedDocState.docId, reqIdx, senderPeerId);
+          } else {
+            sendSingleSlideToTarget(senderPeerId, activeSyncedDocState.docId, reqIdx, 0);
+          }
         } else {
           sendDocContentToTarget(senderPeerId, activeSyncedDocState.docId, reqIdx);
         }

@@ -226,9 +226,9 @@
 
         <div id="docViewport" class="flex-1 min-h-0 min-w-0 relative overflow-hidden bg-slate-950 flex items-center justify-center p-0" style="touch-action: none;">
           <!-- Sunum Sahibi Bilgi Rozeti (Odak Modunda da Görünür) -->
-          <div id="docFloatingOwnerPill" class="hidden absolute top-2.5 left-2.5 z-30 bg-slate-900/90 border border-[#75A7CA]/45 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-md pointer-events-none">
-            <i class="fa-solid fa-lock text-amber-300 text-[10px]"></i>
-            <span id="docFloatingOwnerText">Sunum: Eğitmen</span>
+          <div id="docFloatingOwnerPill" class="hidden absolute bottom-2 left-2.5 z-30 bg-slate-900/90 border border-[#75A7CA]/45 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-md pointer-events-none max-w-[72vw] truncate opacity-90">
+            <i class="fa-solid fa-lock text-amber-300 text-[10px] shrink-0"></i>
+            <span id="docFloatingOwnerText" class="truncate">Sunum: Eğitmen</span>
           </div>
           <!-- Yalnızca Kendi Ekranında Yakınlaştırma Göstergesi & Sıfırlama -->
           <button type="button" id="docZoomResetPill" onclick="resetDocView()" class="hidden absolute top-2.5 right-2.5 z-30 bg-slate-900/90 hover:bg-slate-800 border border-[#75A7CA]/50 text-white text-[11px] font-black px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-md transition active:scale-95" title="Yakınlaştırmayı Sıfırla">

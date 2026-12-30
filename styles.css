@@ -365,6 +365,14 @@ body.presentation-focus-mode #appBodyShell {
 body.presentation-focus-mode main {
   padding: 0.2rem !important;
   gap: 0.25rem !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+body.presentation-focus-mode main > div:first-child {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
 }
 body.presentation-focus-mode #mainFooterBar {
   width: 66px !important;
