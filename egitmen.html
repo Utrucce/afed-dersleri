@@ -30,6 +30,10 @@
   <div id="joinModal" class="fixed inset-0 bg-[#021329]/95 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4">
     <div id="joinModalCard" class="bg-[#03254A] border-2 border-[#0074C8]/80 rounded-3xl p-5 sm:p-7 max-w-xl w-full shadow-2xl text-center relative overflow-y-auto max-h-[96dvh]">
       <div class="absolute -right-12 -top-12 w-40 h-40 bg-[#0074C8]/20 rounded-full blur-2xl pointer-events-none"></div>
+      <button type="button" id="joinThemeToggleBtn" onclick="toggleAppTheme()" class="app-theme-toggle-btn absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 bg-[#02152B] hover:bg-[#073363] text-[#CBE4F5] border border-[#75A7CA]/40 px-2.5 py-1.5 rounded-xl text-[11px] font-bold shadow transition active:scale-95" title="Açık / Koyu Tema Değiştir">
+        <i class="fa-solid fa-sun text-amber-400"></i>
+        <span>Beyaz Tema</span>
+      </button>
 
       <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-1 shadow-2xl ring-4 ring-[#75A7CA]/50 mx-auto mb-2.5 flex items-center justify-center overflow-hidden">
         <img src="tagep-logo.png" alt="TAGEP Türkiye Afet Gönüllüleri Eğitim Platformu" class="w-full h-full object-contain rounded-full">
@@ -120,6 +124,10 @@
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button type="button" id="headerThemeToggleBtn" onclick="toggleAppTheme()" class="app-theme-toggle-btn shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-700 transition shadow" title="Açık / Koyu Tema Değiştir">
+        <i class="fa-solid fa-sun text-amber-400 text-xs"></i>
+        <span class="hidden xl:inline text-xs">Beyaz Tema</span>
+      </button>
       <div id="viewSwitcherContainer" class="hidden items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700 shrink-0">
         <button id="viewVideoBtn" onclick="switchMainView('video')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow" title="Kamera Görünümü">
           <i class="fa-solid fa-video text-xs"></i>

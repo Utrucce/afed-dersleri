@@ -912,3 +912,209 @@ body.presentation-focus-mode #docToolbarNextBtn span {
     height: 2rem !important;
   }
 }
+
+/* TALEBE GÖRE BEYAZ (AÇIK) TEMA - YÜKSEK KONTRASTLI TAGEP AÇIK PALETİ */
+body.theme-light {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+body.theme-light header,
+body.theme-light #mainFooterBar,
+body.theme-light #mobileInstructorViewBar,
+body.theme-light #cameraStripBar,
+body.theme-light #docToolbar {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+body.theme-light main,
+body.theme-light #videoView,
+body.theme-light #docView,
+body.theme-light #docViewport,
+body.theme-light #mainCameraStage {
+  background-color: #eef4fb !important;
+}
+body.theme-light .bg-slate-950,
+body.theme-light .bg-\[\#021329\],
+body.theme-light .bg-\[\#02152B\] {
+  background-color: #f8fafc !important;
+}
+body.theme-light .bg-slate-900,
+body.theme-light .bg-\[\#03254A\],
+body.theme-light .bg-indigo-950 {
+  background-color: #ffffff !important;
+}
+body.theme-light .bg-slate-900\/95,
+body.theme-light .bg-slate-900\/90,
+body.theme-light .bg-slate-900\/85,
+body.theme-light .bg-slate-900\/80,
+body.theme-light .bg-slate-900\/70,
+body.theme-light .bg-slate-950\/95,
+body.theme-light .bg-slate-950\/98,
+body.theme-light .bg-slate-950\/90,
+body.theme-light .bg-slate-950\/80,
+body.theme-light .bg-slate-950\/70,
+body.theme-light .bg-slate-950\/60,
+body.theme-light .bg-\[\#02152B\]\/90,
+body.theme-light .bg-\[\#02152B\]\/80,
+body.theme-light .bg-\[\#021329\]\/95 {
+  background-color: rgba(255, 255, 255, 0.97) !important;
+}
+body.theme-light #quizPremise {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}
+body.theme-light #quizCard,
+body.theme-light #quizHeaderBar,
+body.theme-light #quizStatsScreen {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+body.theme-light #quizStem {
+  color: #0f172a !important;
+}
+body.theme-light #instructorPanel .bg-gradient-to-r.from-amber-500\/20 {
+  background: linear-gradient(90deg, #fef3c7 0%, #ffffff 55%, #e0f2fe 100%) !important;
+  border-color: #d97706 !important;
+}
+body.theme-light #instructorPanel .bg-amber-500,
+body.theme-light .bg-amber-500 {
+  color: #0f172a !important;
+}
+body.theme-light .bg-slate-800,
+body.theme-light .bg-slate-800\/90,
+body.theme-light .bg-\[\#073363\] {
+  background-color: #e2e8f0 !important;
+}
+body.theme-light .hover\:bg-slate-700:hover,
+body.theme-light .hover\:bg-\[\#073363\]:hover {
+  background-color: #cbd5e1 !important;
+}
+body.theme-light .border-slate-800,
+body.theme-light .border-slate-800\/80,
+body.theme-light .border-slate-700,
+body.theme-light .border-slate-600 {
+  border-color: #cbd5e1 !important;
+}
+body.theme-light .bg-gradient-to-br.from-\[\#02152B\].via-\[\#03254A\].to-\[\#063466\] {
+  background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 55%, #f1f5f9 100%) !important;
+}
+body.theme-light .bg-gradient-to-br.from-slate-950.via-slate-900.to-slate-950,
+body.theme-light .bg-gradient-to-br.from-\[\#042D5C\].via-\[\#03254A\].to-\[\#02152B\],
+body.theme-light .bg-gradient-to-b.from-\[\#042852\].via-\[\#03254A\].to-\[\#02152B\] {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%) !important;
+}
+body.theme-light .text-white,
+body.theme-light .text-slate-100,
+body.theme-light .text-slate-200,
+body.theme-light .text-\[\#F0F7FC\],
+body.theme-light .text-\[\#CBE4F5\] {
+  color: #0f172a !important;
+}
+body.theme-light .text-slate-300,
+body.theme-light .text-\[\#A9CDE6\],
+body.theme-light .text-\[\#A6CCE6\] {
+  color: #334155 !important;
+}
+body.theme-light .text-slate-400,
+body.theme-light .text-slate-500,
+body.theme-light .text-\[\#75A7CA\],
+body.theme-light .text-\[\#75A7CA\]\/85,
+body.theme-light .text-\[\#75A7CA\]\/80,
+body.theme-light .text-\[\#75A7CA\]\/75 {
+  color: #475569 !important;
+}
+body.theme-light header h1 .text-\[\#75A7CA\] {
+  color: #0074C8 !important;
+}
+body.theme-light .text-amber-300,
+body.theme-light .text-amber-400 {
+  color: #b45309 !important;
+}
+body.theme-light .text-emerald-300,
+body.theme-light .text-emerald-400 {
+  color: #047857 !important;
+}
+body.theme-light .text-indigo-300,
+body.theme-light .text-indigo-400 {
+  color: #0066B2 !important;
+}
+/* Renkli Eylem Butonları, KVKK Şeridi, Test Şıkları ve Kalkan İçinde Beyaz Metin Korunur */
+body.theme-light #kvkkBanner,
+body.theme-light #kvkkBanner *,
+body.theme-light #antiCaptureShield,
+body.theme-light #antiCaptureShield *,
+body.theme-light .bg-\[\#0074C8\],
+body.theme-light .bg-\[\#0074C8\] *,
+body.theme-light .bg-indigo-600,
+body.theme-light .bg-indigo-600 *,
+body.theme-light .bg-indigo-700,
+body.theme-light .bg-indigo-700 *,
+body.theme-light .bg-emerald-600,
+body.theme-light .bg-emerald-600 *,
+body.theme-light .bg-rose-600,
+body.theme-light .bg-rose-600 *,
+body.theme-light .bg-rose-700,
+body.theme-light .bg-rose-700 *,
+body.theme-light .bg-red-700,
+body.theme-light .bg-red-700 *,
+body.theme-light .bg-purple-600,
+body.theme-light .bg-purple-600 *,
+body.theme-light .bg-amber-600,
+body.theme-light .bg-amber-600 *,
+body.theme-light #quizOptionsGrid button,
+body.theme-light #quizOptionsGrid button *,
+body.theme-light #quizFooterOptionsContainer button,
+body.theme-light #quizFooterOptionsContainer button *,
+body.theme-light .bg-gradient-to-r.from-emerald-500,
+body.theme-light .bg-gradient-to-r.from-emerald-500 *,
+body.theme-light .bg-gradient-to-r.from-emerald-600,
+body.theme-light .bg-gradient-to-r.from-emerald-600 *,
+body.theme-light .bg-gradient-to-r.from-amber-500,
+body.theme-light .bg-gradient-to-r.from-amber-500 * {
+  color: #ffffff !important;
+}
+body.theme-light #antiCaptureShield {
+  background-color: #010914 !important;
+}
+body.theme-light #docVideo {
+  background-color: #000000 !important;
+}
+body.theme-light .bg-theme-original {
+  background: #ffffff !important;
+}
+body.theme-light input,
+body.theme-light textarea,
+body.theme-light select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+body.theme-light .chat-glass-panel {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1.5px solid #94a3b8 !important;
+}
+body.theme-light .chat-glass-panel.chat-ultra-clear {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+body.theme-light .chat-glass-header,
+body.theme-light .chat-glass-footer {
+  background: rgba(241, 245, 249, 0.92) !important;
+  border-color: #cbd5e1 !important;
+}
+body.theme-light .chat-readable-text {
+  text-shadow: none !important;
+  color: #0f172a !important;
+}
+body.theme-light .chat-bubble-other {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+body.theme-light .chat-bubble-me {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+}
+body.theme-light .tile-bottom-bar span {
+  background-color: rgba(15, 23, 42, 0.78) !important;
+  color: #ffffff !important;
+}
