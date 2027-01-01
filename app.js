@@ -4354,9 +4354,6 @@ function switchMainView(mode, skipBroadcast = false) {
     }
   }
 
-  if (mode !== 'doc') {
-    pauseDocMediaPlayback();
-  }
   currentMainView = mode;
   const videoView = document.getElementById('videoView');
   const docView = document.getElementById('docView');
@@ -8840,7 +8837,6 @@ function showToast(message) {
 }
 
 window.addEventListener('pagehide', () => {
-  pauseDocMediaPlayback();
   if (hasJoinedMeeting) {
     try { publishRoomBroadcast({ action: 'PRESENCE_LEAVE', peerId: myPeerId, explicit: true }, 1); } catch (e) {}
   }
@@ -8848,11 +8844,9 @@ window.addEventListener('pagehide', () => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
-    // 1. Başka sekmeye veya programa geçildiğinde yüklü video oynatımı durdurulsun (ses çalmaya devam etmesin)
-    pauseDocMediaPlayback();
-    // 2. Canlı ders ses bağlantısı düşmesin diye mikrofon/konuşma motoru canlı tutulur
+    // 1. Arka planda başka programa geçildiğinde seslerin ASLA kesilmemesi için ses motorunu canlı tut
     ensureClassroomAudioStaysAliveInBackground();
-    // 3. Telefonda / bilgisayarda arka plan uygulama değiştirici ve ekran kaydedici önizlemesini karart (ses devam eder!)
+    // 2. Telefonda / bilgisayarda arka plan uygulama değiştirici ve ekran kaydedici önizlemesini karart (ses devam eder!)
     if (hasJoinedMeeting) {
       triggerAntiCaptureShield('background', 0);
     }
@@ -8887,56 +8881,7 @@ window.addEventListener('focus', () => {
   }
 });
 
-function pauseDocMediaPlayback() {
-  const videoEl = document.getElementById('docVideo');
-  if (videoEl && !videoEl.paused) {
-    try { videoEl.pause(); } catch (e) {}
-  }
-}
-
-let currentAppTheme = 'dark';
-function applyAppTheme(theme, persist = true) {
-  const next = theme === 'light' ? 'light' : 'dark';
-  currentAppTheme = next;
-  const isLight = next === 'light';
-  document.body.classList.toggle('theme-light', isLight);
-  if (persist) {
-    try { localStorage.setItem('afet_ui_theme', next); } catch (e) {}
-  }
-  document.querySelectorAll('.app-theme-toggle-btn').forEach((btn) => {
-    const icon = btn.querySelector('i');
-    const label = btn.querySelector('span');
-    if (icon) {
-      icon.className = isLight
-        ? 'fa-solid fa-moon text-indigo-600 text-xs'
-        : 'fa-solid fa-sun text-amber-400 text-xs';
-    }
-    if (label) {
-      label.textContent = isLight ? 'Koyu Tema' : 'Beyaz Tema';
-    }
-    btn.title = isLight ? 'Koyu Temaya Geç' : 'Beyaz Temaya Geç';
-  });
-}
-
-function toggleAppTheme() {
-  const next = document.body.classList.contains('theme-light') ? 'dark' : 'light';
-  applyAppTheme(next, true);
-  if (typeof showToast === 'function' && hasJoinedMeeting) {
-    showToast(next === 'light' ? 'Beyaz tema aktif edildi.' : 'Koyu tema aktif edildi.');
-  }
-}
-
-function initAppTheme() {
-  let saved = 'dark';
-  try {
-    const stored = localStorage.getItem('afet_ui_theme');
-    if (stored === 'light' || stored === 'dark') saved = stored;
-  } catch (e) {}
-  applyAppTheme(saved, false);
-}
-
 window.addEventListener('load', () => {
-  initAppTheme();
   if (sessionStorage.getItem('afet_instructor_authed') === 'true') {
     isInstructorSessionAuthenticated = true;
   }
